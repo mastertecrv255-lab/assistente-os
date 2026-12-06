@@ -1,0 +1,136 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Assistente OS — Acesso Remoto em Qualquer Rede (4G / Wi-Fi)</title>
+  <style>
+    :root{--bg:#09110c;--card:#132018;--card2:#0e1812;--border:#243b2c;--green:#367c2b;--yellow:#ffde00;--text:#f1f5f9;--muted:#94a3b8;--ok:#4ade80;--warn:#fbbf24}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding:16px}
+    .wrap{max-width:1080px;margin:0 auto;display:grid;gap:14px}
+    .hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#112617;border:2px solid var(--green);border-radius:14px;padding:14px 18px}
+    .hdr-left{display:flex;align-items:center;gap:12px}
+    .hdr img{width:48px;height:48px;border-radius:10px}
+    .hdr h1{margin:0;color:var(--yellow);font-size:19px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+    .card h2{margin:0 0 10px;color:var(--yellow);font-size:16px}
+    .row{display:grid;grid-template-columns:1fr 1fr 160px auto;gap:8px}
+    @media(max-width:760px){.row{grid-template-columns:1fr}}
+    input{background:#09110c;color:#fff;border:1px solid var(--border);border-radius:8px;padding:9px 10px;font-size:13px;width:100%}
+    .btn{background:var(--green);color:#fff;border:none;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+    .kpi{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px}
+    .kpi span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase}
+    .kpi strong{display:block;font-size:21px;margin-top:4px;color:#fff}
+    .kpi.good strong{color:var(--ok)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px 6px;border-bottom:1px solid #1e3225;text-align:left}
+    th{color:var(--yellow);font-size:12px}
+    .muted{color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr">
+      <div class="hdr-left">
+        <img src="../logo.png" alt="Assistente OS" onerror="this.style.display='none'" />
+        <div>
+          <h1>Assistente OS — Painel Remoto em Qualquer Rede</h1>
+          <div class="muted">Funciona com o celular no 4G no campo e o PC em casa ou na loja (via ponte Supabase R$ 0/mês)</div>
+        </div>
+      </div>
+      <a class="btn" style="text-decoration:none" href="../coordenador/">🧭 Abrir Painel Coordenador</a>
+    </div>
+
+    <div class="card">
+      <h2>☁️ Conectar sua Conta Nuvem (salva 1 vez no navegador!)</h2>
+      <div class="row">
+        <input id="sb-url" placeholder="URL Supabase (https://xxxx.supabase.co)" />
+        <input id="sb-key" placeholder="Chave Supabase (anon key)" type="password" />
+        <input id="sb-badge" placeholder="Seu Crachá (ex: 000656)" />
+        <button class="btn" onclick="connectAndLoad()">Conectar</button>
+      </div>
+      <div id="status" class="muted" style="margin-top:8px"></div>
+    </div>
+
+    <div id="content" style="display:none" class="wrap">
+      <div class="card">
+        <h2 id="tech-title">📊 Meu Rendimento Remoto (PCS FY27)</h2>
+        <div id="kpis" class="grid"></div>
+      </div>
+      <div class="card">
+        <h2>📋 Minhas OSs &amp; TMOs Sincronizados</h2>
+        <div id="orders"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const fmt = (n,d=1) => Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+    const brl = n => 'R$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    const DEFAULT_SB_URL = 'https://yphwlsjgdkgjrnctrcyh.supabase.co';
+    const DEFAULT_SB_KEY = 'sb_publishable_Y3BgzyamZ2TKQbyigAAV9g_pBWEv9W6';
+    const params = new URLSearchParams(location.search);
+    document.getElementById('sb-url').value = localStorage.getItem('simova_sb_url') || DEFAULT_SB_URL;
+    document.getElementById('sb-key').value = localStorage.getItem('simova_sb_key') || DEFAULT_SB_KEY;
+    document.getElementById('sb-badge').value = params.get('badge') || localStorage.getItem('simova_sb_badge') || '';
+
+    function sbHeaders(key){
+      const h = { apikey: key };
+      if(key && key.startsWith('eyJ')) h.Authorization = 'Bearer ' + key;
+      return h;
+    }
+
+    async function connectAndLoad(){
+      const url = (document.getElementById('sb-url').value.trim() || DEFAULT_SB_URL).replace(/\/+$/,'');
+      const key = document.getElementById('sb-key').value.trim() || DEFAULT_SB_KEY;
+      const badge = document.getElementById('sb-badge').value.trim();
+      if(!url || !key){ document.getElementById('status').textContent = '⚠️ Informe a URL e a chave do Supabase.'; return; }
+      localStorage.setItem('simova_sb_url', url);
+      localStorage.setItem('simova_sb_key', key);
+      if(badge) localStorage.setItem('simova_sb_badge', badge);
+      document.getElementById('status').textContent = '⏳ Buscando snapshot remoto na nuvem...';
+      try{
+        const q = badge ? `?technician_badge=eq.${encodeURIComponent(badge)}&order=updated_at_ms.desc&limit=1` : '?order=updated_at_ms.desc&limit=1';
+        const res = await fetch(`${url}/rest/v1/technician_snapshots${q}`, { headers: sbHeaders(key) });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        if(!rows.length){ document.getElementById('status').textContent = '⚠️ Nenhum snapshot sincronizado ainda para este crachá.'; return; }
+        const row = rows[0];
+        const s = row.snapshot_json || {};
+        const minsAgo = Math.max(0, Math.round((Date.now() - Number(row.updated_at_ms||Date.now())) / 60000));
+        document.getElementById('status').textContent = `✅ Conectado via nuvem! Última sincronização há ${minsAgo} min (${s.technician||row.technician_name}).`;
+        document.getElementById('content').style.display = 'grid';
+        document.getElementById('tech-title').textContent = `📊 ${s.technician || row.technician_name} — Atualizado há ${minsAgo} min`;
+        const orders = s.orders || [];
+        const std = orders.reduce((a,o)=>a+Number(o.standard_hours||0),0);
+        const real = orders.reduce((a,o)=>a+Number(o.actual_tmo_hours||0),0);
+        const gross = std * 500;
+        const rate = gross>=64000 ? 15 : gross>=55000 ? 14 : gross>=45000 ? 13 : 12;
+        const net = gross * (rate/100) * (1-0.1425);
+        const eff = real>0.01 && std>0 ? Math.min((std/real)*100,350) : 0;
+        document.getElementById('kpis').innerHTML = `
+          <div class="kpi"><span>Apontamento Atual</span><strong style="font-size:15px">${esc(s.active_activity||'—')}</strong></div>
+          <div class="kpi good"><span>Horas TMO</span><strong>${fmt(std)}h</strong></div>
+          <div class="kpi"><span>Horas Reais</span><strong>${fmt(real)}h</strong></div>
+          <div class="kpi good"><span>Eficiência (Meta 100%)</span><strong>${fmt(eff)}%</strong></div>
+          <div class="kpi good"><span>Bruto Mão de Obra</span><strong>${brl(gross)}</strong></div>
+          <div class="kpi good"><span>Comissão Est. (${rate}% FY27)</span><strong>${brl(net)}</strong></div>`;
+        document.getElementById('orders').innerHTML = `
+          <table><thead><tr><th>OS</th><th>Cliente</th><th>Status</th><th>Padrão</th><th>Real</th><th>Valor Bruto</th><th>Eficiência</th></tr></thead>
+          <tbody>${orders.map(o=>`<tr>
+            <td><strong>${esc(o.os_id)}</strong></td><td>${esc(o.client_name||'—')}</td><td>${esc(o.status)}</td>
+            <td>${fmt(o.standard_hours)}h</td><td>${fmt(o.actual_tmo_hours)}h</td><td><strong>${brl(Number(o.standard_hours||0)*500)}</strong></td><td>${fmt(o.efficiency_pct)}%</td>
+          </tr>`).join('')}</tbody></table>`;
+      }catch(e){
+        document.getElementById('status').textContent = '❌ Erro ao conectar na nuvem: ' + e.message;
+      }
+    }
+    connectAndLoad();
+    setInterval(connectAndLoad, 60000);
+  </script>
+</body>
+</html>
+

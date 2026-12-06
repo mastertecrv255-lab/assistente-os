@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Painel do Coordenador — Frota Técnica SIMOVA JD (FY27)</title>
+  <style>
+    :root{--bg:#09110c;--card:#132018;--card2:#0e1812;--border:#243b2c;--green:#367c2b;--yellow:#ffde00;--text:#f1f5f9;--muted:#94a3b8;--ok:#4ade80;--warn:#fbbf24;--err:#f87171;--sky:#38bdf8}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:40px}
+    header{background:linear-gradient(135deg,#112917,#0a170f);border-bottom:2px solid var(--green);padding:16px 20px;position:sticky;top:0;z-index:10}
+    .hdr{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+    .hdr h1{margin:0;color:var(--yellow);font-size:20px}
+    .hdr .sub{font-size:12px;color:#cbd5e1}
+    main{max-width:1200px;margin:16px auto;padding:0 16px;display:grid;gap:14px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+    .card h2{margin:0 0 12px;font-size:16px;color:var(--yellow);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+    .kpi{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px}
+    .kpi span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase}
+    .kpi strong{display:block;font-size:22px;margin-top:4px;color:#fff}
+    .kpi.good strong{color:var(--ok)}
+    .kpi.warn strong{color:var(--warn)}
+    .tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+    .tech{background:var(--card2);border:1px solid var(--border);border-left:5px solid var(--ok);border-radius:12px;padding:14px}
+    .tech.stop{border-left-color:var(--warn)}
+    .tech.km{border-left-color:var(--sky)}
+    .tech.off{border-left-color:#64748b;opacity:.85}
+    .tech.alert{border-left-color:var(--err)}
+    .badge{padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;display:inline-block}
+    .badge.ok{background:#143822;color:var(--ok);border:1px solid #2e6b43}
+    .badge.warn{background:#2d2208;color:var(--warn);border:1px solid #854d0e}
+    .badge.err{background:#3a1414;color:var(--err);border:1px solid #7f1d1d}
+    .badge.sky{background:#0e2e3d;color:var(--sky);border:1px solid #0284c7}
+    .badge.off{background:#1e293b;color:#94a3b8}
+    input{background:#09110c;color:#fff;border:1px solid var(--border);border-radius:8px;padding:9px 10px;font-size:13px;width:100%}
+    .btn{background:var(--green);color:#fff;border:none;border-radius:9px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer}
+    .btn.sec{background:#1c2d22;border:1px solid var(--border);color:var(--yellow)}
+    .cfg-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+    @media(max-width:720px){.cfg-row{grid-template-columns:1fr}}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px 6px;border-bottom:1px solid #1e3225;text-align:left}
+    th{color:var(--yellow);font-size:12px}
+    .muted{color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr">
+      <div>
+        <h1>🧭 Painel do Coordenador — Equipe Técnica SIMOVA JD (PCS FY27)</h1>
+        <div class="sub">Monitoramento de produtividade (Meta 85%), eficiência (Meta 100%), faturamento estimado e telemetria da frota · Sync inteligente (5–10m pico | trava 00h–05h)</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span id="conn-badge" class="badge warn">Modo Local / Preview</span>
+        <button class="btn sec" onclick="loadFleet()">↻ Atualizar Equipe</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>☁️ Conexão com Nuvem Supabase (R$ 0/mês — Multi-Técnico)</h2>
+      <div class="cfg-row">
+        <input id="sb-url" placeholder="URL Supabase (ex: https://xxxx.supabase.co)" />
+        <input id="sb-key" placeholder="Chave Supabase (anon / coordinator key)" type="password" />
+        <button class="btn" onclick="saveCloudConfig()">Conectar Nuvem</button>
+      </div>
+      <div class="muted" style="margin-top:6px">Sem nuvem configurada, o painel exibe automaticamente o aparelho local conectado (ou dados de demonstração da equipe).</div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Resumo Consolidado da Filial (Metas PCS FY27: 45k / 55k / 64k · Superação 192k/trim)</h2>
+      <div id="fleet-kpis" class="grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>👷 Quadro Vivo dos Colaboradores</h2>
+      <div id="tech-grid" class="tech-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>🐛 Central de Logs &amp; Erros da Frota (Todos os Aparelhos — Zero Cabo USB)</h2>
+      <div id="fleet-logs"></div>
+    </div>
+  </main>
+
+  <script>
+    const fmt = (n,d=1) => Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+    const brl = n => 'R$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const hms = s => { const x=Math.max(0,Math.floor(s||0)); return [Math.floor(x/3600),Math.floor((x%3600)/60),x%60].map(v=>String(v).padStart(2,'0')).join(':'); };
+
+    const DEFAULT_SB_URL = 'https://yphwlsjgdkgjrnctrcyh.supabase.co';
+    const DEFAULT_SB_KEY = 'sb_publishable_Y3BgzyamZ2TKQbyigAAV9g_pBWEv9W6';
+    document.getElementById('sb-url').value = localStorage.getItem('simova_sb_url') || DEFAULT_SB_URL;
+    document.getElementById('sb-key').value = localStorage.getItem('simova_sb_key') || DEFAULT_SB_KEY;
+
+    function sbHeaders(key){
+      const h = { apikey: key };
+      if(key && key.startsWith('eyJ')) h.Authorization = 'Bearer ' + key;
+      return h;
+    }
+
+    function saveCloudConfig(){
+      localStorage.setItem('simova_sb_url', document.getElementById('sb-url').value.trim().replace(/\/+$/,''));
+      localStorage.setItem('simova_sb_key', document.getElementById('sb-key').value.trim());
+      loadFleet();
+    }
+
+    async function loadFleet(){
+      const url = localStorage.getItem('simova_sb_url') || DEFAULT_SB_URL;
+      const key = localStorage.getItem('simova_sb_key') || DEFAULT_SB_KEY;
+      const badge = document.getElementById('conn-badge');
+
+      if(url && key){
+        try{
+          const hdrs = sbHeaders(key);
+          const [tRes, lRes] = await Promise.all([
+            fetch(`${url}/rest/v1/technician_live_status?order=cycle_gross_brl.desc`, { headers: hdrs }),
+            fetch(`${url}/rest/v1/fleet_error_logs?order=created_at.desc&limit=50`, { headers: hdrs }),
+          ]);
+          if(!tRes.ok) throw new Error('HTTP ' + tRes.status);
+          const techs = await tRes.json();
+          const logs = lRes.ok ? await lRes.json() : [];
+          badge.className = 'badge ok';
+          badge.textContent = `☁️ Nuvem Online (${techs.length} técnico(s))`;
+          renderFleet(techs, logs);
+          return;
+        }catch(e){
+          badge.className = 'badge err';
+          badge.textContent = '⚠️ Erro na nuvem — exibindo local';
+        }
+      }
+
+      // Fallback: pull live local phone snapshot when opened from http://localhost:8765/coordinator!
+      try{
+        const s = await (await fetch('/api/snapshot')).json();
+        const l = await (await fetch('/api/logs')).json();
+        const orders = s.orders || [];
+        const stdH = orders.reduce((a,o)=>a+Number(o.standard_hours||0),0);
+        const actH = orders.reduce((a,o)=>a+Number(o.actual_tmo_hours||0),0);
+        const t = s.active_timer || {};
+        const localTech = {
+          device_id: 'local',
+          technician_name: s.technician || 'Consultor Técnico',
+          branch_name: s.branch || 'Agrosul',
+          auxiliary_name: s.fixed_auxiliary || '',
+          status_code: t.active ? 'EM_TMO' : (s.active_activity ? 'EM_PARADA' : 'FECHADO'),
+          active_os_id: s.active_os_id || '',
+          active_activity: s.active_activity || 'Aguardando',
+          active_tmo_code: t.code || '',
+          tmo_elapsed_sec: t.elapsed_sec || 0,
+          tmo_target_sec: t.target_sec || 0,
+          cycle_std_hours: stdH,
+          cycle_gross_brl: stdH * 500,
+          cycle_rate_pct: (s.commission||{}).rate_pct || 12,
+          cycle_efficiency_pct: actH > 0.01 ? Math.min((stdH/actH)*100,350) : 0,
+          a11y_connected: !!s.a11y_connected,
+          updated_at_ms: Date.now(),
+        };
+        const errLogs = (l.logs||[]).filter(x => typeof x === 'object' && /FAIL|ERROR|DISCON|BLOCK/.test(x.event||'')).slice(-25).reverse().map(x=>({
+          technician_badge: s.technician_badge || 'LOCAL', event_type: x.event, event_ts: x.ts, payload_json: JSON.stringify(x)
+        }));
+        badge.className = 'badge sky';
+        badge.textContent = '📱 Conectado ao Aparelho Local (pronto p/ Supabase)';
+        renderFleet([localTech], errLogs);
+      }catch(e){
+        renderFleet([], []);
+      }
+    }
+
+    function renderFleet(techs, logs){
+      const active = techs.filter(t => t.status_code !== 'FECHADO').length;
+      const inTmo = techs.filter(t => t.status_code === 'EM_TMO').length;
+      const inStop = techs.filter(t => t.status_code === 'EM_PARADA').length;
+      const totalStd = techs.reduce((s,t)=>s+Number(t.cycle_std_hours||0),0);
+      const totalGross = techs.reduce((s,t)=>s+Number(t.cycle_gross_brl||0),0);
+      const effList = techs.filter(t=>Number(t.cycle_efficiency_pct||0)>0);
+      const avgEff = effList.length ? effList.reduce((s,t)=>s+Number(t.cycle_efficiency_pct),0)/effList.length : 0;
+
+      document.getElementById('fleet-kpis').innerHTML = `
+        <div class="kpi"><span>Técnicos Conectados</span><strong>${techs.length} (${active} ativos)</strong></div>
+        <div class="kpi good"><span>Em TMO Produtivo</span><strong>${inTmo}</strong></div>
+        <div class="kpi warn"><span>Em Parada</span><strong>${inStop}</strong></div>
+        <div class="kpi good"><span>Horas TMO Equipe</span><strong>${fmt(totalStd)}h</strong></div>
+        <div class="kpi good"><span>Faturamento Estimado</span><strong>${brl(totalGross)}</strong></div>
+        <div class="kpi ${avgEff>=100?'good':'warn'}"><span>Eficiência Média (Meta 100%)</span><strong>${fmt(avgEff)}%</strong></div>`;
+
+      document.getElementById('tech-grid').innerHTML = techs.length ? techs.map(t => {
+        const cls = !t.a11y_connected ? 'alert' : t.status_code==='EM_TMO' ? '' : t.status_code==='EM_PARADA' ? 'stop' : t.status_code==='DESLOCAMENTO' ? 'km' : 'off';
+        const bCls = t.status_code==='EM_TMO' ? 'ok' : t.status_code==='EM_PARADA' ? 'warn' : t.status_code==='DESLOCAMENTO' ? 'sky' : 'off';
+        const minsAgo = Math.max(0, Math.round((Date.now() - Number(t.updated_at_ms||Date.now())) / 60000));
+        return `<div class="tech ${cls}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <strong style="color:var(--yellow);font-size:15px">${esc(t.technician_name)}</strong>
+            <span class="badge ${bCls}">${esc(t.status_code)}</span>
+          </div>
+          <div class="muted" style="margin:4px 0 8px">📍 ${esc(t.branch_name||'Agrosul')} ${t.auxiliary_name ? '· Aux: '+esc(t.auxiliary_name) : ''} · sync há ${minsAgo} min</div>
+          <div style="font-size:13px;margin-bottom:6px">
+            <strong>OS:</strong> ${esc(t.active_os_id || '—')} · <strong>Atividade:</strong> ${esc(t.active_activity || '—')}
+            ${t.tmo_target_sec > 0 ? `<div style="color:var(--ok);margin-top:3px">⏱️ ${esc(t.active_tmo_code)}: ${hms(t.tmo_elapsed_sec)} / ${hms(t.tmo_target_sec)}</div>` : ''}
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #203327;padding-top:8px">
+            <span>TMO: <strong>${fmt(t.cycle_std_hours)}h</strong></span>
+            <span>Bruto: <strong>${brl(t.cycle_gross_brl)}</strong></span>
+            <span>Efic.: <strong style="color:${Number(t.cycle_efficiency_pct)>=100?'var(--ok)':'var(--warn)'}">${fmt(t.cycle_efficiency_pct)}%</strong></span>
+          </div>
+        </div>`;
+      }).join('') : '<p class="muted">Nenhum técnico sincronizado ainda.</p>';
+
+      document.getElementById('fleet-logs').innerHTML = logs.length ? `
+        <table>
+          <thead><tr><th>Crachá</th><th>Evento</th><th>Horário</th><th>Detalhe</th></tr></thead>
+          <tbody>
+            ${logs.map(l => `<tr>
+              <td><strong>${esc(l.technician_badge||l.device_id)}</strong></td>
+              <td><span class="badge err">${esc(l.event_type)}</span></td>
+              <td class="muted">${esc((l.event_ts||'').slice(0,19))}</td>
+              <td style="font-family:monospace;font-size:11px;word-break:break-all">${esc((l.payload_json||'').slice(0,140))}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>` : '<p class="muted">✅ Nenhum erro registrado na frota!</p>';
+    }
+
+    loadFleet();
+    setInterval(loadFleet, 60000);
+  </script>
+</body>
+</html>

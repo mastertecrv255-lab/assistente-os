@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Baixar Assistente SIMOVA JD — Instalação em 3 Minutos</title>
+  <style>
+    :root{--bg:#0b130e;--card:#142119;--border:#253d2e;--green:#367c2b;--yellow:#ffde00;--text:#f1f5f9;--muted:#94a3b8;--ok:#4ade80}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding:20px 14px 48px}
+    .wrap{max-width:560px;margin:0 auto;display:grid;gap:14px}
+    .hero{background:linear-gradient(135deg,#163820,#0d1b12);border:2px solid var(--green);border-radius:18px;padding:24px 18px;text-align:center}
+    .hero h1{margin:0;color:var(--yellow);font-size:24px}
+    .hero p{color:#cbd5e1;font-size:14px;margin:8px 0 18px}
+    .dl-btn{display:block;background:var(--green);color:var(--yellow);text-decoration:none;font-weight:900;font-size:17px;padding:16px 20px;border-radius:12px;border:2px solid var(--yellow)}
+    .ver{font-size:12px;color:#94a3b8;margin-top:10px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+    .card h2{margin:0 0 10px;color:var(--yellow);font-size:16px}
+    ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:13.5px;color:#e2e8f0}
+    b{color:var(--ok)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <img src="./logo.png" alt="Assistente OS" style="width:108px;height:108px;border-radius:22px;margin-bottom:10px;border:2px solid var(--yellow)" onerror="this.style.display='none'" />
+      <h1>Assistente OS</h1>
+      <p>Apontamento 100% por voz, cronômetro automático de TMO com alertas de produtividade e painel de rendimento PCS FY27.</p>
+      <a id="apk-link" class="dl-btn" href="./assistente-os.apk">⬇️ BAIXAR APLICATIVO (.APK)</a>
+      <div id="ver-info" class="ver">Versão oficial v2.0.0 · Atualizações futuras automáticas sem cabo USB</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+        <a href="./painel/" style="color:#ffde00;background:#1c3224;border:1px solid #2e523a;padding:8px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700">☁️ Painel Remoto (4G/PC)</a>
+        <a href="./coordenador/" style="color:#fff;background:#1c3224;border:1px solid #2e523a;padding:8px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700">🧭 Painel Coordenador</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📲 Como Instalar e Ativar (3 minutos)</h2>
+      <ol>
+        <li>Toque em <b>BAIXAR APLICATIVO</b> acima e abra o arquivo baixado (se o Android pedir, toque em <b>Permitir desta fonte</b>).</li>
+        <li>Ao abrir o app pela primeira vez, siga o <b>Guia Automático de 4 Passos</b> na própria tela:</li>
+        <li><b>Passo 1:</b> Preencha seu Nome, Crachá, Filial e Auxiliar Fixo.</li>
+        <li><b>Passo 2:</b> Toque em cada permissão (Microfone, Sobreposição, Bateria e Acessibilidade) — o app abre direto a tela certa!</li>
+        <li><b>Passo 3:</b> Toque em <b>Abrir Google AI Studio</b>, gere sua chave gratuita com seu Gmail (sem cartão!), cole e valide.</li>
+        <li><b>Pronto!</b> Abra o SIMOVA, dê 1 clique no <b>Vol-</b> para falar e 1 clique no <b>Vol+</b> para enviar!</li>
+      </ol>
+    </div>
+  </div>
+  <script>
+    fetch('./latest.json').then(r=>r.json()).then(j=>{
+      if(j.apkUrl) document.getElementById('apk-link').href = j.apkUrl;
+      if(j.versionName) document.getElementById('ver-info').textContent = `Versão ${j.versionName} (build ${j.versionCode}) · ${j.changelog||''}`;
+    }).catch(()=>{});
+  </script>
+</body>
+</html>
