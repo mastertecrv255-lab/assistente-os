@@ -1,8 +1,8 @@
 {
-    "changelog":  "APK Release assinado oficial + atualizador moderno PackageInstaller.Session + guia 1-clique de Configuracoes Restritas",
-    "versionName":  "2.3.0",
-    "publishedAt":  "2026-12-06T18:33:19-03:00",
-    "sha256":  "a4cf28588fb8c6579935c7f6ef16d71cc250ddbca12189d7fe98ffdcb63f5d7d",
-    "versionCode":  6,
+    "changelog":  "Correcao de texto visivel no cadastro + seletor de Filial (LV - Roda Velha) + lista de auxiliares com cracha",
+    "versionName":  "2.3.1",
+    "publishedAt":  "2026-12-06T19:44:13-03:00",
+    "sha256":  "cb1671742253621262813be05686ca25430429e2cca8dbd5131b6bb3862017c8",
+    "versionCode":  7,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
