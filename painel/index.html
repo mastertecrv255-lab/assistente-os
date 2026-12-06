@@ -117,6 +117,7 @@
       <div class="tabs">
         <button class="tab active" onclick="switchTab('overview',this)">📊 Rendimento &amp; OSs</button>
         <button class="tab" onclick="switchTab('workdays',this)">🕒 Minha Jornada (Privado)</button>
+        <button class="tab" onclick="switchTab('salary',this)">🧾 Salário Líquido</button>
       </div>
 
       <section id="tab-overview" class="panel active">
@@ -164,6 +165,20 @@
           <div class="muted" style="margin-bottom:12px">🔒 <strong>Exclusivo seu (invisível para coordenadores):</strong> registra a hora exata que você inicia e finaliza o Boletim no SIMOVA para respaldo das suas horas reais trabalhadas.</div>
           <div id="wd-kpis" class="grid" style="margin-bottom:12px"></div>
           <div id="wd-table" style="overflow-x:auto"></div>
+        </div>
+      </section>
+
+      <section id="tab-salary" class="panel">
+        <div class="card">
+          <h2>🧾 Simulador Privado de Salário Líquido (INSS + IRRF 2026 + Comissão FY27)</h2>
+          <p class="muted" style="margin-top:0">🔒 <strong>100% Privado:</strong> salvo apenas no seu navegador; soma seu salário base + comissão estimada do ciclo selecionado.</p>
+          <div class="row" style="margin-bottom:14px">
+            <div><label class="muted">Salário Base Fixo (R$)</label><input id="sal-base" type="number" step="50" value="3500" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted">Dependentes IRRF</label><input id="sal-deps" type="number" min="0" max="10" value="0" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted">Outros Descontos (R$)</label><input id="sal-extra" type="number" step="10" value="0" oninput="renderRemoteSalary()" /></div>
+          </div>
+          <div id="sal-kpis" class="grid"></div>
+          <div id="sal-note" class="muted" style="margin-top:10px"></div>
         </div>
       </section>
     </div>
@@ -276,6 +291,44 @@
           </tbody></table></div>` : ''}
         </div>`;
       }).join('') : '<p class="muted">Nenhuma OS neste filtro ainda.</p>';
+    }
+
+    function renderRemoteSalary(){
+      const bEl = document.getElementById('sal-base'), dEl = document.getElementById('sal-deps'), eEl = document.getElementById('sal-extra');
+      if(!bEl) return;
+      if(!bEl.dataset.init){
+        bEl.value = localStorage.getItem('simova_sal_base') || '3500';
+        dEl.value = localStorage.getItem('simova_sal_deps') || '0';
+        eEl.value = localStorage.getItem('simova_sal_extra') || '0';
+        bEl.dataset.init = '1';
+      }
+      const baseSal = Math.max(0, Number(bEl.value||0)), deps = Math.max(0, Math.floor(Number(dEl.value||0))), other = Math.max(0, Number(eEl.value||0));
+      localStorage.setItem('simova_sal_base', String(baseSal)); localStorage.setItem('simova_sal_deps', String(deps)); localStorage.setItem('simova_sal_extra', String(other));
+      const orders = filteredOrders();
+      const std = orders.reduce((a,o)=>a+Number(o.standard_hours||0),0);
+      const grossMo = std * 500;
+      const rate = grossMo>=64000?15:grossMo>=55000?14:grossMo>=45000?13:12;
+      const comm = grossMo * (rate/100) * (1-0.1425);
+      const bruto = baseSal + comm;
+      const brackets = [[1518.0,0.075],[2793.88,0.09],[4190.83,0.12],[8157.41,0.14]];
+      let prev=0, inss=0;
+      for(const [lim,r] of brackets){ if(bruto<=prev) break; inss += (Math.min(bruto,lim)-prev)*r; prev=lim; }
+      let irrf = 0;
+      if(bruto > 5000){
+        const base = Math.min(Math.max(0, bruto-inss-deps*189.59), Math.max(0, bruto-607.20));
+        if(base>4664.68) irrf=base*0.275-896.00; else if(base>3751.05) irrf=base*0.225-662.77; else if(base>2826.65) irrf=base*0.15-381.44; else if(base>2259.20) irrf=base*0.075-169.44;
+        irrf = Math.max(0, irrf);
+        if(bruto < 7350) irrf = Math.max(0, irrf - Math.max(0, 978.62 - 0.133145 * bruto));
+      }
+      const liq = Math.max(0, bruto - inss - irrf - other);
+      document.getElementById('sal-kpis').innerHTML = `
+        <div class="kpi"><span>Salário Base</span><strong>${brl(baseSal)}</strong></div>
+        <div class="kpi good"><span>Comissão PCS (${rate}%)</span><strong>${brl(comm)}</strong></div>
+        <div class="kpi"><span>Total Bruto</span><strong>${brl(bruto)}</strong></div>
+        <div class="kpi warn"><span>INSS Est. (2026)</span><strong>-${brl(inss)}</strong></div>
+        <div class="kpi warn"><span>IRRF Est. (2026)</span><strong>-${brl(irrf)}</strong></div>
+        <div class="kpi good" style="border-color:#4ade80"><span>💵 Líquido na Conta (Est.)</span><strong>${brl(liq)}</strong></div>`;
+      document.getElementById('sal-note').textContent = `Estimativa educativa INSS/IRRF 2026 + comissão PCS FY27 (${fmt(std)}h TMO no ciclo selecionado).`;
     }
 
     function exportRemoteCsv(){
@@ -404,6 +457,7 @@
         populateCycles();
         renderOverviewAndOrders();
         renderRemoteWorkdays();
+        renderRemoteSalary();
       }catch(e){
         showStatus('❌ Erro ao conectar na nuvem: ' + e.message, true);
       }

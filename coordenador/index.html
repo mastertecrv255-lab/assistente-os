@@ -114,6 +114,18 @@
         <div id="tech-grid" class="tech-grid"></div>
       </div>
 
+      <!-- Master-Only Dynamic Branches Management -->
+      <div id="branch-mgmt-card" class="card hidden">
+        <h2>🗺️ Gestão de Filiais (Atualiza Automaticamente no App de Todos!)</h2>
+        <p class="muted" style="margin-top:0">Cadastre novas filiais aqui — elas aparecem imediatamente na lista de seleção do cadastro dos técnicos, <strong>sem precisar atualizar o APK</strong>.</p>
+        <div class="row-auth" style="margin-bottom:10px">
+          <input id="b-name" placeholder="Nova Filial (ex: LV - Luís Eduardo Magalhães)" />
+          <button class="btn" onclick="saveBranch()">+ Adicionar Filial</button>
+        </div>
+        <div id="branch-msg"></div>
+        <div id="branch-list" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+      </div>
+
       <!-- Master-Only Coordinator Management -->
       <div id="coord-mgmt-card" class="card hidden">
         <h2>👑 Gestão de Coordenadores por Filial (Exclusivo Admin Mestre)</h2>
@@ -221,6 +233,7 @@
           : `Filial autorizada: ${data.branch} (dados de outras filiais bloqueados)`;
 
         document.getElementById('master-bar').classList.toggle('hidden', !isMaster);
+        document.getElementById('branch-mgmt-card').classList.toggle('hidden', !isMaster);
         document.getElementById('coord-mgmt-card').classList.toggle('hidden', !isMaster);
         document.getElementById('master-sec-card').classList.toggle('hidden', !isMaster);
 
@@ -231,6 +244,7 @@
             branches.map(b => `<option value="${esc(b)}">📍 ${esc(b)}</option>`).join('');
           filterEl.value = branches.includes(prev) ? prev : '';
           document.getElementById('branches-datalist').innerHTML = branches.map(b => `<option value="${esc(b)}">`).join('');
+          renderManagedBranches(data.managed_branches || []);
           renderCoordinators(data.coordinators || []);
         }
 
@@ -299,6 +313,34 @@
             </tr>`).join('')}
           </tbody>
         </table>` : '<p class="muted">✅ Nenhum erro registrado!</p>';
+    }
+
+    function renderManagedBranches(list){
+      document.getElementById('branch-list').innerHTML = list.length ? list.map(b => `
+        <span class="badge ok" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;font-size:12px">
+          📍 ${esc(b.name)}
+          <button class="btn danger sm" style="padding:2px 7px;font-size:10px" onclick="deleteBranch(${b.id},'${esc(b.name)}')">✕</button>
+        </span>`).join('') : '<span class="muted">Rode o SQL de filiais (supabase_branches_v3.sql) para gerenciar filiais dinâmicas aqui.</span>';
+    }
+
+    async function saveBranch(){
+      const name = document.getElementById('b-name').value.trim();
+      if(!name){ setMsg('branch-msg', 'Digite o nome da filial.', true); return; }
+      try{
+        const r = await rpc('admin_upsert_branch', { p_master_code: ACCESS_CODE, p_name: name, p_active: true });
+        if(!r.ok){ setMsg('branch-msg', r.error, true); return; }
+        document.getElementById('b-name').value = '';
+        setMsg('branch-msg', `✅ Filial "${name}" adicionada! Já disponível no app de todos os técnicos.`, false);
+        loadFleet();
+      }catch(e){ setMsg('branch-msg', '⚠️ Rode o SQL supabase_branches_v3.sql no Supabase primeiro.', true); }
+    }
+
+    async function deleteBranch(id, name){
+      if(!confirm(`Remover a filial "${name}" da lista?`)) return;
+      const r = await rpc('admin_delete_branch', { p_master_code: ACCESS_CODE, p_id: id });
+      if(!r.ok){ setMsg('branch-msg', r.error, true); return; }
+      setMsg('branch-msg', `🗑️ Filial "${name}" removida.`, false);
+      loadFleet();
     }
 
     function genCoordCode(){
