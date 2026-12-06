@@ -1,8 +1,8 @@
 {
-    "changelog":  "Visual limpo sem lixo dev + PIN privado no Painel Remoto + Hierarquia Admin Mestre e Coordenador por Filial",
-    "versionName":  "2.1.0",
-    "publishedAt":  "2026-12-06T12:55:05-03:00",
-    "sha256":  "9406d0253a9e89c5c7f285ef6dc73af222a531d9a05a30db8302d0617d47be35",
-    "versionCode":  3,
+    "changelog":  "Visual limpo sem lixo dev + PIN privado + checagem OTA automatica ao abrir o app",
+    "versionName":  "2.1.1",
+    "publishedAt":  "2026-12-06T13:15:30-03:00",
+    "sha256":  "f1767da175f4af97cc05f22b5ac5106d58b4b3a2d7b1daeada9d839aa12331a2",
+    "versionCode":  4,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
