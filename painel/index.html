@@ -52,7 +52,6 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="btn secondary" href="../">⬇️ Baixar App</a>
-        <a class="btn secondary" href="../coordenador/">🧭 Coordenação</a>
       </div>
     </div>
 
@@ -78,6 +77,29 @@
         <div id="kpis" class="grid"></div>
       </div>
       <div class="card">
+        <h2>
+          <span>🕒 Registro Privado de Jornada &amp; Horas Trabalhadas</span>
+          <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="wd-period" style="width:auto;background:#09110c;color:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:12px" onchange="renderRemoteWorkdays()">
+              <option value="today">📅 Hoje</option>
+              <option value="week" selected>📆 Últimos 7 dias (Semana)</option>
+              <option value="month">🗓️ Este Mês</option>
+              <option value="cycle">📊 Ciclo Atual (21→20)</option>
+              <option value="all">📚 Todos os Dias</option>
+            </select>
+            <select id="wd-contract" style="width:auto;background:#09110c;color:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:12px" onchange="renderRemoteWorkdays()">
+              <option value="44" selected>Base 44h/sem</option>
+              <option value="40">Base 40h/sem</option>
+              <option value="48">Base 48h/sem</option>
+            </select>
+            <button class="btn" onclick="printRemoteWorkdays()">🖨️ Imprimir / PDF Resumido</button>
+          </span>
+        </h2>
+        <div class="muted" style="margin-bottom:10px">🔒 <strong>Exclusivo seu (invisível para coordenadores):</strong> registra a hora exata que você inicia e finaliza o Boletim no SIMOVA para respaldo das suas horas reais trabalhadas.</div>
+        <div id="wd-kpis" class="grid" style="margin-bottom:10px"></div>
+        <div id="wd-table" style="overflow-x:auto"></div>
+      </div>
+      <div class="card">
         <h2>📋 Minhas Ordens de Serviço &amp; TMOs</h2>
         <div id="orders"></div>
       </div>
@@ -86,9 +108,92 @@
   <script>
     const SB_URL = 'https://yphwlsjgdkgjrnctrcyh.supabase.co';
     const SB_KEY = 'sb_publishable_Y3BgzyamZ2TKQbyigAAV9g_pBWEv9W6';
+    let LAST_SNAP = null;
     const fmt = (n,d=1) => Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
     const brl = n => 'R$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
     const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmtHm = ts => { if(!ts||ts<=0) return '—'; const d=new Date(Number(ts)); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+    const fmtBrDate = iso => { if(!iso) return '—'; const p=iso.split('-'); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:iso; };
+    const weekdayPt = iso => { const n=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']; const d=new Date(iso+'T12:00:00'); return isNaN(d)?'':n[d.getDay()]; };
+
+    function getFilteredWorkdays(){
+      const all = (LAST_SNAP && LAST_SNAP.workdays) || [];
+      const period = (document.getElementById('wd-period')||{}).value || 'week';
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      const weekAgo = new Date(now.getTime() - 6*86400000);
+      const weekIso = `${weekAgo.getFullYear()}-${String(weekAgo.getMonth()+1).padStart(2,'0')}-${String(weekAgo.getDate()).padStart(2,'0')}`;
+      const monthPrefix = todayIso.slice(0,7);
+      const curCycle = (LAST_SNAP && LAST_SNAP.current_payroll_cycle) || '';
+      return all.filter(w => {
+        if(period==='today') return w.date_iso === todayIso;
+        if(period==='week') return w.date_iso >= weekIso;
+        if(period==='month') return (w.date_iso||'').startsWith(monthPrefix);
+        if(period==='cycle') return w.payroll_cycle === curCycle;
+        return true;
+      });
+    }
+
+    function renderRemoteWorkdays(){
+      const list = getFilteredWorkdays();
+      const weeklyBase = Number((document.getElementById('wd-contract')||{}).value || 44);
+      const dailyBase = weeklyBase === 44 ? 8.0 : (weeklyBase / 5.0);
+      const totalNet = list.reduce((s,w)=>s+Number(w.net_hours||0),0);
+      const totalExtra = list.reduce((s,w)=>s+Math.max(0, Number(w.net_hours||0)-dailyBase),0);
+      const totalMeal = list.reduce((s,w)=>s+Number(w.meal_minutes||0),0);
+      const avg = list.length ? totalNet/list.length : 0;
+      document.getElementById('wd-kpis').innerHTML = `
+        <div class="kpi"><span>Dias Registrados</span><strong>${list.length}</strong></div>
+        <div class="kpi good"><span>Horas Reais Trabalhadas</span><strong>${fmt(totalNet,2)}h</strong></div>
+        <div class="kpi ${totalExtra>0.1?'warn':'good'}"><span>Excedente (&gt;${fmt(dailyBase,1)}h/dia)</span><strong>+${fmt(totalExtra,2)}h</strong></div>
+        <div class="kpi"><span>Média por Dia</span><strong>${fmt(avg,2)}h</strong></div>
+        <div class="kpi"><span>Refeições</span><strong>${Math.round(totalMeal)} min</strong></div>`;
+      document.getElementById('wd-table').innerHTML = list.length ? `
+        <table><thead><tr><th>Data</th><th>Dia</th><th>Início Boletim</th><th>Fim Boletim</th><th>Refeição</th><th>Trabalhado</th><th>Excedente</th><th>Status</th></tr></thead><tbody>
+        ${list.map(w=>{
+          const net = Number(w.net_hours||0);
+          const extra = Math.max(0, net - dailyBase);
+          const endTxt = w.ended_at>0 ? fmtHm(w.ended_at) : (w.status==='EM_ANDAMENTO'?'Em aberto':fmtHm(w.last_activity_at)+' (est.)');
+          return `<tr><td><strong>${esc(fmtBrDate(w.date_iso))}</strong></td><td>${esc(weekdayPt(w.date_iso))}</td><td><strong>${esc(fmtHm(w.started_at))}</strong></td><td><strong>${esc(endTxt)}</strong></td><td>${Number(w.meal_minutes||0)} min</td><td><strong style="color:#4ade80">${fmt(net,2)}h</strong></td><td><strong style="color:${extra>0.1?'#fbbf24':'#94a3b8'}">${extra>0.01?'+'+fmt(extra,2)+'h':'0,00h'}</strong></td><td><span class="badge ${w.status==='FINALIZADO'?'ok':'warn'}">${esc(w.status)}</span></td></tr>`;
+        }).join('')}
+        </tbody></table>` : '<p class="muted">Nenhum dia registrado neste período ainda. Assim que o Boletim for iniciado no SIMOVA na v2.2.0, os horários aparecem aqui!</p>';
+    }
+
+    function printRemoteWorkdays(){
+      const list = getFilteredWorkdays();
+      const sel = document.getElementById('wd-period');
+      const periodLabel = sel ? sel.options[sel.selectedIndex].text : 'Período';
+      const weeklyBase = Number((document.getElementById('wd-contract')||{}).value || 44);
+      const dailyBase = weeklyBase === 44 ? 8.0 : (weeklyBase / 5.0);
+      const totalNet = list.reduce((s,w)=>s+Number(w.net_hours||0),0);
+      const totalExtra = list.reduce((s,w)=>s+Math.max(0, Number(w.net_hours||0)-dailyBase),0);
+      const w = window.open('', '_blank');
+      if(!w){ window.print(); return; }
+      w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><title>Relatório Privado de Jornada</title>
+        <style>body{font-family:Arial,sans-serif;color:#111;margin:24px;font-size:13px}h1{font-size:18px;margin:0 0 4px}
+        .meta{color:#444;margin-bottom:14px;font-size:12px}.sum{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+        .box{border:1px solid #bbb;border-radius:6px;padding:8px 12px;min-width:140px}.box span{display:block;font-size:11px;color:#555}
+        .box strong{font-size:16px}table{width:100%;border-collapse:collapse;margin-top:8px}
+        th,td{border:1px solid #ccc;padding:6px 8px;text-align:left}th{background:#f1f5f9;font-size:12px}
+        .foot{margin-top:18px;font-size:11px;color:#555}</style></head><body>
+        <h1>Relatório Resumido de Jornada de Trabalho (Controle Pessoal)</h1>
+        <div class="meta"><strong>Colaborador:</strong> ${esc((LAST_SNAP&&LAST_SNAP.technician)||'—')} &nbsp;|&nbsp; <strong>Filial:</strong> ${esc((LAST_SNAP&&LAST_SNAP.branch)||'—')} &nbsp;|&nbsp; <strong>Filtro:</strong> ${esc(periodLabel)} &nbsp;|&nbsp; <strong>Base:</strong> ${weeklyBase}h/semana &nbsp;|&nbsp; <strong>Emitido em:</strong> ${new Date().toLocaleString('pt-BR')}</div>
+        <div class="sum">
+          <div class="box"><span>Dias Registrados</span><strong>${list.length}</strong></div>
+          <div class="box"><span>Total Trabalhado (Líquido)</span><strong>${fmt(totalNet,2)}h</strong></div>
+          <div class="box"><span>Horas Excedentes (&gt;${fmt(dailyBase,1)}h/dia)</span><strong>+${fmt(totalExtra,2)}h</strong></div>
+        </div>
+        <table><thead><tr><th>Data</th><th>Dia</th><th>Início Boletim</th><th>Fim Boletim</th><th>Refeição</th><th>Total Trabalhado</th><th>Excedente</th><th>Origem</th></tr></thead><tbody>
+        ${list.map(r=>{
+          const net=Number(r.net_hours||0), extra=Math.max(0,net-dailyBase);
+          const endTxt=r.ended_at>0?fmtHm(r.ended_at):(r.status==='EM_ANDAMENTO'?'Em aberto':fmtHm(r.last_activity_at)+' (est.)');
+          return `<tr><td>${esc(fmtBrDate(r.date_iso))}</td><td>${esc(weekdayPt(r.date_iso))}</td><td>${esc(fmtHm(r.started_at))}</td><td>${esc(endTxt)}</td><td>${Number(r.meal_minutes||0)} min</td><td><strong>${fmt(net,2)}h</strong></td><td>${extra>0.01?'+'+fmt(extra,2)+'h':'0,00h'}</td><td>${esc(r.source||'BOLETIM')}</td></tr>`;
+        }).join('')}
+        </tbody></table>
+        <div class="foot">Documento gerado automaticamente pelo Assistente OS a partir dos horários reais de abertura e fechamento do Boletim SIMOVA. Uso exclusivo e privado do colaborador.</div>
+        <script>window.onload=function(){window.print();}<\/script></body></html>`);
+      w.document.close();
+    }
 
     const params = new URLSearchParams(location.search);
     document.getElementById('inp-badge').value = params.get('badge') || sessionStorage.getItem('os_badge') || '';
@@ -135,6 +240,8 @@
         sessionStorage.setItem('os_badge', badge);
         sessionStorage.setItem('os_pin', pin);
         const s = data.snapshot_json || {};
+        LAST_SNAP = s;
+        renderRemoteWorkdays();
         const minsAgo = Math.max(0, Math.round((Date.now() - Number(data.updated_at_ms||Date.now())) / 60000));
         showStatus(`✅ Acesso liberado! Última sincronização há ${minsAgo} min (${s.technician||data.technician_name}).`, false);
         document.getElementById('content').style.display = 'grid';
