@@ -3,174 +3,244 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Painel do Coordenador — Frota Técnica SIMOVA JD (FY27)</title>
+  <title>Assistente OS — Painel de Coordenação &amp; Admin Mestre</title>
   <style>
     :root{--bg:#09110c;--card:#132018;--card2:#0e1812;--border:#243b2c;--green:#367c2b;--yellow:#ffde00;--text:#f1f5f9;--muted:#94a3b8;--ok:#4ade80;--warn:#fbbf24;--err:#f87171;--sky:#38bdf8}
     *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:40px}
-    header{background:linear-gradient(135deg,#112917,#0a170f);border-bottom:2px solid var(--green);padding:16px 20px;position:sticky;top:0;z-index:10}
-    .hdr{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
-    .hdr h1{margin:0;color:var(--yellow);font-size:20px}
-    .hdr .sub{font-size:12px;color:#cbd5e1}
-    main{max-width:1200px;margin:16px auto;padding:0 16px;display:grid;gap:14px}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:48px}
+    header{background:linear-gradient(135deg,#102616,#0b1710);border-bottom:2px solid var(--green);padding:16px 20px;position:sticky;top:0;z-index:10}
+    .hdr{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+    .hdr-left{display:flex;align-items:center;gap:12px}
+    .hdr img{width:46px;height:46px;border-radius:12px;border:1px solid var(--yellow)}
+    h1{margin:0;font-size:19px;color:var(--yellow)}
+    .sub{font-size:12px;color:#cbd5e1;margin-top:2px}
+    main{max-width:1240px;margin:16px auto;padding:0 16px;display:grid;gap:14px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
     .card h2{margin:0 0 12px;font-size:16px;color:var(--yellow);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+    .tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
     .kpi{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px}
     .kpi span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase}
-    .kpi strong{display:block;font-size:22px;margin-top:4px;color:#fff}
+    .kpi strong{display:block;font-size:21px;margin-top:4px;color:#fff}
     .kpi.good strong{color:var(--ok)}
     .kpi.warn strong{color:var(--warn)}
-    .tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
-    .tech{background:var(--card2);border:1px solid var(--border);border-left:5px solid var(--ok);border-radius:12px;padding:14px}
+    .tech{background:var(--card2);border:1px solid var(--border);border-left:4px solid var(--ok);border-radius:12px;padding:14px}
     .tech.stop{border-left-color:var(--warn)}
     .tech.km{border-left-color:var(--sky)}
-    .tech.off{border-left-color:#64748b;opacity:.85}
+    .tech.off{border-left-color:#475569;opacity:.85}
     .tech.alert{border-left-color:var(--err)}
-    .badge{padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;display:inline-block}
-    .badge.ok{background:#143822;color:var(--ok);border:1px solid #2e6b43}
-    .badge.warn{background:#2d2208;color:var(--warn);border:1px solid #854d0e}
-    .badge.err{background:#3a1414;color:var(--err);border:1px solid #7f1d1d}
-    .badge.sky{background:#0e2e3d;color:var(--sky);border:1px solid #0284c7}
-    .badge.off{background:#1e293b;color:#94a3b8}
-    input{background:#09110c;color:#fff;border:1px solid var(--border);border-radius:8px;padding:9px 10px;font-size:13px;width:100%}
-    .btn{background:var(--green);color:#fff;border:none;border-radius:9px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer}
-    .btn.sec{background:#1c2d22;border:1px solid var(--border);color:var(--yellow)}
-    .cfg-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
-    @media(max-width:720px){.cfg-row{grid-template-columns:1fr}}
-    table{width:100%;border-collapse:collapse;font-size:13px}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#1a2f22;border:1px solid var(--border)}
+    .badge.ok{color:var(--ok);border-color:#2e6b43}
+    .badge.warn{color:var(--warn);border-color:#854d0e}
+    .badge.err{color:var(--err);border-color:#7f1d1d}
+    .badge.sky{color:var(--sky);border-color:#0369a1}
+    .badge.master{color:#fde047;background:#3a2e08;border-color:#eab308}
+    .btn{background:var(--green);color:#fff;border:none;border-radius:9px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+    .btn.secondary{background:#1b2d22;border:1px solid var(--border);color:var(--yellow)}
+    .btn.danger{background:#7f1d1d;color:#fff}
+    .btn.sm{padding:6px 10px;font-size:11.5px}
+    input,select{background:#09110c;color:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 11px;font-size:13px;width:100%}
+    .row-auth{display:grid;grid-template-columns:1fr auto;gap:8px;max-width:560px}
+    .row-coord{display:grid;grid-template-columns:1.2fr 1.2fr 1fr auto auto;gap:8px;align-items:center}
+    @media(max-width:800px){.row-coord{grid-template-columns:1fr}}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
     th,td{padding:8px 6px;border-bottom:1px solid #1e3225;text-align:left}
-    th{color:var(--yellow);font-size:12px}
+    th{color:var(--yellow)}
     .muted{color:var(--muted);font-size:12px}
+    .err-box{background:#2d1414;border:1px solid #7f1d1d;color:#fecaca;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+    .ok-box{background:#12291a;border:1px solid #2e6b43;color:#bbf7d0;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+    .hidden{display:none!important}
   </style>
 </head>
 <body>
   <header>
     <div class="hdr">
-      <div>
-        <h1>🧭 Painel do Coordenador — Equipe Técnica SIMOVA JD (PCS FY27)</h1>
-        <div class="sub">Monitoramento de produtividade (Meta 85%), eficiência (Meta 100%), faturamento estimado e telemetria da frota · Sync inteligente (5–10m pico | trava 00h–05h)</div>
+      <div class="hdr-left">
+        <img src="../logo.png" alt="Assistente OS" onerror="this.style.display='none'" />
+        <div>
+          <h1>Assistente OS — Painel da Coordenação</h1>
+          <div id="role-sub" class="sub">Acesso restrito por Filial (Coordenador) ou Controle Total (Admin Mestre)</div>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <span id="conn-badge" class="badge warn">Modo Local / Preview</span>
-        <button class="btn sec" onclick="loadFleet()">↻ Atualizar Equipe</button>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="role-badge" class="badge">🔒 Bloqueado</span>
+        <button id="btn-refresh" class="btn secondary hidden" onclick="loadFleet()">↻ Atualizar</button>
+        <button id="btn-logout" class="btn secondary hidden" onclick="logout()">🚪 Sair</button>
       </div>
     </div>
   </header>
 
   <main>
-    <div class="card">
-      <h2>☁️ Conexão com Nuvem Supabase (R$ 0/mês — Multi-Técnico)</h2>
-      <div class="cfg-row">
-        <input id="sb-url" placeholder="URL Supabase (ex: https://xxxx.supabase.co)" />
-        <input id="sb-key" placeholder="Chave Supabase (anon / coordinator key)" type="password" />
-        <button class="btn" onclick="saveCloudConfig()">Conectar Nuvem</button>
+    <!-- Login Gate -->
+    <div id="auth-card" class="card">
+      <h2>🔐 Entrar na Central de Coordenação</h2>
+      <p class="muted" style="margin-top:0">Digite o seu <strong>Código de Coordenador de Filial</strong> (fornecido pelo administrador) ou o <strong>Código Mestre</strong>.</p>
+      <div class="row-auth">
+        <input id="inp-code" type="password" placeholder="Seu Código de Acesso..." onkeydown="if(event.key==='Enter') login()" />
+        <button class="btn" onclick="login()">🔓 Entrar</button>
       </div>
-      <div class="muted" style="margin-top:6px">Sem nuvem configurada, o painel exibe automaticamente o aparelho local conectado (ou dados de demonstração da equipe).</div>
+      <div id="auth-msg"></div>
     </div>
 
-    <div class="card">
-      <h2>📊 Resumo Consolidado da Filial (Metas PCS FY27: 45k / 55k / 64k · Superação 192k/trim)</h2>
-      <div id="fleet-kpis" class="grid"></div>
-    </div>
+    <!-- Dashboard Content (hidden until authenticated!) -->
+    <div id="app-content" class="hidden" style="display:grid;gap:14px">
+      <!-- Master-Only Branch Filter Bar -->
+      <div id="master-bar" class="card hidden" style="border-color:#eab308;background:#1a1e10">
+        <h2>
+          <span>👑 Controle Supremo — Todas as Filiais</span>
+          <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="branch-filter" style="width:auto;min-width:220px" onchange="loadFleet()">
+              <option value="">🌎 Todas as Filiais</option>
+            </select>
+          </span>
+        </h2>
+        <div class="muted">Você tem visão total de todas as filiais, logs de erro da frota e cadastro exclusivo de coordenadores.</div>
+      </div>
 
-    <div class="card">
-      <h2>👷 Quadro Vivo dos Colaboradores</h2>
-      <div id="tech-grid" class="tech-grid"></div>
-    </div>
+      <div class="card">
+        <h2 id="kpi-title">📊 Resumo da Equipe ao Vivo</h2>
+        <div id="fleet-kpis" class="grid"></div>
+      </div>
 
-    <div class="card">
-      <h2>🐛 Central de Logs &amp; Erros da Frota (Todos os Aparelhos — Zero Cabo USB)</h2>
-      <div id="fleet-logs"></div>
+      <div class="card">
+        <h2 id="grid-title">👷 Técnicos da Filial</h2>
+        <div id="tech-grid" class="tech-grid"></div>
+      </div>
+
+      <!-- Master-Only Coordinator Management -->
+      <div id="coord-mgmt-card" class="card hidden">
+        <h2>👑 Gestão de Coordenadores por Filial (Exclusivo Admin Mestre)</h2>
+        <p class="muted" style="margin-top:0">Cadastre cada coordenador vinculado à sua filial exata. Ele verá <strong>somente</strong> os técnicos daquela filial e não poderá ver outras filiais.</p>
+        <div class="row-coord" style="margin-bottom:12px">
+          <input id="c-name" placeholder="Nome do Coordenador (ex: João Silva)" />
+          <input id="c-branch" placeholder="Filial exata (ex: LV - Roda Velha)" list="branches-datalist" />
+          <datalist id="branches-datalist"></datalist>
+          <input id="c-code" placeholder="Código de acesso" />
+          <button class="btn secondary" onclick="genCoordCode()">🎲 Gerar</button>
+          <button class="btn" onclick="saveCoordinator()">+ Cadastrar</button>
+        </div>
+        <div id="coord-msg"></div>
+        <div id="coord-table" style="margin-top:10px;overflow-x:auto"></div>
+      </div>
+
+      <div class="card">
+        <h2>🔧 Logs de Erro &amp; Diagnóstico Remoto (Sem Cabo USB)</h2>
+        <div id="fleet-logs" style="overflow-x:auto"></div>
+      </div>
+
+      <!-- Master-Only Change Password -->
+      <div id="master-sec-card" class="card hidden">
+        <h2>🔐 Alterar Senha do Admin Mestre</h2>
+        <div class="row-auth">
+          <input id="new-master-code" type="password" placeholder="Novo Código Mestre (mín. 6 caracteres)" />
+          <button class="btn secondary" onclick="changeMasterCode()">Salvar Novo Código</button>
+        </div>
+        <div id="sec-msg"></div>
+      </div>
     </div>
   </main>
 
   <script>
+    const SB_URL = 'https://yphwlsjgdkgjrnctrcyh.supabase.co';
+    const SB_KEY = 'sb_publishable_Y3BgzyamZ2TKQbyigAAV9g_pBWEv9W6';
     const fmt = (n,d=1) => Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
     const brl = n => 'R$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
     const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const hms = s => { const x=Math.max(0,Math.floor(s||0)); return [Math.floor(x/3600),Math.floor((x%3600)/60),x%60].map(v=>String(v).padStart(2,'0')).join(':'); };
 
-    const DEFAULT_SB_URL = 'https://yphwlsjgdkgjrnctrcyh.supabase.co';
-    const DEFAULT_SB_KEY = 'sb_publishable_Y3BgzyamZ2TKQbyigAAV9g_pBWEv9W6';
-    document.getElementById('sb-url').value = localStorage.getItem('simova_sb_url') || DEFAULT_SB_URL;
-    document.getElementById('sb-key').value = localStorage.getItem('simova_sb_key') || DEFAULT_SB_KEY;
+    let ACCESS_CODE = sessionStorage.getItem('os_coord_code') || '';
+    let CURRENT_ROLE = '';
 
-    function sbHeaders(key){
-      const h = { apikey: key };
-      if(key && key.startsWith('eyJ')) h.Authorization = 'Bearer ' + key;
-      return h;
+    async function rpc(fn, payload){
+      const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+        method: 'POST',
+        headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {}),
+      });
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
     }
 
-    function saveCloudConfig(){
-      localStorage.setItem('simova_sb_url', document.getElementById('sb-url').value.trim().replace(/\/+$/,''));
-      localStorage.setItem('simova_sb_key', document.getElementById('sb-key').value.trim());
-      loadFleet();
+    function setMsg(elId, msg, isErr){
+      document.getElementById(elId).innerHTML = msg ? `<div class="${isErr?'err-box':'ok-box'}">${esc(msg)}</div>` : '';
     }
 
-    async function loadFleet(){
-      const url = localStorage.getItem('simova_sb_url') || DEFAULT_SB_URL;
-      const key = localStorage.getItem('simova_sb_key') || DEFAULT_SB_KEY;
-      const badge = document.getElementById('conn-badge');
+    function login(){
+      const code = document.getElementById('inp-code').value.trim();
+      if(!code){ setMsg('auth-msg', 'Digite seu código de acesso.', true); return; }
+      ACCESS_CODE = code;
+      loadFleet(true);
+    }
 
-      if(url && key){
-        try{
-          const hdrs = sbHeaders(key);
-          const [tRes, lRes] = await Promise.all([
-            fetch(`${url}/rest/v1/technician_live_status?order=cycle_gross_brl.desc`, { headers: hdrs }),
-            fetch(`${url}/rest/v1/fleet_error_logs?order=created_at.desc&limit=50`, { headers: hdrs }),
-          ]);
-          if(!tRes.ok) throw new Error('HTTP ' + tRes.status);
-          const techs = await tRes.json();
-          const logs = lRes.ok ? await lRes.json() : [];
-          badge.className = 'badge ok';
-          badge.textContent = `☁️ Nuvem Online (${techs.length} técnico(s))`;
-          renderFleet(techs, logs);
-          return;
-        }catch(e){
-          badge.className = 'badge err';
-          badge.textContent = '⚠️ Erro na nuvem — exibindo local';
-        }
-      }
+    function logout(){
+      ACCESS_CODE = '';
+      CURRENT_ROLE = '';
+      sessionStorage.removeItem('os_coord_code');
+      document.getElementById('inp-code').value = '';
+      document.getElementById('auth-card').classList.remove('hidden');
+      document.getElementById('app-content').classList.add('hidden');
+      document.getElementById('btn-refresh').classList.add('hidden');
+      document.getElementById('btn-logout').classList.add('hidden');
+      document.getElementById('role-badge').className = 'badge';
+      document.getElementById('role-badge').textContent = '🔒 Bloqueado';
+      setMsg('auth-msg', '', false);
+    }
 
-      // Fallback: pull live local phone snapshot when opened from http://localhost:8765/coordinator!
+    async function loadFleet(fromLogin){
+      if(!ACCESS_CODE) return;
+      const filterEl = document.getElementById('branch-filter');
+      const branchFilter = CURRENT_ROLE === 'MASTER' && filterEl ? filterEl.value : '';
+      if(fromLogin) setMsg('auth-msg', '⏳ Verificando credenciais...', false);
       try{
-        const s = await (await fetch('/api/snapshot')).json();
-        const l = await (await fetch('/api/logs')).json();
-        const orders = s.orders || [];
-        const stdH = orders.reduce((a,o)=>a+Number(o.standard_hours||0),0);
-        const actH = orders.reduce((a,o)=>a+Number(o.actual_tmo_hours||0),0);
-        const t = s.active_timer || {};
-        const localTech = {
-          device_id: 'local',
-          technician_name: s.technician || 'Consultor Técnico',
-          branch_name: s.branch || 'Agrosul',
-          auxiliary_name: s.fixed_auxiliary || '',
-          status_code: t.active ? 'EM_TMO' : (s.active_activity ? 'EM_PARADA' : 'FECHADO'),
-          active_os_id: s.active_os_id || '',
-          active_activity: s.active_activity || 'Aguardando',
-          active_tmo_code: t.code || '',
-          tmo_elapsed_sec: t.elapsed_sec || 0,
-          tmo_target_sec: t.target_sec || 0,
-          cycle_std_hours: stdH,
-          cycle_gross_brl: stdH * 500,
-          cycle_rate_pct: (s.commission||{}).rate_pct || 12,
-          cycle_efficiency_pct: actH > 0.01 ? Math.min((stdH/actH)*100,350) : 0,
-          a11y_connected: !!s.a11y_connected,
-          updated_at_ms: Date.now(),
-        };
-        const errLogs = (l.logs||[]).filter(x => typeof x === 'object' && /FAIL|ERROR|DISCON|BLOCK/.test(x.event||'')).slice(-25).reverse().map(x=>({
-          technician_badge: s.technician_badge || 'LOCAL', event_type: x.event, event_ts: x.ts, payload_json: JSON.stringify(x)
-        }));
-        badge.className = 'badge sky';
-        badge.textContent = '📱 Conectado ao Aparelho Local (pronto p/ Supabase)';
-        renderFleet([localTech], errLogs);
+        const data = await rpc('get_fleet_dashboard', { p_access_code: ACCESS_CODE, p_branch_filter: branchFilter });
+        if(!data || !data.ok){
+          setMsg('auth-msg', '🔒 ' + ((data && data.error) || 'Código inválido.'), true);
+          return;
+        }
+        sessionStorage.setItem('os_coord_code', ACCESS_CODE);
+        CURRENT_ROLE = data.role;
+        const isMaster = data.role === 'MASTER';
+
+        document.getElementById('auth-card').classList.add('hidden');
+        document.getElementById('app-content').classList.remove('hidden');
+        document.getElementById('btn-refresh').classList.remove('hidden');
+        document.getElementById('btn-logout').classList.remove('hidden');
+
+        const rb = document.getElementById('role-badge');
+        rb.className = 'badge ' + (isMaster ? 'master' : 'ok');
+        rb.textContent = isMaster ? '👑 ADMIN MESTRE' : `🧭 ${data.owner_name} · ${data.branch}`;
+        document.getElementById('role-sub').textContent = isMaster
+          ? 'Acesso Total: todas as filiais, gestão de coordenadores e logs da frota'
+          : `Filial autorizada: ${data.branch} (dados de outras filiais bloqueados)`;
+
+        document.getElementById('master-bar').classList.toggle('hidden', !isMaster);
+        document.getElementById('coord-mgmt-card').classList.toggle('hidden', !isMaster);
+        document.getElementById('master-sec-card').classList.toggle('hidden', !isMaster);
+
+        if(isMaster){
+          const prev = filterEl.value;
+          const branches = data.branches || [];
+          filterEl.innerHTML = '<option value="">🌎 Todas as Filiais</option>' +
+            branches.map(b => `<option value="${esc(b)}">📍 ${esc(b)}</option>`).join('');
+          filterEl.value = branches.includes(prev) ? prev : '';
+          document.getElementById('branches-datalist').innerHTML = branches.map(b => `<option value="${esc(b)}">`).join('');
+          renderCoordinators(data.coordinators || []);
+        }
+
+        document.getElementById('kpi-title').textContent = `📊 Resumo ao Vivo — ${data.branch}`;
+        document.getElementById('grid-title').textContent = `👷 Técnicos (${data.branch})`;
+        renderFleet(data.technicians || [], data.logs || [], isMaster);
       }catch(e){
-        renderFleet([], []);
+        setMsg('auth-msg', '❌ Erro ao conectar na nuvem: ' + e.message, true);
       }
     }
 
-    function renderFleet(techs, logs){
+    function openTechPanel(badge){
+      const url = `../painel/?badge=${encodeURIComponent(badge)}&pin=${encodeURIComponent(ACCESS_CODE)}`;
+      window.open(url, '_blank');
+    }
+
+    function renderFleet(techs, logs, isMaster){
       const active = techs.filter(t => t.status_code !== 'FECHADO').length;
       const inTmo = techs.filter(t => t.status_code === 'EM_TMO').length;
       const inStop = techs.filter(t => t.status_code === 'EM_PARADA').length;
@@ -180,12 +250,12 @@
       const avgEff = effList.length ? effList.reduce((s,t)=>s+Number(t.cycle_efficiency_pct),0)/effList.length : 0;
 
       document.getElementById('fleet-kpis').innerHTML = `
-        <div class="kpi"><span>Técnicos Conectados</span><strong>${techs.length} (${active} ativos)</strong></div>
+        <div class="kpi"><span>Técnicos</span><strong>${techs.length} (${active} ativos)</strong></div>
         <div class="kpi good"><span>Em TMO Produtivo</span><strong>${inTmo}</strong></div>
         <div class="kpi warn"><span>Em Parada</span><strong>${inStop}</strong></div>
         <div class="kpi good"><span>Horas TMO Equipe</span><strong>${fmt(totalStd)}h</strong></div>
-        <div class="kpi good"><span>Faturamento Estimado</span><strong>${brl(totalGross)}</strong></div>
-        <div class="kpi ${avgEff>=100?'good':'warn'}"><span>Eficiência Média (Meta 100%)</span><strong>${fmt(avgEff)}%</strong></div>`;
+        <div class="kpi good"><span>Faturamento Est.</span><strong>${brl(totalGross)}</strong></div>
+        <div class="kpi ${avgEff>=100?'good':'warn'}"><span>Eficiência Média</span><strong>${fmt(avgEff)}%</strong></div>`;
 
       document.getElementById('tech-grid').innerHTML = techs.length ? techs.map(t => {
         const cls = !t.a11y_connected ? 'alert' : t.status_code==='EM_TMO' ? '' : t.status_code==='EM_PARADA' ? 'stop' : t.status_code==='DESLOCAMENTO' ? 'km' : 'off';
@@ -196,18 +266,19 @@
             <strong style="color:var(--yellow);font-size:15px">${esc(t.technician_name)}</strong>
             <span class="badge ${bCls}">${esc(t.status_code)}</span>
           </div>
-          <div class="muted" style="margin:4px 0 8px">📍 ${esc(t.branch_name||'Agrosul')} ${t.auxiliary_name ? '· Aux: '+esc(t.auxiliary_name) : ''} · sync há ${minsAgo} min</div>
-          <div style="font-size:13px;margin-bottom:6px">
+          <div class="muted" style="margin:4px 0 8px">📍 ${esc(t.branch_name||'Sem filial')} · Crachá: ${esc(t.technician_badge||'—')} ${t.auxiliary_name ? '· Aux: '+esc(t.auxiliary_name) : ''} · há ${minsAgo} min</div>
+          <div style="font-size:13px;margin-bottom:8px">
             <strong>OS:</strong> ${esc(t.active_os_id || '—')} · <strong>Atividade:</strong> ${esc(t.active_activity || '—')}
             ${t.tmo_target_sec > 0 ? `<div style="color:var(--ok);margin-top:3px">⏱️ ${esc(t.active_tmo_code)}: ${hms(t.tmo_elapsed_sec)} / ${hms(t.tmo_target_sec)}</div>` : ''}
           </div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #203327;padding-top:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:1px solid #203327;padding-top:8px">
             <span>TMO: <strong>${fmt(t.cycle_std_hours)}h</strong></span>
             <span>Bruto: <strong>${brl(t.cycle_gross_brl)}</strong></span>
             <span>Efic.: <strong style="color:${Number(t.cycle_efficiency_pct)>=100?'var(--ok)':'var(--warn)'}">${fmt(t.cycle_efficiency_pct)}%</strong></span>
+            ${isMaster && t.technician_badge ? `<button class="btn secondary sm" onclick="openTechPanel('${esc(t.technician_badge)}')">🔍 Painel</button>` : ''}
           </div>
         </div>`;
-      }).join('') : '<p class="muted">Nenhum técnico sincronizado ainda.</p>';
+      }).join('') : '<p class="muted">Nenhum técnico sincronizado nesta filial ainda.</p>';
 
       document.getElementById('fleet-logs').innerHTML = logs.length ? `
         <table>
@@ -217,14 +288,83 @@
               <td><strong>${esc(l.technician_badge||l.device_id)}</strong></td>
               <td><span class="badge err">${esc(l.event_type)}</span></td>
               <td class="muted">${esc((l.event_ts||'').slice(0,19))}</td>
-              <td style="font-family:monospace;font-size:11px;word-break:break-all">${esc((l.payload_json||'').slice(0,140))}</td>
+              <td style="font-family:monospace;font-size:11px;word-break:break-all">${esc((l.payload_json||'').slice(0,160))}</td>
             </tr>`).join('')}
           </tbody>
-        </table>` : '<p class="muted">✅ Nenhum erro registrado na frota!</p>';
+        </table>` : '<p class="muted">✅ Nenhum erro registrado!</p>';
     }
 
-    loadFleet();
-    setInterval(loadFleet, 60000);
+    function genCoordCode(){
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = 'COORD-';
+      for(let i=0;i<6;i++) out += chars[Math.floor(Math.random()*chars.length)];
+      document.getElementById('c-code').value = out;
+    }
+
+    function renderCoordinators(coords){
+      document.getElementById('coord-table').innerHTML = coords.length ? `
+        <table>
+          <thead><tr><th>Coordenador</th><th>Filial Autorizada</th><th>Código de Acesso</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody>
+            ${coords.map(c => `<tr>
+              <td><strong>${esc(c.name)}</strong></td>
+              <td>📍 ${esc(c.branch_name)}</td>
+              <td style="font-family:monospace;color:var(--yellow)">${esc(c.access_code)}</td>
+              <td><span class="badge ${c.active?'ok':'err'}">${c.active?'Ativo':'Bloqueado'}</span></td>
+              <td style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="btn secondary sm" onclick="copyInvite('${esc(c.name)}','${esc(c.branch_name)}','${esc(c.access_code)}')">📋 Convite</button>
+                <button class="btn secondary sm" onclick="toggleCoord(${c.id},'${esc(c.name)}','${esc(c.branch_name)}','${esc(c.access_code)}',${!c.active})">${c.active?'Pausar':'Ativar'}</button>
+                <button class="btn danger sm" onclick="deleteCoord(${c.id},'${esc(c.name)}')">Excluir</button>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>` : '<p class="muted">Nenhum coordenador cadastrado ainda. Adicione o primeiro acima!</p>';
+    }
+
+    function copyInvite(name, branch, code){
+      const msg = `Olá ${name}! Seu acesso ao Painel de Coordenação do Assistente OS (Filial: ${branch}) está liberado:\n\nLink: https://mastertecrv255-lab.github.io/assistente-os/coordenador/\nCódigo de Acesso: ${code}\n\n(Não precisa instalar aplicativo — abra direto no navegador do PC ou celular!)`;
+      navigator.clipboard.writeText(msg).then(()=>setMsg('coord-msg', `✅ Convite do coordenador ${name} copiado! Pode colar no WhatsApp.`, false));
+    }
+
+    async function saveCoordinator(){
+      const name = document.getElementById('c-name').value.trim();
+      const branch = document.getElementById('c-branch').value.trim();
+      const code = document.getElementById('c-code').value.trim();
+      const r = await rpc('admin_upsert_coordinator', { p_master_code: ACCESS_CODE, p_id: null, p_name: name, p_branch: branch, p_code: code, p_active: true });
+      if(!r.ok){ setMsg('coord-msg', r.error, true); return; }
+      document.getElementById('c-name').value = '';
+      document.getElementById('c-branch').value = '';
+      document.getElementById('c-code').value = '';
+      setMsg('coord-msg', `✅ Coordenador ${name} (${branch}) cadastrado com sucesso!`, false);
+      loadFleet();
+    }
+
+    async function toggleCoord(id, name, branch, code, active){
+      const r = await rpc('admin_upsert_coordinator', { p_master_code: ACCESS_CODE, p_id: id, p_name: name, p_branch: branch, p_code: code, p_active: active });
+      if(!r.ok){ setMsg('coord-msg', r.error, true); return; }
+      loadFleet();
+    }
+
+    async function deleteCoord(id, name){
+      if(!confirm(`Remover o acesso do coordenador ${name}?`)) return;
+      const r = await rpc('admin_delete_coordinator', { p_master_code: ACCESS_CODE, p_id: id });
+      if(!r.ok){ setMsg('coord-msg', r.error, true); return; }
+      setMsg('coord-msg', `🗑️ Coordenador ${name} removido.`, false);
+      loadFleet();
+    }
+
+    async function changeMasterCode(){
+      const nc = document.getElementById('new-master-code').value.trim();
+      const r = await rpc('admin_change_master_code', { p_current_code: ACCESS_CODE, p_new_code: nc });
+      if(!r.ok){ setMsg('sec-msg', r.error, true); return; }
+      ACCESS_CODE = nc;
+      sessionStorage.setItem('os_coord_code', nc);
+      document.getElementById('new-master-code').value = '';
+      setMsg('sec-msg', '✅ Código Mestre alterado com sucesso! Guarde sua nova senha.', false);
+    }
+
+    if(ACCESS_CODE) loadFleet();
+    setInterval(()=>{ if(ACCESS_CODE) loadFleet(); }, 60000);
   </script>
 </body>
 </html>
