@@ -3,41 +3,89 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Assistente OS — Meu Painel Remoto (Protegido por PIN)</title>
+  <title>Assistente OS — Meu Painel Privado (FY27)</title>
   <style>
-    :root{--bg:#09110c;--card:#132018;--card2:#0e1812;--border:#243b2c;--green:#367c2b;--yellow:#ffde00;--text:#f1f5f9;--muted:#94a3b8;--ok:#4ade80;--warn:#fbbf24;--err:#f87171}
+    :root{
+      --bg:#060c08;--card:#101b14;--card2:#0b140e;--border:#1f3828;--border-hi:#2f593e;
+      --green:#367c2b;--green2:#4ade80;--yellow:#ffde00;--text:#f8fafc;--muted:#94a3b8;
+      --ok:#4ade80;--warn:#fbbf24;--err:#f87171;--sky:#38bdf8;
+    }
     *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding:16px 14px 48px}
-    .wrap{max-width:1080px;margin:0 auto;display:grid;gap:14px}
-    .hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:linear-gradient(135deg,#122918,#0d1b12);border:2px solid var(--green);border-radius:14px;padding:14px 18px}
-    .hdr-left{display:flex;align-items:center;gap:12px}
-    .hdr img{width:48px;height:48px;border-radius:12px;border:1px solid var(--yellow)}
-    .hdr h1{margin:0;color:var(--yellow);font-size:19px}
-    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
-    .card h2{margin:0 0 10px;color:var(--yellow);font-size:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-    .row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+    body{
+      margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:radial-gradient(ellipse at top,#102917 0%,var(--bg) 52%);
+      color:var(--text);padding:18px 14px 56px;min-height:100vh;
+    }
+    .wrap{max-width:1120px;margin:0 auto;display:grid;gap:16px}
+    .hdr{
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+      background:linear-gradient(135deg,rgba(20,52,30,.92),rgba(11,24,16,.96));
+      border:1px solid var(--border-hi);border-top:2px solid var(--green2);
+      border-radius:18px;padding:16px 20px;box-shadow:0 12px 32px rgba(0,0,0,.45);
+    }
+    .hdr-left{display:flex;align-items:center;gap:14px}
+    .hdr img{width:52px;height:52px;border-radius:14px;border:2px solid var(--yellow);box-shadow:0 4px 16px rgba(255,222,0,.18)}
+    .hdr h1{margin:0;color:var(--yellow);font-size:20px;letter-spacing:-.2px}
+    .card{
+      background:linear-gradient(180deg,rgba(18,31,23,.96),rgba(13,23,17,.96));
+      border:1px solid var(--border);border-radius:16px;padding:18px;
+      box-shadow:0 8px 24px rgba(0,0,0,.32);
+    }
+    .card h2{margin:0 0 12px;color:var(--yellow);font-size:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .tab{
+      background:rgba(16,27,20,.9);color:#cbd5e1;border:1px solid var(--border);
+      border-radius:12px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;transition:.18s all;
+    }
+    .tab:hover{border-color:var(--border-hi);color:#fff;transform:translateY(-1px)}
+    .tab.active{background:linear-gradient(135deg,var(--green),#265c1e);color:var(--yellow);border-color:var(--yellow);box-shadow:0 4px 14px rgba(54,124,43,.35)}
+    .panel{display:none;gap:16px}
+    .panel.active{display:grid}
+    .row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center}
     @media(max-width:680px){.row{grid-template-columns:1fr}}
-    input{background:#09110c;color:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;width:100%}
-    .btn{background:var(--green);color:#fff;border:none;border-radius:9px;padding:10px 16px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
-    .btn.secondary{background:#1b2e22;border:1px solid var(--border);color:var(--yellow)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
-    .kpi{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px}
-    .kpi span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
-    .kpi strong{display:block;font-size:20px;margin-top:4px;color:#fff}
+    input,select{
+      background:#08100b;color:#fff;border:1px solid var(--border-hi);border-radius:10px;
+      padding:11px 13px;font-size:14px;width:100%;outline:none;transition:.15s border-color;
+    }
+    input:focus,select:focus{border-color:var(--yellow)}
+    .btn{
+      background:linear-gradient(135deg,var(--green),#265c1e);color:#fff;border:1px solid rgba(255,222,0,.35);
+      border-radius:10px;padding:10px 16px;font-weight:800;font-size:13px;cursor:pointer;
+      text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.18s all;
+    }
+    .btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+    .btn.secondary{background:#15251b;border:1px solid var(--border-hi);color:var(--yellow)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
+    .kpi{
+      background:linear-gradient(180deg,#0f1b13,#0a120d);border:1px solid var(--border);
+      border-left:3px solid var(--border-hi);border-radius:12px;padding:14px;transition:.18s transform;
+    }
+    .kpi:hover{transform:translateY(-2px)}
+    .kpi span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.45px}
+    .kpi strong{display:block;font-size:21px;margin-top:5px;color:#fff;font-variant-numeric:tabular-nums}
+    .kpi.good{border-left-color:var(--ok)}
     .kpi.good strong{color:var(--ok)}
+    .kpi.warn{border-left-color:var(--warn)}
     .kpi.warn strong{color:var(--warn)}
-    .os-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+    .os-card{
+      background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:12px;
+      transition:.15s border-color;
+    }
+    .os-card:hover{border-color:var(--border-hi)}
     .os-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
     .os-title{font-weight:800;color:var(--yellow);font-size:15px}
-    .badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#1a3022;border:1px solid var(--border)}
+    .badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#162b1e;border:1px solid var(--border)}
     .badge.ok{color:var(--ok);border-color:#2e6b43}
     .badge.warn{color:var(--warn);border-color:#854d0e}
-    table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
-    th,td{padding:7px 6px;border-bottom:1px solid #1e3225;text-align:left}
-    th{color:var(--yellow);font-size:11.5px}
+    .bar-bg{height:10px;background:#070d09;border-radius:999px;overflow:hidden;margin:8px 0}
+    .bar{height:100%;background:linear-gradient(90deg,var(--green),var(--green2))}
+    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+    th,td{padding:9px 8px;border-bottom:1px solid #1b2f23;text-align:left}
+    th{color:var(--yellow);font-size:11.5px;text-transform:uppercase;letter-spacing:.35px}
+    tr:hover td{background:rgba(74,222,128,.03)}
     .muted{color:var(--muted);font-size:12.5px}
-    .err-box{background:#2d1414;border:1px solid #7f1d1d;color:#fecaca;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
-    .ok-box{background:#12291a;border:1px solid #2e6b43;color:#bbf7d0;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+    .err-box{background:#2d1414;border:1px solid #7f1d1d;color:#fecaca;border-radius:10px;padding:10px 13px;font-size:13px;margin-top:10px}
+    .ok-box{background:#102919;border:1px solid #2e6b43;color:#bbf7d0;border-radius:10px;padding:10px 13px;font-size:13px;margin-top:10px}
   </style>
 </head>
 <body>
@@ -58,51 +106,66 @@
     <div class="card">
       <h2>🔐 Entrar no Meu Painel</h2>
       <div class="row">
-        <input id="inp-badge" placeholder="Seu Crachá (ex: 000656)" autocomplete="username" />
-        <input id="inp-pin" placeholder="Seu PIN Pessoal (6 dígitos — veja no app)" type="password" autocomplete="current-password" />
+        <input id="inp-badge" placeholder="Seu Crachá / Produtivo (ex: 000656)" autocomplete="username" />
+        <input id="inp-pin" placeholder="Seu PIN Pessoal (6 dígitos — veja no app)" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter') connectAndLoad()" />
         <button class="btn" onclick="connectAndLoad()">🔓 Acessar</button>
       </div>
       <div id="status-box"></div>
     </div>
 
     <div id="content" style="display:none" class="wrap">
-      <div class="card">
-        <h2>
-          <span id="tech-title">📊 Meu Rendimento (PCS FY27)</span>
-          <span style="display:flex;gap:8px">
-            <button class="btn secondary" onclick="connectAndLoad()">↻ Atualizar</button>
-            <button class="btn secondary" onclick="logout()">🚪 Sair</button>
-          </span>
-        </h2>
-        <div id="kpis" class="grid"></div>
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('overview',this)">📊 Rendimento &amp; OSs</button>
+        <button class="tab" onclick="switchTab('workdays',this)">🕒 Minha Jornada (Privado)</button>
       </div>
-      <div class="card">
-        <h2>
-          <span>🕒 Registro Privado de Jornada &amp; Horas Trabalhadas</span>
-          <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <select id="wd-period" style="width:auto;background:#09110c;color:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:12px" onchange="renderRemoteWorkdays()">
-              <option value="today">📅 Hoje</option>
-              <option value="week" selected>📆 Últimos 7 dias (Semana)</option>
-              <option value="month">🗓️ Este Mês</option>
-              <option value="cycle">📊 Ciclo Atual (21→20)</option>
-              <option value="all">📚 Todos os Dias</option>
-            </select>
-            <select id="wd-contract" style="width:auto;background:#09110c;color:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:12px" onchange="renderRemoteWorkdays()">
-              <option value="44" selected>Base 44h/sem</option>
-              <option value="40">Base 40h/sem</option>
-              <option value="48">Base 48h/sem</option>
-            </select>
-            <button class="btn" onclick="printRemoteWorkdays()">🖨️ Imprimir / PDF Resumido</button>
-          </span>
-        </h2>
-        <div class="muted" style="margin-bottom:10px">🔒 <strong>Exclusivo seu (invisível para coordenadores):</strong> registra a hora exata que você inicia e finaliza o Boletim no SIMOVA para respaldo das suas horas reais trabalhadas.</div>
-        <div id="wd-kpis" class="grid" style="margin-bottom:10px"></div>
-        <div id="wd-table" style="overflow-x:auto"></div>
-      </div>
-      <div class="card">
-        <h2>📋 Minhas Ordens de Serviço &amp; TMOs</h2>
-        <div id="orders"></div>
-      </div>
+
+      <section id="tab-overview" class="panel active">
+        <div class="card">
+          <h2>
+            <span id="tech-title">📊 Meu Rendimento (PCS FY27)</span>
+            <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <select id="cycle-filter" style="width:auto" onchange="renderOverviewAndOrders()">
+                <option value="all">📅 Todos os ciclos</option>
+              </select>
+              <button class="btn secondary" onclick="exportRemoteCsv()">📊 Excel (CSV)</button>
+              <button class="btn secondary" onclick="connectAndLoad()">↻ Atualizar</button>
+              <button class="btn secondary" onclick="logout()">🚪 Sair</button>
+            </span>
+          </h2>
+          <div id="kpis" class="grid"></div>
+          <div id="tier-box" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <h2>📋 Minhas Ordens de Serviço &amp; TMOs</h2>
+          <div id="orders"></div>
+        </div>
+      </section>
+
+      <section id="tab-workdays" class="panel">
+        <div class="card">
+          <h2>
+            <span>🕒 Registro Privado de Jornada &amp; Horas Trabalhadas</span>
+            <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <select id="wd-period" style="width:auto" onchange="renderRemoteWorkdays()">
+                <option value="today">📅 Hoje</option>
+                <option value="week" selected>📆 Últimos 7 dias (Semana)</option>
+                <option value="month">🗓️ Este Mês</option>
+                <option value="cycle">📊 Ciclo Atual (21→20)</option>
+                <option value="all">📚 Todos os Dias</option>
+              </select>
+              <select id="wd-contract" style="width:auto" onchange="renderRemoteWorkdays()">
+                <option value="44" selected>Base 44h/sem</option>
+                <option value="40">Base 40h/sem</option>
+                <option value="48">Base 48h/sem</option>
+              </select>
+              <button class="btn" onclick="printRemoteWorkdays()">🖨️ Imprimir / PDF Resumido</button>
+            </span>
+          </h2>
+          <div class="muted" style="margin-bottom:12px">🔒 <strong>Exclusivo seu (invisível para coordenadores):</strong> registra a hora exata que você inicia e finaliza o Boletim no SIMOVA para respaldo das suas horas reais trabalhadas.</div>
+          <div id="wd-kpis" class="grid" style="margin-bottom:12px"></div>
+          <div id="wd-table" style="overflow-x:auto"></div>
+        </div>
+      </section>
     </div>
   </div>
   <script>
@@ -115,6 +178,121 @@
     const fmtHm = ts => { if(!ts||ts<=0) return '—'; const d=new Date(Number(ts)); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
     const fmtBrDate = iso => { if(!iso) return '—'; const p=iso.split('-'); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:iso; };
     const weekdayPt = iso => { const n=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']; const d=new Date(iso+'T12:00:00'); return isNaN(d)?'':n[d.getDay()]; };
+
+    function switchTab(id, btn){
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      document.getElementById('tab-'+id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    const params = new URLSearchParams(location.search);
+    document.getElementById('inp-badge').value = params.get('badge') || sessionStorage.getItem('os_badge') || '';
+    document.getElementById('inp-pin').value = params.get('pin') || sessionStorage.getItem('os_pin') || '';
+    if(params.get('pin') && history.replaceState){
+      history.replaceState({}, document.title, location.pathname + (params.get('badge') ? '?badge=' + encodeURIComponent(params.get('badge')) : ''));
+    }
+
+    function showStatus(msg, isErr){
+      document.getElementById('status-box').innerHTML = `<div class="${isErr?'err-box':'ok-box'}">${esc(msg)}</div>`;
+    }
+
+    function logout(){
+      sessionStorage.removeItem('os_badge');
+      sessionStorage.removeItem('os_pin');
+      document.getElementById('inp-pin').value = '';
+      document.getElementById('content').style.display = 'none';
+      document.getElementById('status-box').innerHTML = '';
+    }
+
+    function populateCycles(){
+      const sel = document.getElementById('cycle-filter');
+      const prev = sel.value || 'all';
+      const all = (LAST_SNAP && LAST_SNAP.orders) || [];
+      const cycles = Array.from(new Set(all.map(o=>o.payroll_cycle).filter(Boolean))).sort().reverse();
+      const cur = (LAST_SNAP && LAST_SNAP.current_payroll_cycle) || '';
+      if(cur && !cycles.includes(cur)) cycles.unshift(cur);
+      sel.innerHTML = `<option value="all">📅 Todos os ciclos (${all.length} OSs)</option>` +
+        cycles.map(c=>`<option value="${esc(c)}">📆 Ciclo ${esc(c)} (21→20)${c===cur?' · Atual':''}</option>`).join('');
+      sel.value = [...sel.options].some(o=>o.value===prev) ? prev : 'all';
+    }
+
+    function filteredOrders(){
+      const all = (LAST_SNAP && LAST_SNAP.orders) || [];
+      const cyc = (document.getElementById('cycle-filter')||{}).value || 'all';
+      return cyc==='all' ? all : all.filter(o=>o.payroll_cycle===cyc);
+    }
+
+    function toggleTherm(){
+      const cur = localStorage.getItem('simova_remote_therm') === '1';
+      localStorage.setItem('simova_remote_therm', cur ? '0' : '1');
+      renderOverviewAndOrders();
+    }
+
+    function renderOverviewAndOrders(){
+      if(!LAST_SNAP) return;
+      const s = LAST_SNAP;
+      const orders = filteredOrders();
+      const std = orders.reduce((a,o)=>a+Number(o.standard_hours||0),0);
+      const real = orders.reduce((a,o)=>a+Number(o.actual_tmo_hours||0),0);
+      const gross = std * 500;
+      const rate = gross>=64000 ? 15 : gross>=55000 ? 14 : gross>=45000 ? 13 : 12;
+      const net = gross * (rate/100) * (1-0.1425);
+      const eff = real>0.01 && std>0 ? Math.min((std/real)*100,350) : 0;
+
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi"><span>Apontamento Atual</span><strong style="font-size:15px">${esc(s.active_activity||'Aguardando')}</strong></div>
+        <div class="kpi good"><span>Horas TMO</span><strong>${fmt(std)}h</strong></div>
+        <div class="kpi"><span>Horas Reais</span><strong>${fmt(real)}h</strong></div>
+        <div class="kpi ${eff>=100?'good':'warn'}"><span>Eficiência (Meta 100%)</span><strong>${fmt(eff)}%</strong></div>
+        <div class="kpi good"><span>Bruto Mão de Obra</span><strong>${brl(gross)}</strong></div>
+        <div class="kpi good"><span>Comissão Est. (${rate}% FY27)</span><strong>${brl(net)}</strong></div>`;
+
+      const showTherm = localStorage.getItem('simova_remote_therm') === '1';
+      const nextTarget = gross < 45000 ? 45000 : gross < 55000 ? 55000 : gross < 64000 ? 64000 : null;
+      const nextRate = gross < 45000 ? 13 : gross < 55000 ? 14 : gross < 64000 ? 15 : null;
+      const pct = Math.min(100, Math.round((gross / 64000) * 100));
+      document.getElementById('tier-box').innerHTML = showTherm ? `
+        <div style="background:#0b140e;border:1px solid var(--border-hi);border-radius:12px;padding:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong style="color:var(--yellow);font-size:13px">🎯 Termômetro PCS FY27 — Faixa ${rate}% (${pct}% do topo R$ 64 mil)</strong>
+            <button class="btn secondary" style="padding:5px 10px;font-size:11px" onclick="toggleTherm()">🙈 Ocultar</button>
+          </div>
+          <div class="bar-bg"><div class="bar" style="width:${pct}%"></div></div>
+          <div class="muted">${nextTarget ? `Faltam <strong>${fmt((nextTarget-gross)/500)}h TMO</strong> (${brl(nextTarget-gross)}) para subir para <strong>${nextRate}%</strong>.` : '🏆 Faixa máxima de faturamento atingida!'}</div>
+        </div>` : `<button class="btn secondary" style="padding:6px 12px;font-size:12px" onclick="toggleTherm()">🎯 Mostrar Termômetro de Faixa PCS FY27</button>`;
+
+      document.getElementById('orders').innerHTML = orders.length ? orders.map(o => {
+        const tmos = o.tmos || [];
+        const osVal = Number(o.standard_hours||0) * 500;
+        return `<div class="os-card">
+          <div class="os-head">
+            <div class="os-title">OS ${esc(o.os_id)} — ${esc(o.client_name||'Cliente não lido')}</div>
+            <span class="badge ${o.status==='finalizada'?'ok':'warn'}">${o.status==='finalizada'?'✅ Finalizada':'🔧 Em andamento'}</span>
+          </div>
+          <div class="muted">🚜 ${esc(o.machine_series||'—')} · Ciclo: <strong>${esc(o.payroll_cycle||'—')}</strong> · Padrão: <strong>${fmt(o.standard_hours)}h</strong> · Real: <strong>${fmt(o.actual_tmo_hours)}h</strong> · Bruto: <strong style="color:#4ade80">${brl(osVal)}</strong></div>
+          ${tmos.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Código</th><th>TMO / Serviço</th><th>Padrão</th><th>Real</th><th>Valor</th></tr></thead><tbody>
+            ${tmos.map(t=>`<tr><td><strong>${esc(t.cdg)}</strong></td><td>${esc(t.d)}</td><td>${fmt(t.hd)}h</td><td>${fmt(t.actual_h)}h</td><td>${brl(Number(t.std_value_brl||t.hd*500))}</td></tr>`).join('')}
+          </tbody></table></div>` : ''}
+        </div>`;
+      }).join('') : '<p class="muted">Nenhuma OS neste filtro ainda.</p>';
+    }
+
+    function exportRemoteCsv(){
+      if(!LAST_SNAP) return;
+      const orders = filteredOrders();
+      const rows = [['Ciclo','OS','Cliente','Status','Codigo_TMO','Descricao_TMO','Horas_Padrao','Horas_Reais','Valor_Bruto_BRL']];
+      orders.forEach(o=>{
+        const tmos = o.tmos || [];
+        if(!tmos.length) rows.push([o.payroll_cycle||'',o.os_id,o.client_name||'',o.status,'','Sem TMO',0,0,0]);
+        else tmos.forEach(t=>rows.push([o.payroll_cycle||'',o.os_id,o.client_name||'',o.status,t.cdg,t.d,fmt(t.hd,2),fmt(t.actual_h,2),fmt(Number(t.std_value_brl||t.hd*500),2)]));
+      });
+      const csv = '\uFEFF' + rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+      a.download = `assistente_os_rendimento_${LAST_SNAP.current_payroll_cycle||'geral'}.csv`;
+      a.click();
+    }
 
     function getFilteredWorkdays(){
       const all = (LAST_SNAP && LAST_SNAP.workdays) || [];
@@ -151,12 +329,11 @@
       document.getElementById('wd-table').innerHTML = list.length ? `
         <table><thead><tr><th>Data</th><th>Dia</th><th>Início Boletim</th><th>Fim Boletim</th><th>Refeição</th><th>Trabalhado</th><th>Excedente</th><th>Status</th></tr></thead><tbody>
         ${list.map(w=>{
-          const net = Number(w.net_hours||0);
-          const extra = Math.max(0, net - dailyBase);
+          const net = Number(w.net_hours||0), extra = Math.max(0, net - dailyBase);
           const endTxt = w.ended_at>0 ? fmtHm(w.ended_at) : (w.status==='EM_ANDAMENTO'?'Em aberto':fmtHm(w.last_activity_at)+' (est.)');
           return `<tr><td><strong>${esc(fmtBrDate(w.date_iso))}</strong></td><td>${esc(weekdayPt(w.date_iso))}</td><td><strong>${esc(fmtHm(w.started_at))}</strong></td><td><strong>${esc(endTxt)}</strong></td><td>${Number(w.meal_minutes||0)} min</td><td><strong style="color:#4ade80">${fmt(net,2)}h</strong></td><td><strong style="color:${extra>0.1?'#fbbf24':'#94a3b8'}">${extra>0.01?'+'+fmt(extra,2)+'h':'0,00h'}</strong></td><td><span class="badge ${w.status==='FINALIZADO'?'ok':'warn'}">${esc(w.status)}</span></td></tr>`;
         }).join('')}
-        </tbody></table>` : '<p class="muted">Nenhum dia registrado neste período ainda. Assim que o Boletim for iniciado no SIMOVA na v2.2.0, os horários aparecem aqui!</p>';
+        </tbody></table>` : '<p class="muted">Nenhum dia registrado neste período ainda. Assim que o Boletim for iniciado no SIMOVA, os horários aparecem aqui!</p>';
     }
 
     function printRemoteWorkdays(){
@@ -195,27 +372,6 @@
       w.document.close();
     }
 
-    const params = new URLSearchParams(location.search);
-    document.getElementById('inp-badge').value = params.get('badge') || sessionStorage.getItem('os_badge') || '';
-    document.getElementById('inp-pin').value = params.get('pin') || sessionStorage.getItem('os_pin') || '';
-
-    // Limpa o PIN da barra de endereço após carregar para privacidade visual
-    if(params.get('pin') && history.replaceState){
-      history.replaceState({}, document.title, location.pathname + (params.get('badge') ? '?badge=' + encodeURIComponent(params.get('badge')) : ''));
-    }
-
-    function showStatus(msg, isErr){
-      document.getElementById('status-box').innerHTML = `<div class="${isErr?'err-box':'ok-box'}">${esc(msg)}</div>`;
-    }
-
-    function logout(){
-      sessionStorage.removeItem('os_badge');
-      sessionStorage.removeItem('os_pin');
-      document.getElementById('inp-pin').value = '';
-      document.getElementById('content').style.display = 'none';
-      document.getElementById('status-box').innerHTML = '';
-    }
-
     async function connectAndLoad(){
       const badge = document.getElementById('inp-badge').value.trim();
       const pin = document.getElementById('inp-pin').value.trim();
@@ -241,42 +397,13 @@
         sessionStorage.setItem('os_pin', pin);
         const s = data.snapshot_json || {};
         LAST_SNAP = s;
-        renderRemoteWorkdays();
         const minsAgo = Math.max(0, Math.round((Date.now() - Number(data.updated_at_ms||Date.now())) / 60000));
         showStatus(`✅ Acesso liberado! Última sincronização há ${minsAgo} min (${s.technician||data.technician_name}).`, false);
         document.getElementById('content').style.display = 'grid';
         document.getElementById('tech-title').textContent = `📊 ${s.technician || data.technician_name} · ${s.branch || ''}`;
-
-        const orders = s.orders || [];
-        const std = orders.reduce((a,o)=>a+Number(o.standard_hours||0),0);
-        const real = orders.reduce((a,o)=>a+Number(o.actual_tmo_hours||0),0);
-        const gross = std * 500;
-        const rate = gross>=64000 ? 15 : gross>=55000 ? 14 : gross>=45000 ? 13 : 12;
-        const net = gross * (rate/100) * (1-0.1425);
-        const eff = real>0.01 && std>0 ? Math.min((std/real)*100,350) : 0;
-
-        document.getElementById('kpis').innerHTML = `
-          <div class="kpi"><span>Apontamento Atual</span><strong style="font-size:15px">${esc(s.active_activity||'Aguardando')}</strong></div>
-          <div class="kpi good"><span>Horas TMO</span><strong>${fmt(std)}h</strong></div>
-          <div class="kpi"><span>Horas Reais</span><strong>${fmt(real)}h</strong></div>
-          <div class="kpi ${eff>=100?'good':'warn'}"><span>Eficiência (Meta 100%)</span><strong>${fmt(eff)}%</strong></div>
-          <div class="kpi good"><span>Bruto Mão de Obra</span><strong>${brl(gross)}</strong></div>
-          <div class="kpi good"><span>Comissão Est. (${rate}% FY27)</span><strong>${brl(net)}</strong></div>`;
-
-        document.getElementById('orders').innerHTML = orders.length ? orders.map(o => {
-          const tmos = o.tmos || [];
-          const osVal = Number(o.standard_hours||0) * 500;
-          return `<div class="os-card">
-            <div class="os-head">
-              <div class="os-title">OS ${esc(o.os_id)} — ${esc(o.client_name||'Cliente não lido')}</div>
-              <span class="badge ${o.status==='finalizada'?'ok':'warn'}">${o.status==='finalizada'?'✅ Finalizada':'🔧 Em andamento'}</span>
-            </div>
-            <div class="muted">🚜 ${esc(o.machine_series||'—')} · Padrão: <strong>${fmt(o.standard_hours)}h</strong> · Real: <strong>${fmt(o.actual_tmo_hours)}h</strong> · Bruto: <strong style="color:#4ade80">${brl(osVal)}</strong></div>
-            ${tmos.length ? `<table><thead><tr><th>Código</th><th>TMO / Serviço</th><th>Padrão</th><th>Real</th><th>Valor</th></tr></thead><tbody>
-              ${tmos.map(t=>`<tr><td><strong>${esc(t.cdg)}</strong></td><td>${esc(t.d)}</td><td>${fmt(t.hd)}h</td><td>${fmt(t.actual_h)}h</td><td>${brl(Number(t.std_value_brl||t.hd*500))}</td></tr>`).join('')}
-            </tbody></table>` : ''}
-          </div>`;
-        }).join('') : '<p class="muted">Nenhuma OS sincronizada ainda.</p>';
+        populateCycles();
+        renderOverviewAndOrders();
+        renderRemoteWorkdays();
       }catch(e){
         showStatus('❌ Erro ao conectar na nuvem: ' + e.message, true);
       }

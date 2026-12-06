@@ -1,8 +1,8 @@
 {
-    "changelog":  "Correcao de texto visivel no cadastro + seletor de Filial (LV - Roda Velha) + lista de auxiliares com cracha",
-    "versionName":  "2.3.1",
-    "publishedAt":  "2026-12-06T19:44:13-03:00",
-    "sha256":  "cb1671742253621262813be05686ca25430429e2cca8dbd5131b6bb3862017c8",
-    "versionCode":  7,
+    "changelog":  "Visual executivo nos paineis web + notificacao OTA + ajuste tela Android 15 + sync imediato de PIN + jornada hoje no app",
+    "versionName":  "2.4.0",
+    "publishedAt":  "2026-12-06T20:31:24-03:00",
+    "sha256":  "4d4f9a4ed14c4b22e14fb2c1e984901b41fed0146f1d53c7fbb067125221c1ec",
+    "versionCode":  8,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
