@@ -1,8 +1,8 @@
 {
-    "changelog":  "Registro privado de Jornada e Horas Trabalhadas (imprimivel e invisivel p/ coordenador) + links separados",
-    "versionName":  "2.2.0",
-    "publishedAt":  "2026-12-06T14:56:15-03:00",
-    "sha256":  "80d288fa220de6a8beccb746e6ca8900b95412e4600c84602594477739637d71",
-    "versionCode":  5,
+    "changelog":  "APK Release assinado oficial + atualizador moderno PackageInstaller.Session + guia 1-clique de Configuracoes Restritas",
+    "versionName":  "2.3.0",
+    "publishedAt":  "2026-12-06T18:33:19-03:00",
+    "sha256":  "a4cf28588fb8c6579935c7f6ef16d71cc250ddbca12189d7fe98ffdcb63f5d7d",
+    "versionCode":  6,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
