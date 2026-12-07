@@ -1,8 +1,8 @@
 {
-    "changelog":  "Correcao critica de voz em Moto G24/Android 14 (fim do ERROR_CLIENT entre Ei Chat e Vol-), faixa de texto ao vivo sem piscar com aviso se faltar Sobreposicao, retorno de voz TTS corrigido e pausas sem perder precisao online.",
-    "versionName":  "2.7.1",
-    "publishedAt":  "2026-12-07T08:11:06-03:00",
-    "sha256":  "b3538e5d092ad3df64ab6155f79e57fb2f9df50ac4f771595ba0a6dca5c2a4f3",
-    "versionCode":  14,
+    "changelog":  "Execucao instantanea (\u003c10ms) de comandos SIMOVA e TMOs sem esperar lentidao/503 do Google, correcao de crash Android 14 no servico em segundo plano e avisos claros na tela inicial se Ei Chat estiver ligado ou faltar Sobreposicao.",
+    "versionName":  "2.7.2",
+    "publishedAt":  "2026-12-07T08:23:20-03:00",
+    "sha256":  "dcbdd5b9c70a6a1ae04cec4ea3d150632dc9e6e1aa6e1608dffd4c23642804b8",
+    "versionCode":  15,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
