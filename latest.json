@@ -1,8 +1,8 @@
 {
-    "changelog":  "Assinatura Digital do Tecnico com auto-assinatura ao fechar OS, Extrator Profundo do SIMOVA (Resumo Detalhado completo, 100% dos TMOs apontados, Servicos Previstos vs Pendentes e Laudos), Estudio de Relatorio para qualquer OS (colar texto/WhatsApp + seletor de OS) e lista de Auxiliares limpa e atualizada com busca.",
-    "versionName":  "2.9.0",
-    "publishedAt":  "2026-12-07T13:50:54-03:00",
-    "sha256":  "2e381c8b22dfcc2f5d76cc13f534437b184f4de9e0f7ce711c8aad1d9deedb6a",
-    "versionCode":  17,
+    "changelog":  "Correcao urgente: busca blindada do botao APONTAR OS mesmo quando a tela do Boletim esta rolada para baixo (rolagem nativa + toque real ate o topo verdadeiro), reconhecimento instantaneo de \u0027quilometragem\u0027 com placa e tratamento limpo da porta do servidor local.",
+    "versionName":  "2.9.1",
+    "publishedAt":  "2026-12-07T16:48:06-03:00",
+    "sha256":  "63a06a5a01b534408c498b459304593830bf746b855646ed9df2d95f1d8cecb2",
+    "versionCode":  18,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
