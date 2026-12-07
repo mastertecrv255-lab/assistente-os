@@ -1,8 +1,8 @@
 {
-    "changelog":  "Checklist Inteligente IA (voz + fotos com marca dagua + risco longo prazo + PDF cliente) + Salario Liquido 2026 + Filiais Dinamicas + Resumo Fim de Expediente + Restaurar Backup",
-    "versionName":  "2.5.0",
-    "publishedAt":  "2026-12-06T20:51:49-03:00",
-    "sha256":  "a889626e91cc58204485ca096d208499084aeb5fbdf4d19199b28349cca9a0cd",
-    "versionCode":  9,
+    "changelog":  "Calculadora exata do contracheque (INSS/IRRF 2026 + Plano Saude por faixa + Odonto + VA/VR) + modo Outra Maquina sem OS no Checklist IA",
+    "versionName":  "2.5.1",
+    "publishedAt":  "2026-12-06T21:09:31-03:00",
+    "sha256":  "c4419d7c94755a6dbc9113c01f2d22085ba781a30776945d1b552099d5fa2023",
+    "versionCode":  10,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
