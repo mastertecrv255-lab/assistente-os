@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Assistente OS — Relatório Técnico de Inspeção para o Cliente</title>
+  <style>
+    :root{--bg:#f4f7f5;--card:#ffffff;--green:#1b4d22;--green2:#367c2b;--yellow:#ffde00;--text:#111827;--muted:#64748b;--red:#dc2626;--org:#ea580c;--yel:#ca8a04;--ok:#16a34a}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding:16px 12px 56px}
+    .wrap{max-width:860px;margin:0 auto;display:grid;gap:14px}
+    .top{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border-radius:16px;padding:20px;border-bottom:4px solid var(--yellow);box-shadow:0 10px 28px rgba(0,0,0,.12)}
+    .top h1{margin:0;font-size:20px;color:var(--yellow)}
+    .top .sub{font-size:12.5px;color:#e5e7eb;margin-top:4px}
+    .card{background:var(--card);border:1px solid #e2e8f0;border-radius:14px;padding:18px;box-shadow:0 4px 16px rgba(0,0,0,.04)}
+    .card h2{margin:0 0 10px;font-size:16px;color:var(--green)}
+    .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+    .meta div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px}
+    .meta span{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase}
+    .meta strong{font-size:13.5px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+    .kpi{border-radius:10px;padding:10px;text-align:center;border:1px solid #e2e8f0}
+    .kpi strong{display:block;font-size:22px}
+    .k-red{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+    .k-org{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+    .k-yel{background:#fefce8;border-color:#fde047;color:#854d0e}
+    .k-grn{background:#f0fdf4;border-color:#86efac;color:#166534}
+    .item{border:1px solid #e2e8f0;border-left:5px solid var(--green2);border-radius:10px;padding:13px;margin-bottom:10px}
+    .item.IMEDIATO{border-left-color:var(--red);background:#fffbfb}
+    .item.CURTO_PRAZO{border-left-color:var(--org);background:#fffdf9}
+    .item.LONGO_PRAZO{border-left-color:var(--yel);background:#fefef9}
+    .risk{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;color:#7f1d1d;font-size:12.5px;margin-top:6px}
+    .act{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;color:#14532d;font-size:12.5px;margin-top:6px}
+    .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
+    .b-red{background:#fee2e2;color:#991b1b}.b-org{background:#ffedd5;color:#9a3412}.b-yel{background:#fef9c3;color:#854d0e}.b-grn{background:#dcfce7;color:#166534}
+    textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-family:inherit;font-size:13.5px}
+    .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    @media(max-width:560px){.btn-row{grid-template-columns:1fr}}
+    .btn{border:none;border-radius:12px;padding:14px 16px;font-weight:800;font-size:14px;cursor:pointer;color:#fff}
+    .btn.ok{background:linear-gradient(135deg,#15803d,#166534)}
+    .btn.alt{background:linear-gradient(135deg,#1d4ed8,#1e40af)}
+    .ok-banner{background:#dcfce7;border:2px solid #16a34a;color:#14532d;border-radius:12px;padding:14px;font-weight:700;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>📋 Relatório Técnico de Inspeção &amp; Checklist Preventivo</h1>
+      <div id="top-sub" class="sub">Carregando diagnóstico técnico...</div>
+    </div>
+    <div id="main-body" class="wrap">
+      <div class="card">⏳ Carregando relatório...</div>
+    </div>
+  </div>
+  <script>
+    const SB_URL = 'https://yphwlsjgdkgjrnctrcyh.supabase.co';
+    const SB_KEY = 'sb_publishable_Y3BgzyamZ2TKQbyigAAV9g_pBWEv9W6';
+    const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const brl = n => 'R$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const token = new URLSearchParams(location.search).get('id') || '';
+
+    async function rpc(fn, payload){
+      const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+        method:'POST', headers:{ apikey:SB_KEY, 'Content-Type':'application/json' }, body:JSON.stringify(payload)
+      });
+      return await r.json();
+    }
+
+    function badge(st){
+      if(st==='IMEDIATO') return '<span class="badge b-red">🔴 IMEDIATO</span>';
+      if(st==='CURTO_PRAZO') return '<span class="badge b-org">🟠 CURTO PRAZO</span>';
+      if(st==='LONGO_PRAZO') return '<span class="badge b-yel">🟡 LONGO PRAZO</span>';
+      return '<span class="badge b-grn">🟢 OK</span>';
+    }
+
+    async function loadReport(){
+      if(!token){ document.getElementById('main-body').innerHTML = '<div class="card">⚠️ Link de relatório incompleto. Solicite o link completo ao seu consultor técnico.</div>'; return; }
+      try{
+        const res = await rpc('get_customer_opportunity', { p_token: token });
+        if(!res || !res.ok){ document.getElementById('main-body').innerHTML = `<div class="card">⚠️ ${esc((res&&res.error)||'Relatório não encontrado.')}</div>`; return; }
+        const o = res.opportunity;
+        document.getElementById('top-sub').textContent = `${o.branch_name||'Concessionária'} · Técnico: ${o.technician_name||'Consultor Técnico'} · Emitido em ${new Date(o.created_at).toLocaleDateString('pt-BR')}`;
+        const items = Array.isArray(o.items_json) ? o.items_json : [];
+        const responded = o.status === 'AUTORIZADO_CLIENTE' || o.status === 'ENTRESSAFRA';
+        document.getElementById('main-body').innerHTML = `
+          <div class="card">
+            <h2>🚜 Dados do Equipamento</h2>
+            <div class="meta">
+              <div><span>Cliente</span><strong>${esc(o.client_name||'—')}</strong></div>
+              <div><span>Propriedade</span><strong>${esc(o.property_name||'—')}</strong></div>
+              <div><span>Máquina</span><strong>${esc(o.machine_model||'—')}</strong></div>
+              <div><span>Chassi / PIN</span><strong>${esc(o.serial_number||'—')}</strong></div>
+              <div><span>Horímetro</span><strong>${esc(o.horimetro||'—')}</strong></div>
+              <div><span>OS / Referência</span><strong>${esc(o.os_id||'Levantamento Preventivo')}</strong></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="kpis">
+              <div class="kpi k-red"><strong>${o.immediate_count||0}</strong>Imediato</div>
+              <div class="kpi k-org"><strong>${o.short_term_count||0}</strong>Curto Prazo</div>
+              <div class="kpi k-yel"><strong>${o.long_term_count||0}</strong>Longo Prazo</div>
+              <div class="kpi k-grn"><strong>${o.ok_count||0}</strong>Conformes</div>
+            </div>
+            <p style="margin:14px 0 0;line-height:1.5"><strong>📝 Resumo Técnico:</strong> ${esc(o.executive_summary)}</p>
+          </div>
+          <div class="card">
+            <h2>🔧 Detalhamento da Inspeção &amp; Riscos a Longo Prazo</h2>
+            ${items.map(it=>`
+              <div class="item ${esc(it.status)}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                  <strong>${esc(it.system)} — ${esc(it.component)}</strong>
+                  ${badge(it.status)}
+                </div>
+                <div style="font-size:13px">${esc(it.finding)}</div>
+                ${it.long_term_risk ? `<div class="risk"><strong>⚠️ Consequência se não corrigir:</strong> ${esc(it.long_term_risk)}</div>` : ''}
+                ${it.recommended_action ? `<div class="act"><strong>🔧 Ação recomendada:</strong> ${esc(it.recommended_action)}</div>` : ''}
+              </div>
+            `).join('') || '<p>Sem itens detalhados.</p>'}
+          </div>
+          <div class="card">
+            <h2>✅ Resposta Rápida para a Concessionária</h2>
+            ${responded ? `<div class="ok-banner">✅ Sua decisão já foi registrada: ${o.status==='AUTORIZADO_CLIENTE'?'ORÇAMENTO / ATENDIMENTO AUTORIZADO!':'AGENDADO PARA ENTRESSAFRA!'} Nossa equipe já recebeu a notificação.</div>` : `
+              <p style="margin-top:0;color:var(--muted);font-size:13px">Toque em uma das opções abaixo para avisar nossa equipe em 1 segundo — sem precisar ligar!</p>
+              <textarea id="cust-note" rows="2" placeholder="Observação opcional (ex: melhor dia para ir na fazenda, ligar para o gerente João...)"></textarea>
+              <div class="btn-row">
+                <button class="btn ok" onclick="sendDecision('AUTORIZAR')">✅ Autorizar Orçamento / Serviço</button>
+                <button class="btn alt" onclick="sendDecision('ENTRESSAFRA')">📅 Agendar para Entressafra</button>
+              </div>
+              <div id="resp-msg" style="margin-top:10px"></div>
+            `}
+          </div>`;
+      }catch(e){
+        document.getElementById('main-body').innerHTML = `<div class="card">❌ Erro ao carregar relatório: ${esc(e.message)}</div>`;
+      }
+    }
+
+    async function sendDecision(dec){
+      const note = (document.getElementById('cust-note')||{}).value || '';
+      const r = await rpc('customer_respond_opportunity', { p_token: token, p_decision: dec, p_note: note });
+      if(r && r.ok) loadReport();
+      else document.getElementById('resp-msg').textContent = '⚠️ ' + ((r&&r.error)||'Erro ao enviar.');
+    }
+
+    loadReport();
+  </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Assistente OS — Autoatendimento Rápido da Máquina (QR Code)</title>
+  <style>
+    :root{--bg:#060c08;--card:#101b14;--border:#1f3828;--border-hi:#2f593e;--green:#367c2b;--yellow:#ffde00;--text:#f8fafc;--muted:#94a3b8;--ok:#4ade80}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse at top,#102917 0%,var(--bg) 55%);color:var(--text);padding:18px 14px 52px;min-height:100vh}
+    .wrap{max-width:560px;margin:0 auto;display:grid;gap:14px}
+    .hero{background:linear-gradient(145deg,#153821,#0b1910);border:1px solid var(--border-hi);border-top:2px solid var(--ok);border-radius:18px;padding:20px;text-align:center}
+    .hero h1{margin:0;color:var(--yellow);font-size:21px}
+    .hero p{color:#cbd5e1;font-size:13px;margin:6px 0 0}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;display:grid;gap:10px}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+    input,select,textarea{width:100%;background:#07100a;color:#fff;border:1px solid var(--border-hi);border-radius:10px;padding:11px 12px;font-size:14px;font-family:inherit;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--yellow)}
+    .btn{background:linear-gradient(135deg,var(--green),#24591c);color:var(--yellow);border:1px solid rgba(255,222,0,.4);border-radius:12px;padding:14px;font-weight:900;font-size:15px;cursor:pointer;width:100%}
+    .btn.sec{background:#15251b;color:#fff;border-color:var(--border-hi);font-size:13px;padding:10px}
+    .ok-box{background:#102919;border:1px solid #2e6b43;color:#bbf7d0;border-radius:12px;padding:14px;font-size:13.5px;text-align:center}
+    .err-box{background:#2d1414;border:1px solid #7f1d1d;color:#fecaca;border-radius:10px;padding:10px;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <img src="../logo.png" alt="Assistente OS" style="width:68px;height:68px;border-radius:16px;border:2px solid var(--yellow);margin-bottom:8px" onerror="this.style.display='none'" />
+      <h1>🚜 Autoatendimento da Máquina</h1>
+      <p>Solicite assistência técnica ou revisão preventiva direto da cabine — sem instalar aplicativo!</p>
+    </div>
+
+    <div id="form-card" class="card">
+      <div><label>📍 Filial de Atendimento</label><input id="f-branch" placeholder="Ex: LV - Roda Velha" /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label>🚜 Modelo da Máquina</label><input id="f-model" placeholder="Ex: 8R 370 / 4730" /></div>
+        <div><label>🔢 Chassi / PIN</label><input id="f-serial" placeholder="Chassi da máquina" /></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label>👤 Seu Nome</label><input id="f-client" placeholder="Nome / Gerente" /></div>
+        <div><label>📱 WhatsApp p/ retorno</label><input id="f-phone" placeholder="(77) 99999-9999" /></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label>🏡 Fazenda / Propriedade</label><input id="f-prop" placeholder="Nome da fazenda" /></div>
+        <div><label>⏱️ Horímetro Atual</label><input id="f-hor" placeholder="Ex: 2450" /></div>
+      </div>
+      <div>
+        <label>🚨 Nível de Urgência</label>
+        <select id="f-urg">
+          <option value="CRITICA">🔴 CRÍTICA — Máquina parada na lavoura!</option>
+          <option value="ALTA" selected>🟠 ALTA — Falha ativa / código de erro no monitor</option>
+          <option value="NORMAL">🟡 NORMAL — Revisão preventiva / orçamento</option>
+        </select>
+      </div>
+      <div>
+        <label>📝 Código de Falha (DTC) ou O Que Está Acontecendo</label>
+        <textarea id="f-sym" rows="3" placeholder="Ex: Apareceu código ECU 157.18 no monitor e a máquina perdeu força..."></textarea>
+        <button type="button" class="btn sec" style="margin-top:6px" onclick="dictateVoice()">🎙️ Falar pelo Microfone</button>
+      </div>
+      <button class="btn" onclick="submitTicket()">🚀 Enviar Pré-Chamado para a Loja</button>
+      <div id="msg-box"></div>
+    </div>
+  </div>
+  <script>
+    const SB_URL = 'https://yphwlsjgdkgjrnctrcyh.supabase.co';
+    const SB_KEY = 'sb_publishable_Y3BgzyamZ2TKQbyigAAV9g_pBWEv9W6';
+    const p = new URLSearchParams(location.search);
+    document.getElementById('f-branch').value = p.get('filial') || 'LV - Roda Velha';
+    document.getElementById('f-model').value = p.get('modelo') || '';
+    document.getElementById('f-serial').value = p.get('chassi') || '';
+    document.getElementById('f-client').value = p.get('cliente') || '';
+    document.getElementById('f-prop').value = p.get('fazenda') || '';
+
+    function dictateVoice(){
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(!SR){ alert('Ditado por voz não suportado neste navegador — digite no campo acima.'); return; }
+      const r = new SR(); r.lang = 'pt-BR';
+      r.onresult = e => {
+        const txt = e.results[0][0].transcript;
+        const el = document.getElementById('f-sym');
+        el.value = el.value ? el.value + ' ' + txt : txt;
+      };
+      r.start();
+    }
+
+    async function submitTicket(){
+      const payload = {
+        branch_name: document.getElementById('f-branch').value.trim(),
+        machine_model: document.getElementById('f-model').value.trim(),
+        serial_number: document.getElementById('f-serial').value.trim(),
+        client_name: document.getElementById('f-client').value.trim(),
+        client_phone: document.getElementById('f-phone').value.trim(),
+        property_name: document.getElementById('f-prop').value.trim(),
+        horimetro: document.getElementById('f-hor').value.trim(),
+        urgency: document.getElementById('f-urg').value,
+        dtc_or_symptom: document.getElementById('f-sym').value.trim(),
+      };
+      if(!payload.dtc_or_symptom){
+        document.getElementById('msg-box').innerHTML = '<div class="err-box">⚠️ Descreva o código de falha ou sintoma da máquina.</div>';
+        return;
+      }
+      try{
+        const res = await fetch(`${SB_URL}/rest/v1/rpc/submit_qr_service_request`, {
+          method:'POST', headers:{ apikey:SB_KEY, 'Content-Type':'application/json' },
+          body: JSON.stringify({ p_payload: payload }),
+        });
+        const j = await res.json();
+        if(j && j.ok){
+          document.getElementById('form-card').innerHTML = `
+            <div class="ok-box">
+              <div style="font-size:28px;margin-bottom:6px">✅</div>
+              <strong>Pré-Chamado #${j.request_id} Recebido pela Loja!</strong><br/><br/>
+              Nossa equipe da filial <strong>${payload.branch_name}</strong> já recebeu os dados da máquina (${payload.machine_model || payload.serial_number || 'equipamento'}) e entrará em contato pelo seu WhatsApp.
+            </div>`;
+        } else {
+          document.getElementById('msg-box').innerHTML = `<div class="err-box">⚠️ ${(j&&j.error)||'Erro ao enviar.'}</div>`;
+        }
+      }catch(e){
+        document.getElementById('msg-box').innerHTML = `<div class="err-box">❌ Erro de conexão: ${e.message}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>

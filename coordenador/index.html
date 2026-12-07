@@ -114,6 +114,42 @@
         <div id="tech-grid" class="tech-grid"></div>
       </div>
 
+      <!-- Enterprise: Bottlenecks Map ("Dinheiro Evaporado") -->
+      <div class="card">
+        <h2>💸 Mapa de Gargalos &amp; Produtividade em Tempo Real</h2>
+        <div id="bottleneck-box" class="grid"></div>
+      </div>
+
+      <!-- Enterprise: Opportunities Funnel & Entressafra Campaign -->
+      <div class="card">
+        <h2>
+          <span>💰 Funil de Oportunidades (Checklists IA) &amp; Campanha de Entressafra</span>
+          <span style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="opp-filter" style="width:auto" onchange="renderEnterprisePanels()">
+              <option value="ALL">Todos os status</option>
+              <option value="AUTORIZADO_CLIENTE">✅ Autorizados pelo Cliente</option>
+              <option value="NOVO">🆕 Novos Levantamentos</option>
+              <option value="ENTRESSAFRA">🌱 Campanha Entressafra (Pendentes)</option>
+            </select>
+          </span>
+        </h2>
+        <div id="opp-kpis" class="grid" style="margin-bottom:12px"></div>
+        <div id="opp-table" style="overflow-x:auto"></div>
+      </div>
+
+      <!-- Enterprise: Live Machine Fleet Registry & QR Code Stickers -->
+      <div class="card">
+        <h2>🚜 Prontuário Vivo da Frota, Janela de Revisão &amp; Etiqueta QR Code da Cabine</h2>
+        <p class="muted" style="margin-top:0">Ordenado pelas máquinas mais próximas da próxima revisão de 500h. Gere a etiqueta QR Code para colar na cabine — o cliente abre pré-chamado direto sem instalar app!</p>
+        <div id="fleet-registry-table" style="overflow-x:auto"></div>
+      </div>
+
+      <!-- Enterprise: Incoming QR Code Self-Service Requests -->
+      <div class="card">
+        <h2>📱 Pré-Chamados via QR Code na Cabine (Autoatendimento do Produtor)</h2>
+        <div id="qr-req-table" style="overflow-x:auto"></div>
+      </div>
+
       <!-- Master-Only Dynamic Branches Management -->
       <div id="branch-mgmt-card" class="card hidden">
         <h2>🗺️ Gestão de Filiais (Atualiza Automaticamente no App de Todos!)</h2>
@@ -143,7 +179,7 @@
       </div>
 
       <div class="card">
-        <h2>🔧 Logs de Erro &amp; Diagnóstico Remoto (Sem Cabo USB)</h2>
+        <h2>🔧 Logs de Erro &amp; Diagnóstico Remoto da Frota</h2>
         <div id="fleet-logs" style="overflow-x:auto"></div>
       </div>
 
@@ -251,9 +287,107 @@
         document.getElementById('kpi-title').textContent = `📊 Resumo ao Vivo — ${data.branch}`;
         document.getElementById('grid-title').textContent = `👷 Técnicos (${data.branch})`;
         renderFleet(data.technicians || [], data.logs || [], isMaster);
+        loadEnterpriseData(branchFilter);
       }catch(e){
         setMsg('auth-msg', '❌ Erro ao conectar na nuvem: ' + e.message, true);
       }
+    }
+
+    let ENT_DATA = { opportunities: [], fleet: [], qr_requests: [] };
+    async function loadEnterpriseData(branchFilter){
+      try{
+        const ent = await rpc('get_enterprise_data', { p_access_code: ACCESS_CODE, p_branch_filter: branchFilter || '' });
+        if(ent && ent.ok){
+          ENT_DATA = ent;
+          renderEnterprisePanels();
+        }
+      }catch(_){}
+    }
+
+    function renderEnterprisePanels(){
+      const opps = ENT_DATA.opportunities || [];
+      const fl = (document.getElementById('opp-filter')||{}).value || 'ALL';
+      const filteredOpps = opps.filter(o => {
+        if(fl === 'ALL') return true;
+        if(fl === 'ENTRESSAFRA') return o.status === 'ENTRESSAFRA' || (o.status === 'NOVO' && (Number(o.short_term_count||0) + Number(o.long_term_count||0)) > 0);
+        return o.status === fl;
+      });
+      const totalPipe = opps.filter(o=>o.status!=='PERDIDO').reduce((s,o)=>s+Number(o.estimated_value_brl||0),0);
+      const authCount = opps.filter(o=>o.status==='AUTORIZADO_CLIENTE').length;
+      const entressafraVal = opps.filter(o=>o.status==='ENTRESSAFRA'||o.status==='NOVO').reduce((s,o)=>s+Number(o.estimated_value_brl||0),0);
+      document.getElementById('opp-kpis').innerHTML = `
+        <div class="kpi"><span>Checklists Levantados</span><strong>${opps.length}</strong></div>
+        <div class="kpi good"><span>Autorizados pelo Cliente</span><strong>${authCount}</strong></div>
+        <div class="kpi good"><span>Pipeline Estimado</span><strong>${brl(totalPipe)}</strong></div>
+        <div class="kpi warn"><span>Potencial Entressafra</span><strong>${brl(entressafraVal)}</strong></div>`;
+
+      document.getElementById('opp-table').innerHTML = filteredOpps.length ? `
+        <table><thead><tr><th>Cliente / Máquina</th><th>Filial / Técnico</th><th>Urgências</th><th>Valor Est.</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+        ${filteredOpps.map(o=>{
+          const hrsOld = (Date.now() - new Date(o.created_at).getTime()) / 3600000;
+          const staleImm = o.status==='NOVO' && Number(o.immediate_count||0)>0 && hrsOld>=48;
+          const clientUrl = `https://mastertecrv255-lab.github.io/assistente-os/cliente/?id=${encodeURIComponent(o.public_token)}`;
+          return `<tr>
+            <td><strong>${esc(o.client_name||'Produtor')}</strong><div class="muted">🚜 ${esc(o.machine_model||'—')} · Chassi: ${esc(o.serial_number||'—')}</div>${o.customer_note?`<div style="color:#4ade80;font-size:11px">💬 Cliente: ${esc(o.customer_note)}</div>`:''}</td>
+            <td>📍 ${esc(o.branch_name||'—')}<div class="muted">${esc(o.technician_name||'—')}</div></td>
+            <td>🔴${o.immediate_count||0} 🟠${o.short_term_count||0} 🟡${o.long_term_count||0}${staleImm?'<div class="badge err" style="margin-top:3px">⚠️ +48h sem retorno</div>':''}</td>
+            <td><strong>${brl(o.estimated_value_brl)}</strong></td>
+            <td><select style="width:auto;padding:5px 7px;font-size:11.5px" onchange="changeOppStatus(${o.id},this.value)">
+              ${['NOVO','ORCADO','ENVIADO_CLIENTE','AUTORIZADO_CLIENTE','ENTRESSAFRA','OS_ABERTA','PERDIDO'].map(st=>`<option value="${st}" ${o.status===st?'selected':''}>${st}</option>`).join('')}
+            </select></td>
+            <td><button class="btn secondary sm" onclick="navigator.clipboard.writeText('${clientUrl}').then(()=>alert('✅ Link interativo do cliente copiado! Mande no WhatsApp para ele aprovar em 1 clique.'))">🔗 Link Cliente</button></td>
+          </tr>`;
+        }).join('')}</tbody></table>` : '<p class="muted">Nenhuma oportunidade neste filtro ainda. Assim que um técnico finalizar um Checklist IA no app, ele aparece aqui automaticamente!</p>';
+
+      const fleet = ENT_DATA.fleet || [];
+      document.getElementById('fleet-registry-table').innerHTML = fleet.length ? `
+        <table><thead><tr><th>Chassi / Máquina</th><th>Cliente / Fazenda</th><th>Horímetro</th><th>Próxima Revisão</th><th>Ações</th></tr></thead><tbody>
+        ${fleet.map(m=>{
+          const rem = Number(m.hours_to_next_service||500);
+          const soon = rem <= 120;
+          return `<tr>
+            <td><strong>${esc(m.serial_number)}</strong><div class="muted">🚜 ${esc(m.machine_model||'—')} · ${esc(m.branch_name||'—')}</div></td>
+            <td><strong>${esc(m.client_name||'—')}</strong><div class="muted">${esc(m.property_name||'—')}</div></td>
+            <td><strong>${fmt(m.last_horimetro,0)}h</strong></td>
+            <td><span class="badge ${soon?'warn':'ok'}">${soon?'🔔 ':'✅ '}Faltam ${fmt(rem,0)}h (p/ ${fmt(m.next_service_hours,0)}h)</span></td>
+            <td><button class="btn secondary sm" onclick="printQrSticker('${esc(m.serial_number)}','${esc(m.machine_model||'')}','${esc(m.branch_name||'')}','${esc(m.client_name||'')}','${esc(m.property_name||'')}')">🖨️ Etiqueta QR</button></td>
+          </tr>`;
+        }).join('')}</tbody></table>` : '<p class="muted">Nenhuma máquina registrada no prontuário ainda (registrado automaticamente a cada Checklist IA com Chassi/PIN).</p>';
+
+      const qrs = ENT_DATA.qr_requests || [];
+      document.getElementById('qr-req-table').innerHTML = qrs.length ? `
+        <table><thead><tr><th># / Urgência</th><th>Cliente / Máquina</th><th>Relato / Código DTC</th><th>Status</th></tr></thead><tbody>
+        ${qrs.map(q=>`<tr>
+          <td><strong>#${q.id}</strong><div class="badge ${q.urgency==='CRITICA'?'err':'warn'}">${esc(q.urgency)}</div></td>
+          <td><strong>${esc(q.client_name||'Produtor')}</strong> ${esc(q.client_phone||'')}<div class="muted">🚜 ${esc(q.machine_model||'—')} · Chassi: ${esc(q.serial_number||'—')} · Hor: ${esc(q.horimetro||'—')}</div></td>
+          <td>${esc(q.dtc_or_symptom)}</td>
+          <td><select style="width:auto;padding:5px 7px;font-size:11.5px" onchange="changeQrStatus(${q.id},this.value)">
+            ${['ABERTO','EM_ATENDIMENTO','CONCLUIDO'].map(st=>`<option value="${st}" ${q.status===st?'selected':''}>${st}</option>`).join('')}
+          </select></td>
+        </tr>`).join('')}</tbody></table>` : '<p class="muted">✅ Nenhum pré-chamado QR Code pendente no momento.</p>';
+    }
+
+    async function changeOppStatus(id, st){
+      await rpc('update_opportunity_status', { p_access_code: ACCESS_CODE, p_id: id, p_status: st });
+      loadEnterpriseData();
+    }
+    async function changeQrStatus(id, st){
+      await rpc('update_qr_request_status', { p_access_code: ACCESS_CODE, p_id: id, p_status: st });
+      loadEnterpriseData();
+    }
+    function printQrSticker(serial, model, branch, client, prop){
+      const qrTarget = `https://mastertecrv255-lab.github.io/assistente-os/qr/?chassi=${encodeURIComponent(serial)}&modelo=${encodeURIComponent(model)}&filial=${encodeURIComponent(branch)}&cliente=${encodeURIComponent(client)}&fazenda=${encodeURIComponent(prop)}`;
+      const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(qrTarget)}`;
+      const w = window.open('', '_blank');
+      if(!w) return;
+      w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><title>Etiqueta QR Cabine — ${esc(serial)}</title>
+        <style>body{font-family:Arial,sans-serif;display:flex;justify-content:center;padding:24px}.box{border:3px solid #1b4d22;border-radius:16px;padding:18px;width:320px;text-align:center}
+        h2{margin:0 0 6px;color:#1b4d22;font-size:17px}p{margin:4px 0;font-size:12px;color:#333}.foot{margin-top:8px;font-size:11px;color:#555}</style></head><body>
+        <div class="box"><h2>🚜 ASSISTÊNCIA RÁPIDA NA CABINE</h2><p><strong>${esc(model||'Máquina Agrícola')}</strong> · Chassi: <strong>${esc(serial)}</strong></p>
+        <img src="${qrImg}" style="width:220px;height:220px;margin:10px 0" /><p><strong>Aponte a câmera do celular</strong> para chamar um técnico ou agendar revisão preventiva!</p>
+        <div class="foot">Filial: ${esc(branch||'Concessionária')} · Assistente OS</div></div>
+        <script>window.onload=function(){setTimeout(()=>window.print(),600);}<\/script></body></html>`);
+      w.document.close();
     }
 
     function openTechPanel(badge){
@@ -277,6 +411,23 @@
         <div class="kpi good"><span>Horas TMO Equipe</span><strong>${fmt(totalStd)}h</strong></div>
         <div class="kpi good"><span>Faturamento Est.</span><strong>${brl(totalGross)}</strong></div>
         <div class="kpi ${avgEff>=100?'good':'warn'}"><span>Eficiência Média</span><strong>${fmt(avgEff)}%</strong></div>`;
+
+      // Mapa de Gargalos & Dinheiro Travado em Tempo Real
+      const stopReasons = {};
+      techs.filter(t => t.status_code === 'EM_PARADA').forEach(t => {
+        const key = (t.active_activity || 'Parada Geral').trim();
+        stopReasons[key] = (stopReasons[key] || 0) + 1;
+      });
+      const stopEntries = Object.entries(stopReasons);
+      const lostPerHour = inStop * 500;
+      const bnEl = document.getElementById('bottleneck-box');
+      if(bnEl){
+        bnEl.innerHTML = `
+          <div class="kpi ${inStop>0?'warn':'good'}"><span>Técnicos Parados Agora</span><strong>${inStop}</strong></div>
+          <div class="kpi ${lostPerHour>0?'warn':'good'}"><span>Receita Travada / Hora</span><strong>${brl(lostPerHour)}/h</strong></div>
+          <div class="kpi"><span>Em Deslocamento</span><strong>${techs.filter(t=>t.status_code==='DESLOCAMENTO').length}</strong></div>
+          <div class="kpi"><span>Gargalo Principal Agora</span><strong style="font-size:14px">${stopEntries.length ? esc(stopEntries.sort((a,b)=>b[1]-a[1])[0][0] + ' (' + stopEntries[0][1] + ')') : '✅ Sem gargalos'}</strong></div>`;
+      }
 
       document.getElementById('tech-grid').innerHTML = techs.length ? techs.map(t => {
         const cls = !t.a11y_connected ? 'alert' : t.status_code==='EM_TMO' ? '' : t.status_code==='EM_PARADA' ? 'stop' : t.status_code==='DESLOCAMENTO' ? 'km' : 'off';
