@@ -1,8 +1,8 @@
 {
-    "changelog":  "Modo Fazenda 1000% Offline (voz PT-BR offline verificada, numeros falados por extenso, correcao fonetica, busca fuzzy de TMO, fast-path sem travar sem 4G, fila automatica do Checklist) + Caixa-Preta Global de Crashes e Central de Auditoria do Piloto.",
-    "versionName":  "2.7.0",
-    "publishedAt":  "2026-12-07T00:16:02-03:00",
-    "sha256":  "d0e4a44c93cf359ceb882ab23272af19015228fe50202fd2502563254a2a15d6",
-    "versionCode":  13,
+    "changelog":  "Correcao critica de voz em Moto G24/Android 14 (fim do ERROR_CLIENT entre Ei Chat e Vol-), faixa de texto ao vivo sem piscar com aviso se faltar Sobreposicao, retorno de voz TTS corrigido e pausas sem perder precisao online.",
+    "versionName":  "2.7.1",
+    "publishedAt":  "2026-12-07T08:11:06-03:00",
+    "sha256":  "b3538e5d092ad3df64ab6155f79e57fb2f9df50ac4f771595ba0a6dca5c2a4f3",
+    "versionCode":  14,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
