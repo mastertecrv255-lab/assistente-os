@@ -1,8 +1,8 @@
 {
-    "changelog":  "Ecossistema Enterprise: Funil de Oportunidades + Link 1-Clique do Cliente, Prontuario Vivo por Chassi + QR Code da Cabine, Cerebro Coletivo da Rede (pecas 1a viagem), Mapa de Gargalos no Coordenador e limpeza visual.",
-    "versionName":  "2.6.0",
-    "publishedAt":  "2026-12-06T23:26:15-03:00",
-    "sha256":  "56f4b3c78da44862249eff7fa6d42071c1151602c59126ff103017de326b7cc0",
-    "versionCode":  11,
+    "changelog":  "Correcao critica na camera e HTML do Checklist IA, rotacao automatica de fotos, preservacao de estado em baixa memoria, blindagem completa de todos os botoes e limpeza final de textos no Manual.",
+    "versionName":  "2.6.1",
+    "publishedAt":  "2026-12-06T23:52:01-03:00",
+    "sha256":  "3c04fb71066e5c314194e8355943e31ec9183dc6c83d41e733ce26e74216021d",
+    "versionCode":  12,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
