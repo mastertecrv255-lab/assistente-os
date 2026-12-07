@@ -1,8 +1,8 @@
 {
-    "changelog":  "Execucao instantanea (\u003c10ms) de comandos SIMOVA e TMOs sem esperar lentidao/503 do Google, correcao de crash Android 14 no servico em segundo plano e avisos claros na tela inicial se Ei Chat estiver ligado ou faltar Sobreposicao.",
-    "versionName":  "2.7.2",
-    "publishedAt":  "2026-12-07T08:23:20-03:00",
-    "sha256":  "dcbdd5b9c70a6a1ae04cec4ea3d150632dc9e6e1aa6e1608dffd4c23642804b8",
-    "versionCode":  15,
+    "changelog":  "Relatorio tecnico padrao Garantia/DTAC sem dados da maquina + preenchimento automatico no SIMOVA + botoes de Copiar (completo e por campo), fim do conflito com Print (Power+Vol-), vocabulario informal dos logs de todos os tecnicos, checklist em lote (tudo sim) e auto-descoberta de modelos Gemini sem erro 404.",
+    "versionName":  "2.8.0",
+    "publishedAt":  "2026-12-07T12:48:10-03:00",
+    "sha256":  "7a174eebc3ceff8cf389bad04a3a77cf5928b092472b893c367731ddb2cfa1eb",
+    "versionCode":  16,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
