@@ -179,7 +179,17 @@
       </div>
 
       <div class="card">
-        <h2>🔧 Logs de Erro &amp; Diagnóstico Remoto da Frota</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <h2 style="margin:0">🐞 Central de Erros, Crashes &amp; Auditoria do Piloto</h2>
+          <select id="log-filter" style="width:auto;padding:7px 10px;font-size:12px" onchange="renderPilotLogs()">
+            <option value="ALL">Todos os eventos</option>
+            <option value="FATAL">🔴 Somente Crashes Fatais</option>
+            <option value="DIAG">📡 Diagnósticos Manuais</option>
+            <option value="VOICE">🎙️ Voz &amp; Modo Offline</option>
+            <option value="ERROR">🟠 Erros / Falhas / Acessibilidade</option>
+          </select>
+        </div>
+        <div id="log-kpis" class="kpi-grid" style="margin-bottom:12px"></div>
         <div id="fleet-logs" style="overflow-x:auto"></div>
       </div>
 
@@ -452,18 +462,60 @@
         </div>`;
       }).join('') : '<p class="muted">Nenhum técnico sincronizado nesta filial ainda.</p>';
 
-      document.getElementById('fleet-logs').innerHTML = logs.length ? `
-        <table>
-          <thead><tr><th>Crachá</th><th>Evento</th><th>Horário</th><th>Detalhe</th></tr></thead>
-          <tbody>
-            ${logs.map(l => `<tr>
-              <td><strong>${esc(l.technician_badge||l.device_id)}</strong></td>
-              <td><span class="badge err">${esc(l.event_type)}</span></td>
-              <td class="muted">${esc((l.event_ts||'').slice(0,19))}</td>
-              <td style="font-family:monospace;font-size:11px;word-break:break-all">${esc((l.payload_json||'').slice(0,160))}</td>
-            </tr>`).join('')}
-          </tbody>
-        </table>` : '<p class="muted">✅ Nenhum erro registrado!</p>';
+      LAST_LOGS = logs || [];
+      renderPilotLogs();
+    }
+
+    let LAST_LOGS = [];
+    function renderPilotLogs(){
+      const fl = (document.getElementById('log-filter')||{}).value || 'ALL';
+      const classify = (l) => {
+        const ev = String(l.event_type||'').toUpperCase();
+        if(ev.includes('FATAL') || ev.includes('CRASH') || ev.includes('UNCAUGHT')) return 'FATAL';
+        if(ev.includes('MANUAL_DIAGNOSTIC')) return 'DIAG';
+        if(ev.includes('STT') || ev.includes('VOICE') || ev.includes('OFFLINE') || ev.includes('FALLBACK')) return 'VOICE';
+        return 'ERROR';
+      };
+      const fatalCount = LAST_LOGS.filter(l => classify(l)==='FATAL').length;
+      const voiceCount = LAST_LOGS.filter(l => classify(l)==='VOICE').length;
+      const diagCount = LAST_LOGS.filter(l => classify(l)==='DIAG').length;
+      const devices = new Set(LAST_LOGS.map(l => l.device_id || l.technician_badge).filter(Boolean)).size;
+      const kpiEl = document.getElementById('log-kpis');
+      if(kpiEl){
+        kpiEl.innerHTML = `
+          <div class="kpi ${fatalCount>0?'err':'good'}"><span>Crashes Fatais</span><strong>${fatalCount}</strong></div>
+          <div class="kpi"><span>Eventos Voz / Offline</span><strong>${voiceCount}</strong></div>
+          <div class="kpi"><span>Diagnósticos Manuais</span><strong>${diagCount}</strong></div>
+          <div class="kpi"><span>Aparelhos Reportando</span><strong>${devices}</strong></div>`;
+      }
+      const list = LAST_LOGS.filter(l => fl==='ALL' || classify(l)===fl);
+      document.getElementById('fleet-logs').innerHTML = list.length ? list.map(l => {
+        const cat = classify(l);
+        let parsed = null;
+        try{ parsed = JSON.parse(l.payload_json||''); }catch(_){}
+        const dev = parsed && parsed.device ? parsed.device : '';
+        const app = parsed && parsed.app ? parsed.app : '';
+        const exc = parsed && (parsed.exception || parsed.error || parsed.spoken || parsed.reason) ? (parsed.exception || parsed.error || parsed.spoken || parsed.reason) : '';
+        const stack = parsed && parsed.stack ? parsed.stack : '';
+        const crumbs = parsed && Array.isArray(parsed.breadcrumbs) ? parsed.breadcrumbs : [];
+        const badgeCls = cat==='FATAL' ? 'err' : (cat==='DIAG' ? 'ok' : (cat==='VOICE' ? 'warn' : 'err'));
+        return `<div style="background:#0c1710;border:1px solid ${cat==='FATAL'?'#991b1b':'#1e3326'};border-radius:10px;padding:10px 12px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div>
+              <span class="badge ${badgeCls}">${esc(l.event_type)}</span>
+              <strong style="margin-left:6px">${esc(l.technician_badge||l.device_id)}</strong>
+              ${app ? `<span class="muted" style="margin-left:6px">${esc(app)}</span>` : ''}
+              ${dev ? `<span class="muted" style="margin-left:6px">📱 ${esc(dev)}</span>` : ''}
+            </div>
+            <span class="muted">${esc((l.event_ts||l.created_at||'').slice(0,19))}</span>
+          </div>
+          ${exc ? `<div style="margin-top:6px;color:#fecaca;font-size:12px;font-weight:700">${esc(exc)}</div>` : ''}
+          ${(stack || crumbs.length) ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--yellow);font-size:11.5px">🔎 Ver Stack Trace &amp; Trilha de Cliques (${crumbs.length} passos)</summary>
+            ${crumbs.length ? `<div style="font-family:monospace;font-size:11px;color:#86efac;margin:6px 0;white-space:pre-wrap">${esc(crumbs.join('\n'))}</div>` : ''}
+            ${stack ? `<pre style="font-size:10.5px;color:#fca5a5;background:#08100b;padding:8px;border-radius:8px;overflow-x:auto;white-space:pre-wrap">${esc(stack)}</pre>` : ''}
+          </details>` : `<div style="margin-top:4px;font-family:monospace;font-size:11px;color:#94a3b8;word-break:break-all">${esc((l.payload_json||'').slice(0,260))}</div>`}
+        </div>`;
+      }).join('') : '<p class="muted">✅ Nenhum evento encontrado neste filtro!</p>';
     }
 
     function renderManagedBranches(list){

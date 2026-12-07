@@ -1,8 +1,8 @@
 {
-    "changelog":  "Correcao critica na camera e HTML do Checklist IA, rotacao automatica de fotos, preservacao de estado em baixa memoria, blindagem completa de todos os botoes e limpeza final de textos no Manual.",
-    "versionName":  "2.6.1",
-    "publishedAt":  "2026-12-06T23:52:01-03:00",
-    "sha256":  "3c04fb71066e5c314194e8355943e31ec9183dc6c83d41e733ce26e74216021d",
-    "versionCode":  12,
+    "changelog":  "Modo Fazenda 1000% Offline (voz PT-BR offline verificada, numeros falados por extenso, correcao fonetica, busca fuzzy de TMO, fast-path sem travar sem 4G, fila automatica do Checklist) + Caixa-Preta Global de Crashes e Central de Auditoria do Piloto.",
+    "versionName":  "2.7.0",
+    "publishedAt":  "2026-12-07T00:16:02-03:00",
+    "sha256":  "d0e4a44c93cf359ceb882ab23272af19015228fe50202fd2502563254a2a15d6",
+    "versionCode":  13,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
