@@ -1,8 +1,8 @@
 {
-    "changelog":  "Relatorio tecnico padrao Garantia/DTAC sem dados da maquina + preenchimento automatico no SIMOVA + botoes de Copiar (completo e por campo), fim do conflito com Print (Power+Vol-), vocabulario informal dos logs de todos os tecnicos, checklist em lote (tudo sim) e auto-descoberta de modelos Gemini sem erro 404.",
-    "versionName":  "2.8.0",
-    "publishedAt":  "2026-12-07T12:48:10-03:00",
-    "sha256":  "7a174eebc3ceff8cf389bad04a3a77cf5928b092472b893c367731ddb2cfa1eb",
-    "versionCode":  16,
+    "changelog":  "Assinatura Digital do Tecnico com auto-assinatura ao fechar OS, Extrator Profundo do SIMOVA (Resumo Detalhado completo, 100% dos TMOs apontados, Servicos Previstos vs Pendentes e Laudos), Estudio de Relatorio para qualquer OS (colar texto/WhatsApp + seletor de OS) e lista de Auxiliares limpa e atualizada com busca.",
+    "versionName":  "2.9.0",
+    "publishedAt":  "2026-12-07T13:50:54-03:00",
+    "sha256":  "2e381c8b22dfcc2f5d76cc13f534437b184f4de9e0f7ce711c8aad1d9deedb6a",
+    "versionCode":  17,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
 }
