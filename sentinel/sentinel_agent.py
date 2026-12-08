@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -20,12 +21,28 @@ import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 
+def _extract_clean(raw: str, pattern: str | None = None) -> str:
+    s = (raw or "").strip()
+    if not s:
+        return ""
+    if pattern:
+        m = re.search(pattern, s)
+        if m:
+            return m.group(0).strip()
+    # Fallback: take last token after arrow/colon if user pasted "NAME -> VALUE"
+    if "→" in s:
+        s = s.split("→")[-1].strip()
+    elif "->" in s:
+        s = s.split("->")[-1].strip()
+    return s.splitlines()[0].strip()
+
+
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://yphwlsjgdkgjrnctrcyh.supabase.co").rstrip("/")
-SUPABASE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
-MASTER_CODE = os.environ.get("MASTER_ACCESS_CODE", "").strip()
-GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+SUPABASE_KEY = _extract_clean(os.environ.get("SUPABASE_PUBLISHABLE_KEY", ""), r"sb_publishable_[A-Za-z0-9_-]{15,80}")
+MASTER_CODE = _extract_clean(os.environ.get("MASTER_ACCESS_CODE", ""))
+GEMINI_KEY = _extract_clean(os.environ.get("GEMINI_API_KEY", ""), r"AIza[A-Za-z0-9_-]{25,55}")
+TG_TOKEN = _extract_clean(os.environ.get("TELEGRAM_BOT_TOKEN", ""), r"\d{7,12}:[A-Za-z0-9_-]{30,60}")
+TG_CHAT_ID = _extract_clean(os.environ.get("TELEGRAM_CHAT_ID", ""), r"-?\d{6,15}")
 IS_MANUAL_RUN = os.environ.get("SENTINEL_IS_MANUAL", "false").lower() == "true"
 LOOKBACK_MINUTES = int(os.environ.get("SENTINEL_LOOKBACK_MINUTES", "45"))
 OTA_MANIFEST_URL = os.environ.get(
@@ -193,6 +210,7 @@ def main() -> int:
     report_lines = [
         f"## 🛡️ Sentinela 24/7 — Assistente OS ({brt_now})",
         f"- **Portal OTA:** {'✅' if ota_ok else '🔴'} {ota_msg}",
+        f"- **Chaves detectadas:** Supabase={'✅' if SUPABASE_KEY else '❌'} | Master={'✅' if MASTER_CODE else '❌'} | Gemini={'✅' if GEMINI_KEY else '➖'} | TelegramBot={'✅' if TG_TOKEN else '❌'}",
     ]
 
     if not SUPABASE_KEY or not MASTER_CODE:
