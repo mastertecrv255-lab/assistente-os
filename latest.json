@@ -1,8 +1,10 @@
 {
-    "changelog":  "Correcao urgente: busca blindada do botao APONTAR OS mesmo quando a tela do Boletim esta rolada para baixo (rolagem nativa + toque real ate o topo verdadeiro), reconhecimento instantaneo de \u0027quilometragem\u0027 com placa e tratamento limpo da porta do servidor local.",
-    "versionName":  "2.9.1",
-    "publishedAt":  "2026-12-07T16:48:06-03:00",
-    "sha256":  "63a06a5a01b534408c498b459304593830bf746b855646ed9df2d95f1d8cecb2",
-    "versionCode":  18,
-    "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk"
+    "channel":  "prod",
+    "bytes":  8624581,
+    "versionCode":  19,
+    "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
+    "publishedAt":  "2026-12-07T21:09:06-03:00",
+    "versionName":  "2.9.2",
+    "changelog":  "OTA 100% blindado (barra de progresso 0-100%, trava contra duplo clique, assinatura v1/v2/v3, fallback automatico de instalador e botao navegador), memoria de placa no KM em 2 etapas, auto-envio de erros em 5s pro Sentinela 24/7 e opcao de Canal Beta/Producao.",
+    "sha256":  "2a4fe9c8bc44d4dec94a4a56d3162ccf82b1d970915030ac04e3b6bfb03df19b"
 }
