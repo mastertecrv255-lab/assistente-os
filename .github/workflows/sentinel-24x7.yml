@@ -1,0 +1,30 @@
+name: Sentinela 24x7 Assistente OS (R$ 0/mes)
+
+on:
+  schedule:
+    # A cada 30 minutos durante horario comercial estendido (07:00-20:30 BRT = 10:00-23:30 UTC)
+    - cron: '*/30 10-23 * * *'
+  workflow_dispatch:
+    inputs:
+      lookback_minutes:
+        description: 'Janela de analise em minutos (padrao 240 = ultimas 4 horas)'
+        required: false
+        default: '240'
+
+jobs:
+  sentinel-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Executar Sentinela 24/7 (Supabase + OTA + IA + Telegram)
+        env:
+          SUPABASE_URL: https://yphwlsjgdkgjrnctrcyh.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          MASTER_ACCESS_CODE: ${{ secrets.MASTER_ACCESS_CODE }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SENTINEL_LOOKBACK_MINUTES: ${{ github.event.inputs.lookback_minutes || '45' }}
+        run: python3 sentinel/sentinel_agent.py
