@@ -21,10 +21,11 @@ jobs:
       - name: Executar Sentinela 24/7 (Supabase + OTA + IA + Telegram)
         env:
           SUPABASE_URL: https://yphwlsjgdkgjrnctrcyh.supabase.co
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISH_KEY }}
           MASTER_ACCESS_CODE: ${{ secrets.MASTER_ACCESS_CODE }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_API }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_BOT }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT }}
           SENTINEL_LOOKBACK_MINUTES: ${{ github.event.inputs.lookback_minutes || '45' }}
+          SENTINEL_IS_MANUAL: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
         run: python3 sentinel/sentinel_agent.py

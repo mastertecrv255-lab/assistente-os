@@ -26,6 +26,7 @@ MASTER_CODE = os.environ.get("MASTER_ACCESS_CODE", "").strip()
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+IS_MANUAL_RUN = os.environ.get("SENTINEL_IS_MANUAL", "false").lower() == "true"
 LOOKBACK_MINUTES = int(os.environ.get("SENTINEL_LOOKBACK_MINUTES", "45"))
 OTA_MANIFEST_URL = os.environ.get(
     "OTA_MANIFEST_URL", "https://mastertecrv255-lab.github.io/assistente-os/latest.json"
@@ -143,22 +144,44 @@ def ask_gemini_diagnosis(summary_text: str) -> str:
         return f"(Gemini diagnostico indisponivel agora: {exc})"
 
 
-def send_telegram(text: str) -> bool:
-    if not TG_TOKEN or not TG_CHAT_ID:
-        return False
+def resolve_telegram_chat_id() -> str:
+    if TG_CHAT_ID:
+        return TG_CHAT_ID
+    if not TG_TOKEN:
+        return ""
+    # Auto-discover chat_id from the owner's /start message to their own bot (no @userinfobot needed!)
+    try:
+        _, data = http_json(f"https://api.telegram.org/bot{TG_TOKEN}/getUpdates?limit=20", timeout=15)
+        for upd in reversed(data.get("result") or []):
+            msg = upd.get("message") or upd.get("edited_message") or upd.get("channel_post") or {}
+            chat = msg.get("chat") or {}
+            cid = chat.get("id")
+            if cid is not None:
+                return str(cid)
+    except Exception as exc:
+        print(f"[WARN] Auto-descoberta Telegram chat_id falhou: {exc}", file=sys.stderr)
+    return ""
+
+
+def send_telegram(text: str) -> tuple[bool, str]:
+    if not TG_TOKEN:
+        return False, "token_missing"
+    chat_id = resolve_telegram_chat_id()
+    if not chat_id:
+        return False, "chat_id_missing (envie /start no seu bot do Telegram)"
     url = f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
     try:
         http_json(
             url,
             method="POST",
             headers={"Content-Type": "application/json"},
-            body={"chat_id": TG_CHAT_ID, "text": text[:3900], "disable_web_page_preview": True},
+            body={"chat_id": chat_id, "text": text[:3900], "disable_web_page_preview": True},
             timeout=15,
         )
-        return True
+        return True, f"sent_to_{chat_id}"
     except Exception as exc:
         print(f"[WARN] Falha ao enviar Telegram: {exc}", file=sys.stderr)
-        return False
+        return False, str(exc)
 
 
 def main() -> int:
@@ -243,7 +266,7 @@ def main() -> int:
             report_lines.append(ai_diag)
 
         # Send concise alert to Telegram if configured!
-        if crit_counts or not ota_ok:
+        if crit_counts or not ota_ok or IS_MANUAL_RUN:
             tg_lines = [
                 f"🚨 SENTINELA ASSISTENTE OS ({brt_now})",
                 f"OTA: {'OK' if ota_ok else 'FALHA'} — {ota_msg}",
@@ -253,9 +276,18 @@ def main() -> int:
                 tg_lines.append(f"• ({cnt}x) {msg[:120]}")
             if ai_diag:
                 tg_lines.append("\n🧠 IA:\n" + ai_diag[:900])
-            send_telegram("\n".join(tg_lines))
+            ok_tg, tg_info = send_telegram("\n".join(tg_lines))
+            report_lines.append(f"- **Telegram:** {'✅ Enviado (' + tg_info + ')' if ok_tg else 'ℹ️ ' + tg_info}")
     else:
         report_lines.append("\n✅ **Tudo 100% saudável na janela atual — zero falhas críticas!**")
+        if IS_MANUAL_RUN and TG_TOKEN:
+            ok_tg, tg_info = send_telegram(
+                f"✅ SENTINELA ASSISTENTE OS ({brt_now})\n"
+                f"Conexão validada com sucesso!\n"
+                f"OTA: {ota_msg}\n"
+                f"Técnicos: {len(techs)} | Falhas críticas (últimos {LOOKBACK_MINUTES} min): 0"
+            )
+            report_lines.append(f"- **Telegram (teste manual):** {'✅ Enviado (' + tg_info + ')' if ok_tg else '⚠️ ' + tg_info}")
 
     output = "\n".join(report_lines)
     print(output)
