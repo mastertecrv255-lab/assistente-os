@@ -1,10 +1,10 @@
 {
     "channel":  "beta",
-    "bytes":  8624581,
-    "versionCode":  19,
+    "bytes":  8690159,
+    "versionCode":  20,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os-beta.apk",
-    "publishedAt":  "2026-12-07T21:09:20-03:00",
-    "versionName":  "2.9.2",
-    "changelog":  "Base v2.9.2 sincronizada no canal Beta.",
-    "sha256":  "2a4fe9c8bc44d4dec94a4a56d3162ccf82b1d970915030ac04e3b6bfb03df19b"
+    "publishedAt":  "2026-12-08T13:41:12-03:00",
+    "versionName":  "3.0.0",
+    "changelog":  "v3.0.0: (1) 2o clique no Vol- cancela gravacao sem enviar p/ IA; (2) Alarme volume MAXIMO 100% + aviso 30min tocando 10s; (3) Retorno automatico do apontamento apos 45min de Refeicao; (4) Alerta bateria \u003c=10% e alerta horario 18:30+ p/ nao esquecer boletim aberto; (5) Trava/alerta de KM de volta (voz e toque manual); (6) Painel exclusivo Garantia \u0026 Casos DTAC (4 modalidades + codigo peca falha + IA).",
+    "sha256":  "59eba88be1bafb4f1a01e5f01895eab66dc8c1007ef8ab9c85b75e47c5ab07ac"
 }
