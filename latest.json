@@ -1,10 +1,10 @@
 {
     "channel":  "prod",
-    "bytes":  8690159,
-    "versionCode":  20,
+    "bytes":  8706558,
+    "versionCode":  21,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-08T13:45:33-03:00",
-    "versionName":  "3.0.0",
-    "changelog":  "v3.0.0: (1) 2o clique no Vol- cancela gravacao sem enviar p/ IA; (2) Alarme volume MAXIMO 100% + aviso 30min tocando 10s; (3) Retorno automatico do apontamento apos 45min de Refeicao; (4) Alerta bateria \u003c=10% e alerta horario 18:30+ p/ nao esquecer boletim aberto; (5) Trava/alerta de KM de volta (voz e toque manual); (6) Painel exclusivo Garantia \u0026 Casos DTAC (4 modalidades + codigo peca falha + IA).",
-    "sha256":  "59eba88be1bafb4f1a01e5f01895eab66dc8c1007ef8ab9c85b75e47c5ab07ac"
+    "publishedAt":  "2026-12-08T18:32:44-03:00",
+    "versionName":  "3.0.1",
+    "changelog":  "v3.0.1: (1) CORRECAO CRITICA do relatorio tecnico: removida poluicao de Causa da Falha ([PENDENTE DESBLOQUEIO]/[RELATO FINAL]), corrigido preenchimento dos 3 campos no SIMOVA (Reclamacao/Causa/Solucao validados ao vivo!), timeout Gemini 22s + fallback offline inteligente + frases naturais do Edson; (2) Botao Mestre LIGAR/DESLIGAR (Modo Folga/Ferias); (3) Alerta 07:25 (10s vol. maximo) p/ iniciar boletim; (4) Retorno Fabrica/CCS (Aprovado/Reprovado/Faturado R$) integrado a IA no painel DTAC.",
+    "sha256":  "67f26ea9375bfa299fb89bc3afdd6ac2d6a81429e4988a00f3968f650386c59c"
 }
