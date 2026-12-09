@@ -1,10 +1,10 @@
 {
     "channel":  "prod",
-    "bytes":  8739321,
-    "versionCode":  23,
+    "bytes":  8739310,
+    "versionCode":  24,
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-09T18:14:05-03:00",
-    "versionName":  "3.1.0",
-    "changelog":  "Motor Audio HD: amplifica voz baixa/rapida/embolada e transcreve com IA. Offline blindado: fim do loop de erro no microfone sem internet, voz offline do aparelho, IA nao trava mais 60s em 4G ruim. Correcoes de OS falada (ex: \u0027equipamento 5000\u0027 e \u0027OS 42 653\u0027).",
-    "sha256":  "fc7f67f842e10e6bd6b5603066b20d4a6453bf0be1bcae562cf4cf90d4478ff3"
+    "publishedAt":  "2026-12-09T18:21:15-03:00",
+    "versionName":  "3.1.1",
+    "changelog":  "Aviso de atualizacao automatico: o app agora avisa sozinho (notificacao + legenda no SIMOVA) quando sair versao nova, repetindo a cada 2h no horario de trabalho. Inclui tudo da 3.1.0: Motor Audio HD para voz baixa/rapida e offline blindado.",
+    "sha256":  "ae43b81768f196e70b97920b04d724bbc327f61fa30ae7453951c416799e7744"
 }
