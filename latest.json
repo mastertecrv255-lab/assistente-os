@@ -1,10 +1,11 @@
 {
-    "channel":  "prod",
-    "bytes":  8739310,
-    "versionCode":  24,
+    "changelog":  "Motor de Voz 4.0: audio limpo (filtro de ronco de motor, ganho so na voz, corte de silencio), transcricao OFFLINE no proprio aparelho primeiro e IA so quando precisa, nenhum ditado de relatorio perdido sem sinal. Interpretacao offline entende fala informal de oficina (bota ai, a contar, TR 8.000, OS 42.653, frases repetidas) e corrige numero de OS. Resumo do dia por voz, aviso do que falta antes de fechar OS, alerta quando a Acessibilidade cai, painel do coordenador com versao de cada tecnico e Saude da Voz.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-09T18:21:15-03:00",
-    "versionName":  "3.1.1",
-    "changelog":  "Aviso de atualizacao automatico: o app agora avisa sozinho (notificacao + legenda no SIMOVA) quando sair versao nova, repetindo a cada 2h no horario de trabalho. Inclui tudo da 3.1.0: Motor Audio HD para voz baixa/rapida e offline blindado.",
-    "sha256":  "ae43b81768f196e70b97920b04d724bbc327f61fa30ae7453951c416799e7744"
+    "publishedAt":  "2026-12-11T19:35:47-03:00",
+    "sha256":  "30e11bcc98c1283133d93bc10f29245238d5608c80c0a88baa5cc815394fd71d",
+    "channel":  "prod",
+    "bytes":  8773183,
+    "versionName":  "3.2.0",
+    "versionCode":  25,
+    "minVersionCode":  25
 }

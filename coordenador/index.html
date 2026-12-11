@@ -112,6 +112,7 @@
       <div class="card">
         <h2 id="grid-title">👷 Técnicos da Filial</h2>
         <div id="tech-grid" class="tech-grid"></div>
+        <div id="voice-health" style="display:none;margin-top:18px"></div>
       </div>
 
       <!-- Enterprise: Bottlenecks Map ("Dinheiro Evaporado") -->
@@ -449,6 +450,7 @@
             <span class="badge ${bCls}">${esc(t.status_code)}</span>
           </div>
           <div class="muted" style="margin:4px 0 8px">📍 ${esc(t.branch_name||'Sem filial')} · Crachá: ${esc(t.technician_badge||'—')} ${t.auxiliary_name ? '· Aux: '+esc(t.auxiliary_name) : ''} · há ${minsAgo} min</div>
+          ${versionLine(t)}
           <div style="font-size:13px;margin-bottom:8px">
             <strong>OS:</strong> ${esc(t.active_os_id || '—')} · <strong>Atividade:</strong> ${esc(t.active_activity || '—')}
             ${t.tmo_target_sec > 0 ? `<div style="color:var(--ok);margin-top:3px">⏱️ ${esc(t.active_tmo_code)}: ${hms(t.tmo_elapsed_sec)} / ${hms(t.tmo_target_sec)}</div>` : ''}
@@ -464,6 +466,55 @@
 
       LAST_LOGS = logs || [];
       renderPilotLogs();
+      loadVoiceHealth();
+    }
+
+    // v3.2.0 — versão do app por técnico (vermelho = desatualizado, precisa instalar a última)
+    const LATEST_APP_VERSION = '3.2.0';
+    function versionLine(t){
+      const raw = String(t.app_version || '');
+      const m = raw.match(/v?(\d+)\.(\d+)\.(\d+)/);
+      const cur = m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+      const want = LATEST_APP_VERSION.split('.').map(Number);
+      const outdated = !cur || cur[0] < want[0] || (cur[0] === want[0] && (cur[1] < want[1] || (cur[1] === want[1] && cur[2] < want[2])));
+      const label = cur ? 'v' + cur.join('.') : 'versão antiga (anterior à 3.2)';
+      const model = t.device_model ? ' · ' + esc(String(t.device_model).split('·')[0].trim()) : '';
+      return `<div style="font-size:12px;margin:-4px 0 8px;color:${outdated ? 'var(--warn)' : 'var(--ok)'}">📱 ${esc(label)}${model}${outdated ? ' — ⚠️ peça para atualizar o Assistente OS' : ' ✅'}</div>`;
+    }
+
+    // v3.2.0 — Saúde da Voz (taxa de acerto real do reconhecimento por técnico, últimos 7 dias)
+    async function loadVoiceHealth(){
+      const box = document.getElementById('voice-health');
+      if(!box || !ACCESS_CODE) return;
+      try {
+        const r = await rpc('get_voice_health', { p_access_code: ACCESS_CODE, p_days: 7 });
+        if(!r || !r.ok || !Array.isArray(r.technicians) || r.technicians.length === 0){ box.style.display = 'none'; return; }
+        const rows = r.technicians.map(v => {
+          const pct = Number(v.success_pct || 0);
+          const color = pct >= 90 ? 'var(--ok)' : pct >= 75 ? 'var(--warn)' : 'var(--danger, #ef4444)';
+          return `<tr>
+            <td>${esc(v.technician_badge || '—')}</td>
+            <td style="text-align:right">${v.total}</td>
+            <td style="text-align:right">${v.offline}</td>
+            <td style="text-align:right">${v.gemini}</td>
+            <td style="text-align:right">${v.not_understood}</td>
+            <td style="text-align:right;color:${color};font-weight:700">${fmt(pct)}%</td>
+            <td style="text-align:right">${v.avg_latency_ms ?? '—'} ms</td>
+            <td>${esc(v.app || '')}</td>
+          </tr>`;
+        }).join('');
+        const probs = (r.recent_problems || []).slice(0, 12).map(p =>
+          `<li><strong>${esc(p.technician_badge || '—')}</strong> · ${esc(p.outcome || '')} · “${esc(p.offline_text || p.transcript || p.alternatives || '(sem texto)')}”</li>`
+        ).join('');
+        box.innerHTML = `<div class="card">
+          <h3 style="margin:0 0 8px">🎙️ Saúde da Voz — últimos ${r.days} dias</h3>
+          <div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse">
+            <thead><tr style="text-align:left;color:var(--yellow)"><th>Crachá</th><th style="text-align:right">Comandos</th><th style="text-align:right">Offline</th><th style="text-align:right">IA</th><th style="text-align:right">Não entendeu</th><th style="text-align:right">Acerto</th><th style="text-align:right">Tempo médio</th><th>App</th></tr></thead>
+            <tbody>${rows}</tbody></table></div>
+          ${probs ? `<details style="margin-top:10px"><summary class="muted">Últimas falas com problema</summary><ul style="font-size:12px">${probs}</ul></details>` : ''}
+        </div>`;
+        box.style.display = 'block';
+      } catch(e){ box.style.display = 'none'; }
     }
 
     let LAST_LOGS = [];
