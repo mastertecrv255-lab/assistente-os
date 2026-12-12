@@ -1,11 +1,11 @@
 {
-    "changelog":  "Correcoes vistas no campo: ideia ou frase longa falada nunca mais vira apontamento (vira sugestao enviada); boletim iniciado nao mostra mais erro falso; retomada automatica apos refeicao funciona com Smart Lock; SIMOVA nao fecha mais sozinho ao apontar parada; dois toques no Vol- fora do SIMOVA abrem o microfone; alerta so na tela (sem som) quando Reuniao ou A Disposicao passa de 30 min.",
+    "changelog":  "Correcao urgente do microfone: o comando de voz volta a usar o microfone direto do aparelho (resposta na hora, funciona com e sem internet). Audio HD com IA fica so para ditar relatorio, e se falhar 2 vezes o app troca sozinho. Diagnostico por hora aponta direto o TMO certo sem perguntar.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-12T07:08:55-03:00",
-    "sha256":  "21b6a75292de240ecfc71472e07a5e48ec1706151a4c820209875cf46b724ba3",
+    "publishedAt":  "2026-12-12T12:20:04-03:00",
+    "sha256":  "1a1231f8ec83a6f6b3d47ee4a59760fface403d3ec3390ccdadd217049bf96be",
     "channel":  "prod",
-    "bytes":  8773326,
-    "versionName":  "3.2.1",
-    "versionCode":  26,
-    "minVersionCode":  25
+    "bytes":  8773329,
+    "versionName":  "3.2.2",
+    "versionCode":  27,
+    "minVersionCode":  27
 }
