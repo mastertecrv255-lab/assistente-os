@@ -1,11 +1,11 @@
 {
-    "changelog":  "Correcao urgente do microfone: o comando de voz volta a usar o microfone direto do aparelho (resposta na hora, funciona com e sem internet). Audio HD com IA fica so para ditar relatorio, e se falhar 2 vezes o app troca sozinho. Diagnostico por hora aponta direto o TMO certo sem perguntar.",
+    "changelog":  "Protecao contra atualizacao do SIMOVA: se o SIMOVA mudar de versao, o assistente avisa, entra em modo cauteloso e nao encerra OS sozinho ate ser homologado. O painel mostra a versao do SIMOVA de cada tecnico. Inclui todas as correcoes da 3.2.2 (microfone direto, diagnostico por hora).",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-12T12:20:04-03:00",
-    "sha256":  "1a1231f8ec83a6f6b3d47ee4a59760fface403d3ec3390ccdadd217049bf96be",
+    "publishedAt":  "2026-12-12T12:37:43-03:00",
+    "sha256":  "d132545255a7f62e73319bf29edbf123d9b0b9e874a606fa3b9fb030911cdab1",
     "channel":  "prod",
-    "bytes":  8773329,
-    "versionName":  "3.2.2",
-    "versionCode":  27,
-    "minVersionCode":  27
+    "bytes":  8773340,
+    "versionName":  "3.2.3",
+    "versionCode":  28,
+    "minVersionCode":  28
 }
