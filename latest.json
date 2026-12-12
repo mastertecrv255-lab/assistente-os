@@ -1,11 +1,11 @@
 {
-    "changelog":  "Motor de Voz 4.0: audio limpo (filtro de ronco de motor, ganho so na voz, corte de silencio), transcricao OFFLINE no proprio aparelho primeiro e IA so quando precisa, nenhum ditado de relatorio perdido sem sinal. Interpretacao offline entende fala informal de oficina (bota ai, a contar, TR 8.000, OS 42.653, frases repetidas) e corrige numero de OS. Resumo do dia por voz, aviso do que falta antes de fechar OS, alerta quando a Acessibilidade cai, painel do coordenador com versao de cada tecnico e Saude da Voz.",
+    "changelog":  "Correcoes vistas no campo: ideia ou frase longa falada nunca mais vira apontamento (vira sugestao enviada); boletim iniciado nao mostra mais erro falso; retomada automatica apos refeicao funciona com Smart Lock; SIMOVA nao fecha mais sozinho ao apontar parada; dois toques no Vol- fora do SIMOVA abrem o microfone; alerta so na tela (sem som) quando Reuniao ou A Disposicao passa de 30 min.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-11T19:35:47-03:00",
-    "sha256":  "30e11bcc98c1283133d93bc10f29245238d5608c80c0a88baa5cc815394fd71d",
+    "publishedAt":  "2026-12-12T07:08:55-03:00",
+    "sha256":  "21b6a75292de240ecfc71472e07a5e48ec1706151a4c820209875cf46b724ba3",
     "channel":  "prod",
-    "bytes":  8773183,
-    "versionName":  "3.2.0",
-    "versionCode":  25,
+    "bytes":  8773326,
+    "versionName":  "3.2.1",
+    "versionCode":  26,
     "minVersionCode":  25
 }

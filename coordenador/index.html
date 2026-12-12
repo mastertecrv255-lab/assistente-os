@@ -407,6 +407,12 @@
     }
 
     function renderFleet(techs, logs, isMaster){
+      // v3.2.1: one card per technician — a reinstall creates a new device_id and left a stale duplicate row
+      techs = Object.values((techs || []).reduce((acc, t) => {
+        const key = String(t.technician_badge || t.device_id).replace(/^0+/, '');
+        if (!acc[key] || Number(t.updated_at_ms || 0) > Number(acc[key].updated_at_ms || 0)) acc[key] = t;
+        return acc;
+      }, {}));
       const active = techs.filter(t => t.status_code !== 'FECHADO').length;
       const inTmo = techs.filter(t => t.status_code === 'EM_TMO').length;
       const inStop = techs.filter(t => t.status_code === 'EM_PARADA').length;
