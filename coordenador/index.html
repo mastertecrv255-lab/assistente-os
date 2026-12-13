@@ -112,6 +112,7 @@
       <div class="card">
         <h2 id="grid-title">👷 Técnicos da Filial</h2>
         <div id="tech-grid" class="tech-grid"></div>
+        <div id="roi-panel" style="display:none;margin-top:18px"></div>
         <div id="voice-health" style="display:none;margin-top:18px"></div>
       </div>
 
@@ -472,11 +473,71 @@
 
       LAST_LOGS = logs || [];
       renderPilotLogs();
+      loadRoi();
       loadVoiceHealth();
     }
 
-    // v3.2.0 — versão do app por técnico (vermelho = desatualizado, precisa instalar a última)
-    const LATEST_APP_VERSION = '3.2.0';
+    // v3.3.0 — Painel de Resultado (ROI) auditável: calculado no celular, minuto a minuto, regras conservadoras
+    let ROI_DAYS = 30;
+    async function loadRoi(){
+      const box = document.getElementById('roi-panel');
+      if(!box || !ACCESS_CODE) return;
+      try {
+        const r = await rpc('get_roi_dashboard', { p_access_code: ACCESS_CODE, p_days: ROI_DAYS, p_hour_value: 500 });
+        if(!r || !r.ok){ box.style.display = 'none'; return; }
+        const t = r.totals || {}; const master = r.role === 'MASTER'; const a = r.assumptions || {};
+        const days = Number(t.dias_com_dados || 0);
+        if(!days){
+          box.innerHTML = `<div class="card"><h2>📈 Resultado</h2><p class="muted">Ainda sem dias registrados. Os celulares na versão 3.3.0+ enviam o histórico automaticamente na próxima sincronização.</p></div>`;
+          box.style.display = 'block'; return;
+        }
+        const kpi = (label, value, cls) => `<div class="kpi ${cls||''}"><span>${label}</span><strong>${value}</strong></div>`;
+        const kpis = [
+          kpi('Horas padrão faturáveis', fmt(t.std_h) + ' h', 'good'),
+          kpi('Faturamento apontado', brl(t.billed_brl), 'good'),
+          kpi('Erros de apontamento corrigidos', String(t.quick_fixes || 0)),
+          master ? kpi('Tempo sem apontamento', fmt(t.gap_h) + ' h', Number(t.gap_h) > 0 ? 'warn' : 'good') : '',
+          master ? kpi('Receita em risco (sem apontamento)', brl(t.gap_brl), Number(t.gap_brl) > 0 ? 'warn' : 'good') : '',
+          kpi('Dias medidos / técnicos', days + ' / ' + (t.tecnicos || 0)),
+        ].join('');
+        const voice = r.voice_actions || {};
+        const rows = (r.technicians || []).map(x => `<tr>
+            <td>${esc(x.technician_badge)}</td><td style="text-align:right">${x.dias}</td>
+            <td style="text-align:right">${fmt(x.std_h)} h</td><td style="text-align:right">${brl(x.billed_brl)}</td>
+            <td style="text-align:right">${x.eficiencia_pct ?? '—'}${x.eficiencia_pct != null ? '%' : ''}</td>
+            ${master ? `<td style="text-align:right">${x.ocupacao_pct ?? '—'}${x.ocupacao_pct != null ? '%' : ''}</td>
+            <td style="text-align:right;color:${Number(x.gap_min_dia) > 20 ? 'var(--warn)' : 'var(--ok)'}">${x.gap_min_dia ?? 0} min/dia</td>
+            <td style="text-align:right">${brl(x.gap_brl)}</td>` : ''}
+            <td style="text-align:right">${x.quick_fixes}</td>
+            <td style="text-align:right">${voice[x.technician_badge] || 0}</td></tr>`).join('');
+        const daily = (r.daily || []).slice(-14).map(d => `<tr><td>${esc(String(d.date_iso).split('-').reverse().slice(0,2).join('/'))}</td>
+            <td style="text-align:right">${d.tecnicos}</td><td style="text-align:right">${fmt(d.std_h)} h</td>
+            <td style="text-align:right">${brl(d.billed_brl)}</td>${master ? `<td style="text-align:right">${fmt(d.gap_h)} h</td>` : ''}
+            <td style="text-align:right">${d.quick_fixes}</td></tr>`).join('');
+        box.innerHTML = `<div class="card">
+          <h2>📈 Resultado — últimos ${r.days} dias
+            <span><select onchange="ROI_DAYS=Number(this.value);loadRoi()" class="btn secondary sm">
+              ${[7,14,30,60,90].map(n => `<option value="${n}" ${n===ROI_DAYS?'selected':''}>${n} dias</option>`).join('')}
+            </select></span></h2>
+          <div class="grid">${kpis}</div>
+          <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;font-size:13px;border-collapse:collapse">
+            <thead><tr style="text-align:left;color:var(--yellow)"><th>Crachá</th><th style="text-align:right">Dias</th><th style="text-align:right">Horas padrão</th>
+            <th style="text-align:right">Faturamento</th><th style="text-align:right">Eficiência</th>
+            ${master ? '<th style="text-align:right">Ocupação</th><th style="text-align:right">Sem apontamento</th><th style="text-align:right">R$ em risco</th>' : ''}
+            <th style="text-align:right">Correções</th><th style="text-align:right">Comandos de voz</th></tr></thead>
+            <tbody>${rows}</tbody></table></div>
+          <details style="margin-top:10px"><summary class="muted">Dia a dia</summary>
+            <table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="text-align:left;color:var(--yellow)">
+            <th>Dia</th><th style="text-align:right">Técnicos</th><th style="text-align:right">Horas padrão</th><th style="text-align:right">Faturamento</th>
+            ${master ? '<th style="text-align:right">Sem apontamento</th>' : ''}<th style="text-align:right">Correções</th></tr></thead><tbody>${daily}</tbody></table></details>
+          <p class="muted" style="font-size:11px;margin-top:10px">Como é calculado (auditável): horas padrão só de TMOs abertos ≥ ${a.valid_tmo_min_minutes || 6} min; TMO trocado em menos de ${a.quick_fix_max_minutes || 2} min conta como correção, nunca como faturamento; “sem apontamento” = trechos ≥ ${a.gap_min_minutes || 10} min da jornada sem TMO/parada/KM; valor-hora R$ ${fmt(a.hour_value_brl || 500, 0)}. Dados medidos no celular de cada técnico, minuto a minuto.${master ? '' : ' Jornada individual é privada do técnico.'}</p>
+        </div>`;
+        box.style.display = 'block';
+      } catch(e){ box.style.display = 'none'; }
+    }
+
+    // versão do app por técnico (vermelho = desatualizado, precisa instalar a última)
+    const LATEST_APP_VERSION = '3.3.0';
     function versionLine(t){
       const raw = String(t.app_version || '');
       const m = raw.match(/v?(\d+)\.(\d+)\.(\d+)/);

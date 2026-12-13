@@ -1,11 +1,11 @@
 {
-    "changelog":  "Protecao contra atualizacao do SIMOVA: se o SIMOVA mudar de versao, o assistente avisa, entra em modo cauteloso e nao encerra OS sozinho ate ser homologado. O painel mostra a versao do SIMOVA de cada tecnico. Inclui todas as correcoes da 3.2.2 (microfone direto, diagnostico por hora).",
+    "changelog":  "Auditoria completa da equipe: fim do cancelamento acidental no Vol- (850ms) e erro apos cancelar; microfone encerra sozinho apos silencio (sem loop no bolso); internet ruim nao trava mais 55s; falas de teste/negacao nao apontam TMO; conversa no bolso com tela bloqueada nao dispara 25min depois; sincronizacao na nuvem sem erro 400.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-12T12:37:43-03:00",
-    "sha256":  "d132545255a7f62e73319bf29edbf123d9b0b9e874a606fa3b9fb030911cdab1",
+    "publishedAt":  "2026-12-13T11:06:51-03:00",
+    "sha256":  "0ce19706cf57ae701cf49ee6161051d75e27216b36a931f175aff89d0f065e9e",
     "channel":  "prod",
-    "bytes":  8773340,
-    "versionName":  "3.2.3",
-    "versionCode":  28,
-    "minVersionCode":  28
+    "bytes":  8791043,
+    "versionName":  "3.3.1",
+    "versionCode":  30,
+    "minVersionCode":  0
 }
