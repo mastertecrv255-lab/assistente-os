@@ -1,11 +1,11 @@
 {
-    "changelog":  "Auditoria completa da equipe: fim do cancelamento acidental no Vol- (850ms) e erro apos cancelar; microfone encerra sozinho apos silencio (sem loop no bolso); internet ruim nao trava mais 55s; falas de teste/negacao nao apontam TMO; conversa no bolso com tela bloqueada nao dispara 25min depois; sincronizacao na nuvem sem erro 400.",
+    "changelog":  "Trava rigida de equipamento (fim do vazamento pulverizador/PV em tratores no relatorio e no painel); padrao oficial de relatorio tecnico em 4 blocos (Reclamacao, Causa, Solucao por subsistemas, Resultado Final); ditado de relatorio ate 5 min sem corte automatico (so finaliza no Vol+); microfone mais estavel sem pisca-pisca.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-13T11:06:51-03:00",
-    "sha256":  "0ce19706cf57ae701cf49ee6161051d75e27216b36a931f175aff89d0f065e9e",
+    "publishedAt":  "2026-12-14T20:02:46-03:00",
+    "sha256":  "732bd1edda752acd1e67f8765a8b15ac943d96444d5dc9a563f75e5670040a66",
     "channel":  "prod",
-    "bytes":  8791043,
-    "versionName":  "3.3.1",
-    "versionCode":  30,
+    "bytes":  8791164,
+    "versionName":  "3.4.0",
+    "versionCode":  31,
     "minVersionCode":  0
 }
