@@ -1,11 +1,11 @@
 {
-    "changelog":  "Trava rigida de equipamento (fim do vazamento pulverizador/PV em tratores no relatorio e no painel); padrao oficial de relatorio tecnico em 4 blocos (Reclamacao, Causa, Solucao por subsistemas, Resultado Final); ditado de relatorio ate 5 min sem corte automatico (so finaliza no Vol+); microfone mais estavel sem pisca-pisca.",
+    "changelog":  "Correcao urgente de velocidade e estabilidade: captura de voz rapida de volta (fim da espera de 8s); fim do aviso falso \u0027Modo Offline\u0027 quando tem internet; comandos de tela (\u0027atualizar dados\u0027) e \u0027aguardando OS\u0027 instantaneos (\u003c10ms); fim definitivo do PV falso em KM HORA e tratores no rastreamento passivo; fecha alertas OK do SIMOVA automaticamente.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-14T20:02:46-03:00",
-    "sha256":  "732bd1edda752acd1e67f8765a8b15ac943d96444d5dc9a563f75e5670040a66",
+    "publishedAt":  "2026-12-15T12:40:52-03:00",
+    "sha256":  "03cf8e4cc23359de92878506b1301b730a5b486ba0d317a3a5a1ea7ed0d76127",
     "channel":  "prod",
-    "bytes":  8791164,
-    "versionName":  "3.4.0",
-    "versionCode":  31,
+    "bytes":  8791163,
+    "versionName":  "3.4.1",
+    "versionCode":  32,
     "minVersionCode":  0
 }
