@@ -164,6 +164,20 @@
         <div id="branch-list" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
       </div>
 
+      <!-- Master-Only Devices Approval & Token Reset (v3.5.1) -->
+      <div id="device-mgmt-card" class="card hidden">
+        <h2>
+          <span>📱 Aparelhos (Aprovação &amp; Redefinição de Token)</span>
+          <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span id="device-pending-badge" class="badge warn hidden">0 pendente(s)</span>
+            <button class="btn secondary sm" onclick="loadDevices()">🔄 Atualizar Lista</button>
+          </span>
+        </h2>
+        <p class="muted" style="margin-top:0">Apenas aparelhos <strong>Aprovados</strong> podem sincronizar ou usar recursos autenticados. Em caso de reinstalação ou troca de celular, clique em <strong>Redefinir token</strong> — o próximo login vincula o novo token já aprovado somente se o crachá bater.</p>
+        <div id="device-msg"></div>
+        <div id="device-table" style="margin-top:10px;overflow-x:auto"></div>
+      </div>
+
       <!-- Master-Only Coordinator Management -->
       <div id="coord-mgmt-card" class="card hidden">
         <h2>👑 Gestão de Coordenadores por Filial (Exclusivo Admin Mestre)</h2>
@@ -282,6 +296,7 @@
 
         document.getElementById('master-bar').classList.toggle('hidden', !isMaster);
         document.getElementById('branch-mgmt-card').classList.toggle('hidden', !isMaster);
+        document.getElementById('device-mgmt-card').classList.toggle('hidden', !isMaster);
         document.getElementById('coord-mgmt-card').classList.toggle('hidden', !isMaster);
         document.getElementById('master-sec-card').classList.toggle('hidden', !isMaster);
 
@@ -294,6 +309,7 @@
           document.getElementById('branches-datalist').innerHTML = branches.map(b => `<option value="${esc(b)}">`).join('');
           renderManagedBranches(data.managed_branches || []);
           renderCoordinators(data.coordinators || []);
+          loadDevices();
         }
 
         document.getElementById('kpi-title').textContent = `📊 Resumo ao Vivo — ${data.branch}`;
@@ -721,6 +737,94 @@
       if(!r.ok){ setMsg('coord-msg', r.error, true); return; }
       setMsg('coord-msg', `🗑️ Coordenador ${name} removido.`, false);
       loadFleet();
+    }
+
+    async function loadDevices(){
+      const tbl = document.getElementById('device-table');
+      const pendingBadge = document.getElementById('device-pending-badge');
+      if(!tbl) return;
+      try{
+        const r = await rpc('admin_list_devices', { p_master_code: ACCESS_CODE });
+        if(!r || !r.ok){
+          tbl.innerHTML = `<p class="muted">⚠️ ${esc((r && r.error) || 'Não foi possível carregar aparelhos.')}</p>`;
+          return;
+        }
+        const list = Array.isArray(r.devices) ? r.devices : [];
+        const pendingCount = list.filter(d => !d.approved).length;
+        if(pendingBadge){
+          pendingBadge.textContent = `${pendingCount} pendente(s)`;
+          pendingBadge.classList.toggle('hidden', pendingCount === 0);
+        }
+        renderDevices(list);
+      }catch(e){
+        tbl.innerHTML = '<p class="muted">ℹ️ Aplique o SQL <code>supabase_v351_device_approval.sql</code> no Supabase para ativar a gestão de aparelhos.</p>';
+      }
+    }
+
+    function renderDevices(devices){
+      const tbl = document.getElementById('device-table');
+      if(!tbl) return;
+      if(!devices.length){
+        tbl.innerHTML = '<p class="muted">Nenhum aparelho registrado ainda.</p>';
+        return;
+      }
+      const sorted = [...devices].sort((a,b) => Number(!!a.approved) - Number(!!b.approved));
+      tbl.innerHTML = `
+        <table>
+          <thead><tr><th>Crachá</th><th>Nome</th><th>Modelo</th><th>Versão</th><th>Último acesso</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody>
+            ${sorted.map(d => {
+              const isPending = !d.approved;
+              const isReset = !!d.token_reset_pending;
+              const rowStyle = isPending ? 'background:rgba(245,158,11,0.14);border-left:3px solid #f59e0b;' : '';
+              const statusHtml = isPending
+                ? '<span class="badge warn">⏳ Pendente</span>'
+                : (isReset
+                  ? '<span class="badge warn">🔑 Aguardando novo login</span>'
+                  : '<span class="badge ok">✅ Aprovado</span>');
+              const seen = d.last_seen ? String(d.last_seen).replace('T',' ').slice(0,19) : '—';
+              const devId = esc(d.device_id);
+              const label = esc(d.name || d.badge || d.device_id);
+              return `<tr style="${rowStyle}">
+                <td style="font-family:monospace"><strong>${esc(d.badge || '—')}</strong></td>
+                <td><strong>${esc(d.name || 'Sem nome')}</strong><div class="muted" style="font-size:10.5px;font-family:monospace">${devId}</div></td>
+                <td>${esc(d.model || '—')}</td>
+                <td>${esc(d.app_version || '—')}</td>
+                <td class="muted">${esc(seen)}</td>
+                <td>${statusHtml}</td>
+                <td style="display:flex;gap:6px;flex-wrap:wrap">
+                  ${isPending ? `<button class="btn sm" onclick="setDeviceApproval('${devId}','${label}',true,false)">Aprovar</button>` : ''}
+                  ${!isPending ? `<button class="btn danger sm" onclick="setDeviceApproval('${devId}','${label}',false,false)">Revogar</button>` : ''}
+                  <button class="btn secondary sm" onclick="setDeviceApproval('${devId}','${label}',true,true)">Redefinir token</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    async function setDeviceApproval(deviceId, label, approved, resetToken){
+      if(resetToken){
+        if(!confirm(`Redefinir token do aparelho de ${label}?\n\nUse isto em reinstalação ou troca de celular. O próximo login registrará o novo token já aprovado somente se o crachá bater.`)) return;
+      } else if(!approved){
+        if(!confirm(`Revogar o acesso do aparelho de ${label}? Ele será bloqueado imediatamente.`)) return;
+      }
+      try{
+        const r = await rpc('admin_set_device_approval', {
+          p_master_code: ACCESS_CODE,
+          p_device_id: deviceId,
+          p_approved: approved,
+          p_reset_token: !!resetToken
+        });
+        if(!r || !r.ok){ setMsg('device-msg', (r && r.error) || 'Falha ao atualizar aparelho.', true); return; }
+        const msg = resetToken
+          ? `🔑 Token de ${label} redefinido! O próximo login com o mesmo crachá será aprovado automaticamente.`
+          : (approved ? `✅ Aparelho de ${label} aprovado!` : `🚫 Acesso de ${label} revogado.`);
+        setMsg('device-msg', msg, false);
+        loadDevices();
+      }catch(e){
+        setMsg('device-msg', '❌ Erro ao atualizar aparelho: ' + e.message, true);
+      }
     }
 
     async function changeMasterCode(){

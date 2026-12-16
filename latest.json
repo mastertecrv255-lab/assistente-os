@@ -1,11 +1,11 @@
 {
-    "changelog":  "Correcao urgente de velocidade e estabilidade: captura de voz rapida de volta (fim da espera de 8s); fim do aviso falso \u0027Modo Offline\u0027 quando tem internet; comandos de tela (\u0027atualizar dados\u0027) e \u0027aguardando OS\u0027 instantaneos (\u003c10ms); fim definitivo do PV falso em KM HORA e tratores no rastreamento passivo; fecha alertas OK do SIMOVA automaticamente.",
+    "changelog":  "v3.5.0: KM completo (ida, checklist, KM final com confirmacao), relatorio Reclamacao/Causa/Solucao preenchido no SIMOVA, IA nunca inventa OS, Ei Chat removido (so Vol-/Vol+ e botao), correcoes de fala de oficina e 7 bugs de seguranca/tela.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-15T12:40:52-03:00",
-    "sha256":  "03cf8e4cc23359de92878506b1301b730a5b486ba0d317a3a5a1ea7ed0d76127",
+    "publishedAt":  "2026-12-16T06:50:43-03:00",
+    "sha256":  "93fb3369be566848dc492ae48689a9a5c5b20874684cf91e1791742e1dbb9310",
     "channel":  "prod",
-    "bytes":  8791163,
-    "versionName":  "3.4.1",
-    "versionCode":  32,
+    "bytes":  8971383,
+    "versionName":  "3.5.0",
+    "versionCode":  33,
     "minVersionCode":  0
 }
