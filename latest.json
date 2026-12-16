@@ -1,11 +1,11 @@
 {
-    "changelog":  "v3.5.0: KM completo (ida, checklist, KM final com confirmacao), relatorio Reclamacao/Causa/Solucao preenchido no SIMOVA, IA nunca inventa OS, Ei Chat removido (so Vol-/Vol+ e botao), correcoes de fala de oficina e 7 bugs de seguranca/tela.",
+    "changelog":  "v3.5.1: motor de limpeza da fala - o app mostra \u0027Entendi: ...\u0027 antes de executar; corrige \u0027Oeste/UECE\u0027 para OS, completa numero de OS picotado (so se for uma OS aberta), acerta placa da frota e junta palavra repetida.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-16T06:50:43-03:00",
-    "sha256":  "93fb3369be566848dc492ae48689a9a5c5b20874684cf91e1791742e1dbb9310",
+    "publishedAt":  "2026-12-16T07:15:18-03:00",
+    "sha256":  "0a95d4be7e39bcbf0d76748f69b85b9b129631da21d449cbfea27872894e5750",
     "channel":  "prod",
-    "bytes":  8971383,
-    "versionName":  "3.5.0",
-    "versionCode":  33,
+    "bytes":  8971385,
+    "versionName":  "3.5.1",
+    "versionCode":  34,
     "minVersionCode":  0
 }
