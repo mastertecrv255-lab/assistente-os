@@ -3,76 +3,141 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Assistente OS — Painel de Coordenação &amp; Admin Mestre</title>
+  <title>Assistente OS — Coordenação &amp; Admin Mestre</title>
   <style>
-    :root{--bg:#060c08;--card:#101b14;--card2:#0b140e;--border:#1f3828;--border-hi:#2f593e;--green:#367c2b;--yellow:#ffde00;--text:#f8fafc;--muted:#94a3b8;--ok:#4ade80;--warn:#fbbf24;--err:#f87171;--sky:#38bdf8}
+    /* v3.6 — mesma identidade do app (ui/theme/AssistenteTheme.kt). Sem CDN, sem fonte externa: funciona offline. */
+    :root{--verde:#367c2b;--verde-esc:#1f4d1a;--verde-cl:#6cc24a;--amarelo:#ffde00;--vermelho:#d32f2f;--azul:#1565c0;
+      --bg:#0d1510;--card:#16211a;--card2:#1e2c22;--border:#2a3d2f;--border-hi:#3b5a42;--text:#eaf2ea;--muted:#9fb3a3;--destaque:#7bd66a;
+      --ok:#4ade80;--warn:#fbbf24;--err:#f87171;--hdr1:#122016;--hdr2:#0d1510;--shadow:0 6px 22px rgba(0,0,0,.35);
+      --green:var(--verde);--yellow:var(--amarelo)}
+    html[data-theme=light]{--bg:#f1f5f0;--card:#ffffff;--card2:#eaf1e7;--border:#d5e0d2;--border-hi:#b5c9b0;--text:#14201a;--muted:#5b6b60;--destaque:#2e6b24;
+      --ok:#15803d;--warn:#b45309;--err:#c62828;--hdr1:#1f4d1a;--hdr2:#367c2b;--shadow:0 4px 16px rgba(20,40,20,.10)}
+    @media (prefers-color-scheme: light){html:not([data-theme]){--bg:#f1f5f0;--card:#ffffff;--card2:#eaf1e7;--border:#d5e0d2;--border-hi:#b5c9b0;--text:#14201a;--muted:#5b6b60;--destaque:#2e6b24;
+      --ok:#15803d;--warn:#b45309;--err:#c62828;--hdr1:#1f4d1a;--hdr2:#367c2b;--shadow:0 4px 16px rgba(20,40,20,.10)}}
     *{box-sizing:border-box}
-    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(ellipse at top,#102917 0%,var(--bg) 50%);color:var(--text);padding-bottom:56px;min-height:100vh}
-    header{background:linear-gradient(135deg,rgba(18,46,27,.95),rgba(10,22,15,.97));border-bottom:2px solid var(--green);padding:16px 20px;position:sticky;top:0;z-index:10;box-shadow:0 8px 28px rgba(0,0,0,.4)}
-    .hdr{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
-    .hdr-left{display:flex;align-items:center;gap:14px}
-    .hdr img{width:48px;height:48px;border-radius:13px;border:2px solid var(--yellow);box-shadow:0 4px 14px rgba(255,222,0,.18)}
-    h1{margin:0;font-size:20px;color:var(--yellow);letter-spacing:-.2px}
-    .sub{font-size:12px;color:#cbd5e1;margin-top:2px}
-    main{max-width:1240px;margin:18px auto;padding:0 16px;display:grid;gap:16px}
-    .card{background:linear-gradient(180deg,rgba(18,31,23,.96),rgba(13,23,17,.96));border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.32)}
-    .card h2{margin:0 0 12px;font-size:16px;color:var(--yellow);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-    .tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-    .kpi{background:linear-gradient(180deg,#0f1b13,#0a120d);border:1px solid var(--border);border-left:3px solid var(--border-hi);border-radius:12px;padding:14px;transition:.18s transform}
-    .kpi:hover{transform:translateY(-2px)}
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:40px;min-height:100vh}
+    header{background:linear-gradient(180deg,var(--hdr1),var(--hdr2));color:#fff;padding:12px 16px 14px;position:sticky;top:0;z-index:10;box-shadow:var(--shadow)}
+    .hdr-inner{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand h1{margin:0;font-size:21px;font-weight:800;color:#fff;letter-spacing:-.2px}
+    .brand h1 b{color:var(--amarelo)}
+    .brand .sub{font-size:12px;color:rgba(255,255,255,.8);margin-top:2px}
+    header .tech{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.10);border-radius:14px;padding:7px 12px}
+    .avatar{width:36px;height:36px;border-radius:50%;background:var(--amarelo);color:var(--verde-esc);display:flex;align-items:center;justify-content:center;font-weight:900}
+    .status-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--card2);border:1px solid var(--border);color:var(--text)}
+    .badge.ok{color:var(--ok);border-color:var(--ok)} .badge.warn{color:var(--warn);border-color:var(--warn)} .badge.err{color:var(--err);border-color:var(--err)}
+    .badge.sky{color:#0ea5e9;border-color:#0ea5e9} .badge.off{color:var(--muted)} .badge.master{color:#a16207;border-color:#eab308;background:rgba(234,179,8,.12)}
+    header .badge{padding:5px 11px;font-size:12px;background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.35);color:#fff}
+    header .badge.ok{color:#a7f3a0;border-color:#6cc24a} header .badge.err{color:#ffb4ab;border-color:#ff8a80;background:rgba(80,0,0,.25)}
+    header .badge.warn,header .badge.master{color:var(--amarelo);border-color:var(--amarelo)}
+    .hbtn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:7px 11px;font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none}
+    nav{max-width:1180px;margin:14px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px}
+    .tab{background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer}
+    .tab:hover{color:var(--text);border-color:var(--border-hi)}
+    .tab.active{background:var(--verde);color:#fff;border-color:var(--verde)}
+    main{max-width:1180px;margin:14px auto;padding:0 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+    .panel{display:none;gap:14px}
+    .panel.active{display:grid;grid-template-columns:minmax(0,1fr)}
+    .panel > *{min-width:0}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+    .card h2{margin:0 0 12px;font-size:16px;color:var(--text);font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+    .kpi{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--border-hi);border-radius:12px;padding:12px}
     .kpi span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-    .kpi strong{display:block;font-size:22px;margin-top:5px;color:#fff;font-variant-numeric:tabular-nums}
-    .kpi.good{border-left-color:var(--ok)}
-    .kpi.good strong{color:var(--ok)}
-    .kpi.warn{border-left-color:var(--warn)}
-    .kpi.warn strong{color:var(--warn)}
-    .tech{background:linear-gradient(180deg,#101d15,#0b140e);border:1px solid var(--border);border-left:4px solid var(--ok);border-radius:14px;padding:15px;box-shadow:0 4px 16px rgba(0,0,0,.22);transition:.18s all}
-    .tech:hover{border-color:var(--border-hi);transform:translateY(-2px)}
-    .tech.stop{border-left-color:var(--warn)}
-    .tech.km{border-left-color:var(--sky)}
-    .tech.off{border-left-color:#475569;opacity:.88}
-    .tech.alert{border-left-color:var(--err)}
-    .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#162b1e;border:1px solid var(--border)}
-    .badge.ok{color:var(--ok);border-color:#2e6b43}
-    .badge.warn{color:var(--warn);border-color:#854d0e}
-    .badge.err{color:var(--err);border-color:#7f1d1d}
-    .badge.sky{color:var(--sky);border-color:#0369a1}
-    .badge.master{color:#fde047;background:#3a2e08;border-color:#eab308}
-    .btn{background:linear-gradient(135deg,var(--green),#24591c);color:#fff;border:1px solid rgba(255,222,0,.3);border-radius:10px;padding:9px 15px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:.16s all}
-    .btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
-    .btn.secondary{background:#15251b;border:1px solid var(--border-hi);color:var(--yellow)}
-    .btn.danger{background:#7f1d1d;color:#fff;border-color:#991b1b}
-    .btn.sm{padding:6px 10px;font-size:11.5px}
-    input,select{background:#08100b;color:#fff;border:1px solid var(--border-hi);border-radius:10px;padding:10px 12px;font-size:13px;width:100%;outline:none}
-    input:focus,select:focus{border-color:var(--yellow)}
+    .kpi strong{display:block;font-size:20px;margin-top:4px;color:var(--text);font-variant-numeric:tabular-nums}
+    .kpi.good{border-left-color:var(--ok)} .kpi.good strong{color:var(--ok)}
+    .kpi.warn{border-left-color:var(--warn)} .kpi.warn strong{color:var(--warn)}
+    .btn{background:var(--verde);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn:hover{filter:brightness(1.1)} .btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn.secondary{background:transparent;border:1px solid var(--border-hi);color:var(--destaque)}
+    .btn.danger{background:var(--vermelho);color:#fff}
+    .btn.yellow{background:var(--amarelo);color:#1a1a1a}
+    .btn.blue{background:var(--azul);color:#fff}
+    .os-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+    .os-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+    .os-title{font-size:16px;font-weight:800;color:var(--text)}
+    .os-meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left}
+    th{color:var(--muted);font-size:12px}
+    .bar-bg{height:10px;background:var(--card2);border-radius:999px;overflow:hidden;margin:6px 0}
+    .bar{height:100%;background:linear-gradient(90deg,var(--verde),var(--verde-cl))}
+    .bar.warn{background:linear-gradient(90deg,#b45309,#fbbf24)} .bar.err{background:linear-gradient(90deg,#991b1b,#f87171)}
+    .timer-box{background:var(--card2);border:2px solid var(--ok);border-radius:12px;padding:14px;margin-top:10px}
+    .timer-box.warn{border-color:var(--warn)} .timer-box.crit{border-color:var(--err)} .timer-box.free{border-color:#38bdf8}
+    .timer-digits{font-size:28px;font-weight:900;letter-spacing:1px;color:var(--text);font-variant-numeric:tabular-nums}
+    .pill-mini{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--border)}
+    .pill-mini.fast{color:var(--ok);border-color:var(--ok)} .pill-mini.ok{color:var(--warn);border-color:var(--warn)}
+    .pill-mini.slow{color:var(--err);border-color:var(--err)} .pill-mini.audit{color:#60a5fa;border-color:#60a5fa} .pill-mini.free{color:#38bdf8;border-color:#38bdf8}
+    .milestones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+    .ms-item{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:8px;text-align:center;font-size:12px}
+    .ms-item.hit{border-color:var(--ok)}
+    .chk-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+    .fix-card{background:var(--card2);border-left:4px solid var(--warn);border-radius:10px;padding:12px;margin-bottom:10px}
+    .fix-card.high{border-left-color:var(--err)} .fix-card.done{border-left-color:var(--ok);opacity:.72}
+    input,select,textarea{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:13.5px;width:100%;font-family:inherit}
+    textarea{min-height:64px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+    .log-box{max-height:460px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px}
+    .log-line{padding:4px 0;border-bottom:1px solid var(--border);word-break:break-word}
+    .muted{color:var(--muted);font-size:13px}
+    #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14201a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);display:none;z-index:50;max-width:92vw}
+    @media(max-width:680px){
+      .milestones{grid-template-columns:repeat(2,1fr)} .row{grid-template-columns:1fr}
+      nav{position:fixed;bottom:0;left:0;right:0;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--border);
+        flex-wrap:nowrap;overflow-x:auto;z-index:20;gap:4px}
+      .tab{flex:0 0 auto;padding:8px 10px;font-size:12px}
+      body{padding-bottom:84px}
+      .brand h1{font-size:18px} header .tech{width:100%}
+    }
+    @media(max-width:520px){.grid{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))} .kpi strong{font-size:18px}}
+    .tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+    .tech{background:var(--card2);border:1px solid var(--border);border-left:4px solid var(--ok);border-radius:14px;padding:14px}
+    .tech.stop{border-left-color:var(--warn)} .tech.km{border-left-color:#0ea5e9} .tech.off{border-left-color:var(--muted);opacity:.9} .tech.alert{border-left-color:var(--err)}
+    .tech strong[style*="var(--yellow)"]{color:var(--text)!important}
+    .btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
     .row-auth{display:grid;grid-template-columns:1fr auto;gap:8px;max-width:560px}
     .row-coord{display:grid;grid-template-columns:1.2fr 1.2fr 1fr auto auto;gap:8px;align-items:center}
     @media(max-width:800px){.row-coord{grid-template-columns:1fr}}
-    table{width:100%;border-collapse:collapse;font-size:12.5px}
-    th,td{padding:9px 8px;border-bottom:1px solid #1b2f23;text-align:left}
-    th{color:var(--yellow);text-transform:uppercase;font-size:11.5px;letter-spacing:.3px}
-    tr:hover td{background:rgba(74,222,128,.03)}
-    .muted{color:var(--muted);font-size:12px}
-    .err-box{background:#2d1414;border:1px solid #7f1d1d;color:#fecaca;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
-    .ok-box{background:#102919;border:1px solid #2e6b43;color:#bbf7d0;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
     .hidden{display:none!important}
+    .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+    .kpi.err{border-left-color:var(--err)} .kpi.err strong{color:var(--err)}
+    .err-box{border:1px solid var(--err);color:var(--err);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+    .ok-box{border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+    .card.master{border-color:#eab308;background:linear-gradient(180deg,rgba(234,179,8,.10),var(--card))}
+    .secnav{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:76px;z-index:5;background:var(--bg);padding:6px 0}
+    .secnav a{text-decoration:none;color:var(--muted);border:1px solid var(--border);background:var(--card);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700}
+    .secnav a:hover{color:var(--text);border-color:var(--verde)}
+    details summary{cursor:pointer}
+    main{max-width:1260px}
+    th{color:var(--muted)}
+    @media(max-width:680px){.secnav{top:0;position:relative} .tech-grid{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:520px){.grid,.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
   </style>
 </head>
 <body>
   <header>
-    <div class="hdr">
-      <div class="hdr-left">
-        <img src="../logo.png" alt="Assistente OS" onerror="this.style.display='none'" />
+    <div class="hdr-inner">
+      <div class="brand">
+        <svg width="46" height="46" viewBox="0 0 108 108" aria-label="Assistente OS" role="img">
+          <rect width="108" height="108" rx="26" fill="#367C2B"/>
+          <path fill="#1F4D1A" d="M30,50 C30,22 78,22 78,50 Z"/>
+          <path fill="#FFDE00" d="M28,47 h52 a4,4 0 0 1 0,8 h-52 a4,4 0 0 1 0,-8 z"/>
+          <circle cx="54" cy="27" r="3" fill="#FFDE00"/>
+          <circle cx="42" cy="72" r="9" fill="none" stroke="#fff" stroke-width="6"/>
+          <path d="M76,65 C72,60 60,61 61,68 C62,74 76,71 76,78 C76,85 63,86 59,81" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        </svg>
         <div>
-          <h1>Assistente OS — Painel da Coordenação</h1>
+          <h1>Assistente <b>OS</b> · Coordenação</h1>
           <div id="role-sub" class="sub">Acesso restrito por Filial (Coordenador) ou Controle Total (Admin Mestre)</div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div class="status-row">
         <span id="role-badge" class="badge">🔒 Bloqueado</span>
-        <button id="btn-refresh" class="btn secondary hidden" onclick="loadFleet()">↻ Atualizar</button>
-        <button id="btn-logout" class="btn secondary hidden" onclick="logout()">🚪 Sair</button>
+        <button class="hbtn" onclick="toggleTheme()" id="theme-btn">Tema</button>
+        <button id="btn-refresh" class="hbtn hidden" onclick="loadFleet()">↻ Atualizar</button>
+        <button id="btn-logout" class="hbtn hidden" onclick="logout()">Sair</button>
       </div>
     </div>
   </header>
@@ -90,9 +155,13 @@
     </div>
 
     <!-- Dashboard Content (hidden until authenticated!) -->
-    <div id="app-content" class="hidden" style="display:grid;gap:14px">
+    <div id="app-content" class="hidden" style="display:grid;gap:14px;grid-template-columns:minmax(0,1fr)">
+      <div class="secnav" role="navigation" aria-label="Seções">
+        <a href="#sec-equipe">Equipe</a><a href="#sec-gargalos">Gargalos</a><a href="#sec-funil">Funil</a><a href="#sec-frota">Frota e QR</a>
+        <a href="#sec-qr">Pré-chamados</a><a href="#sec-erros">Erros</a><a href="#sec-admin" class="admin-only">Admin</a>
+      </div>
       <!-- Master-Only Branch Filter Bar -->
-      <div id="master-bar" class="card hidden" style="border-color:#eab308;background:#1a1e10">
+      <div id="master-bar" class="card master hidden">
         <h2>
           <span>👑 Controle Supremo — Todas as Filiais</span>
           <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -109,7 +178,8 @@
         <div id="fleet-kpis" class="grid"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="sec-equipe">
+        <div id="fleet-chart" style="margin-bottom:14px"></div>
         <h2 id="grid-title">👷 Técnicos da Filial</h2>
         <div id="tech-grid" class="tech-grid"></div>
         <div id="roi-panel" style="display:none;margin-top:18px"></div>
@@ -117,13 +187,13 @@
       </div>
 
       <!-- Enterprise: Bottlenecks Map ("Dinheiro Evaporado") -->
-      <div class="card">
+      <div class="card" id="sec-gargalos">
         <h2>💸 Mapa de Gargalos &amp; Produtividade em Tempo Real</h2>
         <div id="bottleneck-box" class="grid"></div>
       </div>
 
       <!-- Enterprise: Opportunities Funnel & Entressafra Campaign -->
-      <div class="card">
+      <div class="card" id="sec-funil">
         <h2>
           <span>💰 Funil de Oportunidades (Checklists IA) &amp; Campanha de Entressafra</span>
           <span style="display:flex;gap:8px;flex-wrap:wrap">
@@ -140,19 +210,20 @@
       </div>
 
       <!-- Enterprise: Live Machine Fleet Registry & QR Code Stickers -->
-      <div class="card">
+      <div class="card" id="sec-frota">
         <h2>🚜 Prontuário Vivo da Frota, Janela de Revisão &amp; Etiqueta QR Code da Cabine</h2>
         <p class="muted" style="margin-top:0">Ordenado pelas máquinas mais próximas da próxima revisão de 500h. Gere a etiqueta QR Code para colar na cabine — o cliente abre pré-chamado direto sem instalar app!</p>
         <div id="fleet-registry-table" style="overflow-x:auto"></div>
       </div>
 
       <!-- Enterprise: Incoming QR Code Self-Service Requests -->
-      <div class="card">
+      <div class="card" id="sec-qr">
         <h2>📱 Pré-Chamados via QR Code na Cabine (Autoatendimento do Produtor)</h2>
         <div id="qr-req-table" style="overflow-x:auto"></div>
       </div>
 
       <!-- Master-Only Dynamic Branches Management -->
+      <div id="sec-admin"></div>
       <div id="branch-mgmt-card" class="card hidden">
         <h2>🗺️ Gestão de Filiais (Atualiza Automaticamente no App de Todos!)</h2>
         <p class="muted" style="margin-top:0">Cadastre novas filiais aqui — elas aparecem imediatamente na lista de seleção do cadastro dos técnicos, <strong>sem precisar atualizar o APK</strong>.</p>
@@ -194,7 +265,7 @@
         <div id="coord-table" style="margin-top:10px;overflow-x:auto"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="sec-erros">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
           <h2 style="margin:0">🐞 Central de Erros, Crashes &amp; Auditoria do Piloto</h2>
           <select id="log-filter" style="width:auto;padding:7px 10px;font-size:12px" onchange="renderPilotLogs()">
@@ -227,6 +298,32 @@
     const fmt = (n,d=1) => Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
     const brl = n => 'R$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
     const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // ===== v3.6: tema claro/escuro (sem CDN) =====
+    (function(){ const q=new URLSearchParams(location.search).get('tema'); if(q) localStorage.setItem('simova_theme', q==='escuro'?'dark':q==='claro'?'light':'auto'); })();
+    function applyTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; if(m==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',m);
+      const b=document.getElementById('theme-btn'); if(b) b.textContent = m==='auto'?'Tema: auto':(m==='light'?'Tema: claro':'Tema: escuro'); }
+    function toggleTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; localStorage.setItem('simova_theme', m==='auto'?'light':(m==='light'?'dark':'auto')); applyTheme(); }
+    applyTheme();
+    // ===== Gráficos simples em SVG (sem biblioteca, sem internet) =====
+    // grupos: [{rotulo, valores:[n,n]}], series: [{nome, cor}], opts: {sufixo, linha:{valor,rotulo}}
+    function graficoBarras(grupos, series, opts){
+      opts = opts || {};
+      if(!grupos.length) return '';
+      const W = Math.max(340, Math.min(1100, (window.innerWidth||800) - 70)), H = 230, pl = 40, pr = 10, pt = 14, pb = 34;
+      const max = Math.max(1, opts.linha ? opts.linha.valor : 0, ...grupos.flatMap(g=>g.valores.map(v=>Number(v)||0))) * 1.12;
+      const gw = (W-pl-pr) / grupos.length, bw = Math.max(6, Math.min(34, (gw-10) / series.length));
+      const y = v => pt + (H-pt-pb) * (1 - (Number(v)||0)/max);
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" style="display:block" aria-label="${esc(opts.titulo||'gráfico')}">`;
+      for(let i=0;i<=4;i++){ const v=max*i/4, yy=y(v); svg += `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-width="1"/><text x="${pl-6}" y="${yy+4}" font-size="10" text-anchor="end" fill="var(--muted)">${fmt(v,0)}</text>`; }
+      grupos.forEach((g,gi)=>{
+        const x0 = pl + gi*gw + (gw - bw*series.length)/2;
+        g.valores.forEach((v,si)=>{ const yy=y(v); svg += `<rect x="${x0+si*bw}" y="${yy}" width="${bw-2}" height="${Math.max(0,H-pb-yy)}" rx="3" fill="${series[si].cor}"><title>${esc(g.rotulo)} · ${esc(series[si].nome)}: ${fmt(v)}${opts.sufixo||''}</title></rect>`; });
+        svg += `<text x="${pl+gi*gw+gw/2}" y="${H-pb+15}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${esc(g.rotulo)}</text>`;
+      });
+      if(opts.linha){ const yy=y(opts.linha.valor); svg += `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--warn)" stroke-dasharray="5 4" stroke-width="2"/><text x="${W-pr}" y="${yy-4}" font-size="10.5" text-anchor="end" fill="var(--warn)">${esc(opts.linha.rotulo)}</text>`; }
+      svg += `</svg><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px">${series.map(s=>`<span><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${s.cor};vertical-align:-1px"></span> ${esc(s.nome)}</span>`).join('')}${opts.linha?`<span><span style="display:inline-block;width:14px;border-top:2px dashed var(--warn);vertical-align:3px"></span> ${esc(opts.linha.rotulo)}</span>`:''}</div>`;
+      return svg;
+    }
     const hms = s => { const x=Math.max(0,Math.floor(s||0)); return [Math.floor(x/3600),Math.floor((x%3600)/60),x%60].map(v=>String(v).padStart(2,'0')).join(':'); };
 
     let ACCESS_CODE = sessionStorage.getItem('os_coord_code') || '';
@@ -295,6 +392,7 @@
           : `Filial autorizada: ${data.branch} (dados de outras filiais bloqueados)`;
 
         document.getElementById('master-bar').classList.toggle('hidden', !isMaster);
+        document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden', !isMaster));
         document.getElementById('branch-mgmt-card').classList.toggle('hidden', !isMaster);
         document.getElementById('device-mgmt-card').classList.toggle('hidden', !isMaster);
         document.getElementById('coord-mgmt-card').classList.toggle('hidden', !isMaster);
@@ -356,7 +454,7 @@
           const staleImm = o.status==='NOVO' && Number(o.immediate_count||0)>0 && hrsOld>=48;
           const clientUrl = `https://mastertecrv255-lab.github.io/assistente-os/cliente/?id=${encodeURIComponent(o.public_token)}`;
           return `<tr>
-            <td><strong>${esc(o.client_name||'Produtor')}</strong><div class="muted">🚜 ${esc(o.machine_model||'—')} · Chassi: ${esc(o.serial_number||'—')}</div>${o.customer_note?`<div style="color:#4ade80;font-size:11px">💬 Cliente: ${esc(o.customer_note)}</div>`:''}</td>
+            <td><strong>${esc(o.client_name||'Produtor')}</strong><div class="muted">🚜 ${esc(o.machine_model||'—')} · Chassi: ${esc(o.serial_number||'—')}</div>${o.customer_note?`<div style="color:var(--ok);font-size:11px">💬 Cliente: ${esc(o.customer_note)}</div>`:''}</td>
             <td>📍 ${esc(o.branch_name||'—')}<div class="muted">${esc(o.technician_name||'—')}</div></td>
             <td>🔴${o.immediate_count||0} 🟠${o.short_term_count||0} 🟡${o.long_term_count||0}${staleImm?'<div class="badge err" style="margin-top:3px">⚠️ +48h sem retorno</div>':''}</td>
             <td><strong>${brl(o.estimated_value_brl)}</strong></td>
@@ -446,6 +544,12 @@
         <div class="kpi good"><span>Faturamento Est.</span><strong>${brl(totalGross)}</strong></div>
         <div class="kpi ${avgEff>=100?'good':'warn'}"><span>Eficiência Média</span><strong>${fmt(avgEff)}%</strong></div>`;
 
+      const chartEl = document.getElementById('fleet-chart');
+      if(chartEl){
+        const top = techs.slice().sort((a,b)=>Number(b.cycle_std_hours||0)-Number(a.cycle_std_hours||0)).slice(0,12);
+        chartEl.innerHTML = top.length ? '<h2 style="margin-bottom:6px">📊 Horas TMO do ciclo por técnico</h2>' + graficoBarras(top.map(t=>({rotulo:(()=>{ const n=String(t.technician_name||t.technician_badge||'').trim().split(/\s+/); return n.length>1 ? n[0]+' '+n[n.length-1].slice(0,1)+'.' : n[0]; })(), valores:[Number(t.cycle_std_hours||0)]})),
+          [{nome:'Horas TMO no ciclo', cor:'var(--verde)'}], {sufixo:'h', titulo:'Horas TMO por técnico'}) : '';
+      }
       // Mapa de Gargalos & Dinheiro Travado em Tempo Real
       const stopReasons = {};
       techs.filter(t => t.status_code === 'EM_PARADA').forEach(t => {
@@ -478,7 +582,7 @@
             <strong>OS:</strong> ${esc(t.active_os_id || '—')} · <strong>Atividade:</strong> ${esc(t.active_activity || '—')}
             ${t.tmo_target_sec > 0 ? `<div style="color:var(--ok);margin-top:3px">⏱️ ${esc(t.active_tmo_code)}: ${hms(t.tmo_elapsed_sec)} / ${hms(t.tmo_target_sec)}</div>` : ''}
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:1px solid #203327;padding-top:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:1px solid var(--border);padding-top:8px">
             <span>TMO: <strong>${fmt(t.cycle_std_hours)}h</strong></span>
             <span>Bruto: <strong>${brl(t.cycle_gross_brl)}</strong></span>
             <span>Efic.: <strong style="color:${Number(t.cycle_efficiency_pct)>=100?'var(--ok)':'var(--warn)'}">${fmt(t.cycle_efficiency_pct)}%</strong></span>
@@ -537,13 +641,13 @@
             </select></span></h2>
           <div class="grid">${kpis}</div>
           <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;font-size:13px;border-collapse:collapse">
-            <thead><tr style="text-align:left;color:var(--yellow)"><th>Crachá</th><th style="text-align:right">Dias</th><th style="text-align:right">Horas padrão</th>
+            <thead><tr style="text-align:left"><th>Crachá</th><th style="text-align:right">Dias</th><th style="text-align:right">Horas padrão</th>
             <th style="text-align:right">Faturamento</th><th style="text-align:right">Eficiência</th>
             ${master ? '<th style="text-align:right">Ocupação</th><th style="text-align:right">Sem apontamento</th><th style="text-align:right">R$ em risco</th>' : ''}
             <th style="text-align:right">Correções</th><th style="text-align:right">Comandos de voz</th></tr></thead>
             <tbody>${rows}</tbody></table></div>
           <details style="margin-top:10px"><summary class="muted">Dia a dia</summary>
-            <table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="text-align:left;color:var(--yellow)">
+            <table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="text-align:left">
             <th>Dia</th><th style="text-align:right">Técnicos</th><th style="text-align:right">Horas padrão</th><th style="text-align:right">Faturamento</th>
             ${master ? '<th style="text-align:right">Sem apontamento</th>' : ''}<th style="text-align:right">Correções</th></tr></thead><tbody>${daily}</tbody></table></details>
           <p class="muted" style="font-size:11px;margin-top:10px">Como é calculado (auditável): horas padrão só de TMOs abertos ≥ ${a.valid_tmo_min_minutes || 6} min; TMO trocado em menos de ${a.quick_fix_max_minutes || 2} min conta como correção, nunca como faturamento; “sem apontamento” = trechos ≥ ${a.gap_min_minutes || 10} min da jornada sem TMO/parada/KM; valor-hora R$ ${fmt(a.hour_value_brl || 500, 0)}. Dados medidos no celular de cada técnico, minuto a minuto.${master ? '' : ' Jornada individual é privada do técnico.'}</p>
@@ -592,7 +696,7 @@
         box.innerHTML = `<div class="card">
           <h3 style="margin:0 0 8px">🎙️ Saúde da Voz — últimos ${r.days} dias</h3>
           <div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse">
-            <thead><tr style="text-align:left;color:var(--yellow)"><th>Crachá</th><th style="text-align:right">Comandos</th><th style="text-align:right">Offline</th><th style="text-align:right">IA</th><th style="text-align:right">Não entendeu</th><th style="text-align:right">Acerto</th><th style="text-align:right">Tempo médio</th><th>App</th></tr></thead>
+            <thead><tr style="text-align:left"><th>Crachá</th><th style="text-align:right">Comandos</th><th style="text-align:right">Offline</th><th style="text-align:right">IA</th><th style="text-align:right">Não entendeu</th><th style="text-align:right">Acerto</th><th style="text-align:right">Tempo médio</th><th>App</th></tr></thead>
             <tbody>${rows}</tbody></table></div>
           ${probs ? `<details style="margin-top:10px"><summary class="muted">Últimas falas com problema</summary><ul style="font-size:12px">${probs}</ul></details>` : ''}
         </div>`;
@@ -633,7 +737,7 @@
         const stack = parsed && parsed.stack ? parsed.stack : '';
         const crumbs = parsed && Array.isArray(parsed.breadcrumbs) ? parsed.breadcrumbs : [];
         const badgeCls = cat==='FATAL' ? 'err' : (cat==='DIAG' ? 'ok' : (cat==='VOICE' ? 'warn' : 'err'));
-        return `<div style="background:#0c1710;border:1px solid ${cat==='FATAL'?'#991b1b':'#1e3326'};border-radius:10px;padding:10px 12px;margin-bottom:8px">
+        return `<div style="background:var(--card2);border:1px solid ${cat==='FATAL'?'var(--err)':'var(--border)'};border-radius:10px;padding:10px 12px;margin-bottom:8px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <div>
               <span class="badge ${badgeCls}">${esc(l.event_type)}</span>
@@ -643,11 +747,11 @@
             </div>
             <span class="muted">${esc((l.event_ts||l.created_at||'').slice(0,19))}</span>
           </div>
-          ${exc ? `<div style="margin-top:6px;color:#fecaca;font-size:12px;font-weight:700">${esc(exc)}</div>` : ''}
-          ${(stack || crumbs.length) ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--yellow);font-size:11.5px">🔎 Ver Stack Trace &amp; Trilha de Cliques (${crumbs.length} passos)</summary>
-            ${crumbs.length ? `<div style="font-family:monospace;font-size:11px;color:#86efac;margin:6px 0;white-space:pre-wrap">${esc(crumbs.join('\n'))}</div>` : ''}
-            ${stack ? `<pre style="font-size:10.5px;color:#fca5a5;background:#08100b;padding:8px;border-radius:8px;overflow-x:auto;white-space:pre-wrap">${esc(stack)}</pre>` : ''}
-          </details>` : `<div style="margin-top:4px;font-family:monospace;font-size:11px;color:#94a3b8;word-break:break-all">${esc((l.payload_json||'').slice(0,260))}</div>`}
+          ${exc ? `<div style="margin-top:6px;color:var(--err);font-size:12px;font-weight:700">${esc(exc)}</div>` : ''}
+          ${(stack || crumbs.length) ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--destaque);font-size:11.5px">🔎 Ver Stack Trace &amp; Trilha de Cliques (${crumbs.length} passos)</summary>
+            ${crumbs.length ? `<div style="font-family:monospace;font-size:11px;color:var(--ok);margin:6px 0;white-space:pre-wrap">${esc(crumbs.join('\n'))}</div>` : ''}
+            ${stack ? `<pre style="font-size:10.5px;color:var(--err);background:var(--card2);padding:8px;border-radius:8px;overflow-x:auto;white-space:pre-wrap">${esc(stack)}</pre>` : ''}
+          </details>` : `<div style="margin-top:4px;font-family:monospace;font-size:11px;color:var(--muted);word-break:break-all">${esc((l.payload_json||'').slice(0,260))}</div>`}
         </div>`;
       }).join('') : '<p class="muted">✅ Nenhum evento encontrado neste filtro!</p>';
     }
@@ -695,7 +799,7 @@
             ${coords.map(c => `<tr>
               <td><strong>${esc(c.name)}</strong></td>
               <td>📍 ${esc(c.branch_name)}</td>
-              <td style="font-family:monospace;color:var(--yellow)">${esc(c.access_code)}</td>
+              <td style="font-family:monospace;color:var(--destaque)">${esc(c.access_code)}</td>
               <td><span class="badge ${c.active?'ok':'err'}">${c.active?'Ativo':'Bloqueado'}</span></td>
               <td style="display:flex;gap:6px;flex-wrap:wrap">
                 <button class="btn secondary sm" onclick="copyInvite('${esc(c.name)}','${esc(c.branch_name)}','${esc(c.access_code)}')">📋 Convite</button>

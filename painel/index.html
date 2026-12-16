@@ -3,109 +3,145 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Assistente OS — Meu Painel Privado (FY27)</title>
+  <title>Assistente OS — Meu Painel Privado</title>
   <style>
-    :root{
-      --bg:#060c08;--card:#101b14;--card2:#0b140e;--border:#1f3828;--border-hi:#2f593e;
-      --green:#367c2b;--green2:#4ade80;--yellow:#ffde00;--text:#f8fafc;--muted:#94a3b8;
-      --ok:#4ade80;--warn:#fbbf24;--err:#f87171;--sky:#38bdf8;
-    }
+    /* v3.6 — mesma identidade do app (ui/theme/AssistenteTheme.kt). Sem CDN, sem fonte externa: funciona offline. */
+    :root{--verde:#367c2b;--verde-esc:#1f4d1a;--verde-cl:#6cc24a;--amarelo:#ffde00;--vermelho:#d32f2f;--azul:#1565c0;
+      --bg:#0d1510;--card:#16211a;--card2:#1e2c22;--border:#2a3d2f;--border-hi:#3b5a42;--text:#eaf2ea;--muted:#9fb3a3;--destaque:#7bd66a;
+      --ok:#4ade80;--warn:#fbbf24;--err:#f87171;--hdr1:#122016;--hdr2:#0d1510;--shadow:0 6px 22px rgba(0,0,0,.35);
+      --green:var(--verde);--yellow:var(--amarelo)}
+    html[data-theme=light]{--bg:#f1f5f0;--card:#ffffff;--card2:#eaf1e7;--border:#d5e0d2;--border-hi:#b5c9b0;--text:#14201a;--muted:#5b6b60;--destaque:#2e6b24;
+      --ok:#15803d;--warn:#b45309;--err:#c62828;--hdr1:#1f4d1a;--hdr2:#367c2b;--shadow:0 4px 16px rgba(20,40,20,.10)}
+    @media (prefers-color-scheme: light){html:not([data-theme]){--bg:#f1f5f0;--card:#ffffff;--card2:#eaf1e7;--border:#d5e0d2;--border-hi:#b5c9b0;--text:#14201a;--muted:#5b6b60;--destaque:#2e6b24;
+      --ok:#15803d;--warn:#b45309;--err:#c62828;--hdr1:#1f4d1a;--hdr2:#367c2b;--shadow:0 4px 16px rgba(20,40,20,.10)}}
     *{box-sizing:border-box}
-    body{
-      margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-      background:radial-gradient(ellipse at top,#102917 0%,var(--bg) 52%);
-      color:var(--text);padding:18px 14px 56px;min-height:100vh;
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:40px;min-height:100vh}
+    header{background:linear-gradient(180deg,var(--hdr1),var(--hdr2));color:#fff;padding:12px 16px 14px;position:sticky;top:0;z-index:10;box-shadow:var(--shadow)}
+    .hdr-inner{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand h1{margin:0;font-size:21px;font-weight:800;color:#fff;letter-spacing:-.2px}
+    .brand h1 b{color:var(--amarelo)}
+    .brand .sub{font-size:12px;color:rgba(255,255,255,.8);margin-top:2px}
+    header .tech{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.10);border-radius:14px;padding:7px 12px}
+    .avatar{width:36px;height:36px;border-radius:50%;background:var(--amarelo);color:var(--verde-esc);display:flex;align-items:center;justify-content:center;font-weight:900}
+    .status-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--card2);border:1px solid var(--border);color:var(--text)}
+    .badge.ok{color:var(--ok);border-color:var(--ok)} .badge.warn{color:var(--warn);border-color:var(--warn)} .badge.err{color:var(--err);border-color:var(--err)}
+    .badge.sky{color:#0ea5e9;border-color:#0ea5e9} .badge.off{color:var(--muted)} .badge.master{color:#a16207;border-color:#eab308;background:rgba(234,179,8,.12)}
+    header .badge{padding:5px 11px;font-size:12px;background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.35);color:#fff}
+    header .badge.ok{color:#a7f3a0;border-color:#6cc24a} header .badge.err{color:#ffb4ab;border-color:#ff8a80;background:rgba(80,0,0,.25)}
+    header .badge.warn,header .badge.master{color:var(--amarelo);border-color:var(--amarelo)}
+    .hbtn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:7px 11px;font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none}
+    nav{max-width:1180px;margin:14px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px}
+    .tab{background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer}
+    .tab:hover{color:var(--text);border-color:var(--border-hi)}
+    .tab.active{background:var(--verde);color:#fff;border-color:var(--verde)}
+    main{max-width:1180px;margin:14px auto;padding:0 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+    .panel{display:none;gap:14px}
+    .panel.active{display:grid;grid-template-columns:minmax(0,1fr)}
+    .panel > *{min-width:0}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+    .card h2{margin:0 0 12px;font-size:16px;color:var(--text);font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+    .kpi{background:var(--card2);border:1px solid var(--border);border-left:3px solid var(--border-hi);border-radius:12px;padding:12px}
+    .kpi span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+    .kpi strong{display:block;font-size:20px;margin-top:4px;color:var(--text);font-variant-numeric:tabular-nums}
+    .kpi.good{border-left-color:var(--ok)} .kpi.good strong{color:var(--ok)}
+    .kpi.warn{border-left-color:var(--warn)} .kpi.warn strong{color:var(--warn)}
+    .btn{background:var(--verde);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn:hover{filter:brightness(1.1)} .btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn.secondary{background:transparent;border:1px solid var(--border-hi);color:var(--destaque)}
+    .btn.danger{background:var(--vermelho);color:#fff}
+    .btn.yellow{background:var(--amarelo);color:#1a1a1a}
+    .btn.blue{background:var(--azul);color:#fff}
+    .os-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+    .os-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+    .os-title{font-size:16px;font-weight:800;color:var(--text)}
+    .os-meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left}
+    th{color:var(--muted);font-size:12px}
+    .bar-bg{height:10px;background:var(--card2);border-radius:999px;overflow:hidden;margin:6px 0}
+    .bar{height:100%;background:linear-gradient(90deg,var(--verde),var(--verde-cl))}
+    .bar.warn{background:linear-gradient(90deg,#b45309,#fbbf24)} .bar.err{background:linear-gradient(90deg,#991b1b,#f87171)}
+    .timer-box{background:var(--card2);border:2px solid var(--ok);border-radius:12px;padding:14px;margin-top:10px}
+    .timer-box.warn{border-color:var(--warn)} .timer-box.crit{border-color:var(--err)} .timer-box.free{border-color:#38bdf8}
+    .timer-digits{font-size:28px;font-weight:900;letter-spacing:1px;color:var(--text);font-variant-numeric:tabular-nums}
+    .pill-mini{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--border)}
+    .pill-mini.fast{color:var(--ok);border-color:var(--ok)} .pill-mini.ok{color:var(--warn);border-color:var(--warn)}
+    .pill-mini.slow{color:var(--err);border-color:var(--err)} .pill-mini.audit{color:#60a5fa;border-color:#60a5fa} .pill-mini.free{color:#38bdf8;border-color:#38bdf8}
+    .milestones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+    .ms-item{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:8px;text-align:center;font-size:12px}
+    .ms-item.hit{border-color:var(--ok)}
+    .chk-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+    .fix-card{background:var(--card2);border-left:4px solid var(--warn);border-radius:10px;padding:12px;margin-bottom:10px}
+    .fix-card.high{border-left-color:var(--err)} .fix-card.done{border-left-color:var(--ok);opacity:.72}
+    input,select,textarea{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:13.5px;width:100%;font-family:inherit}
+    textarea{min-height:64px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+    .log-box{max-height:460px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px}
+    .log-line{padding:4px 0;border-bottom:1px solid var(--border);word-break:break-word}
+    .muted{color:var(--muted);font-size:13px}
+    #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14201a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);display:none;z-index:50;max-width:92vw}
+    @media(max-width:680px){
+      .milestones{grid-template-columns:repeat(2,1fr)} .row{grid-template-columns:1fr}
+      nav{position:fixed;bottom:0;left:0;right:0;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--border);
+        flex-wrap:nowrap;overflow-x:auto;z-index:20;gap:4px}
+      .tab{flex:0 0 auto;padding:8px 10px;font-size:12px}
+      body{padding-bottom:84px}
+      .brand h1{font-size:18px} header .tech{width:100%}
     }
-    .wrap{max-width:1120px;margin:0 auto;display:grid;gap:16px}
-    .hdr{
-      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
-      background:linear-gradient(135deg,rgba(20,52,30,.92),rgba(11,24,16,.96));
-      border:1px solid var(--border-hi);border-top:2px solid var(--green2);
-      border-radius:18px;padding:16px 20px;box-shadow:0 12px 32px rgba(0,0,0,.45);
-    }
-    .hdr-left{display:flex;align-items:center;gap:14px}
-    .hdr img{width:52px;height:52px;border-radius:14px;border:2px solid var(--yellow);box-shadow:0 4px 16px rgba(255,222,0,.18)}
-    .hdr h1{margin:0;color:var(--yellow);font-size:20px;letter-spacing:-.2px}
-    .card{
-      background:linear-gradient(180deg,rgba(18,31,23,.96),rgba(13,23,17,.96));
-      border:1px solid var(--border);border-radius:16px;padding:18px;
-      box-shadow:0 8px 24px rgba(0,0,0,.32);
-    }
-    .card h2{margin:0 0 12px;color:var(--yellow);font-size:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .wrap{max-width:1180px;margin:0 auto;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+    .wrap > *{min-width:0}
+    .page{padding:14px 12px 56px}
+    .err-box{background:transparent;border:1px solid var(--err);color:var(--err);border-radius:10px;padding:10px 13px;font-size:13px;margin-top:10px}
+    .ok-box{background:transparent;border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:10px 13px;font-size:13px;margin-top:10px}
     .tabs{display:flex;gap:8px;flex-wrap:wrap}
-    .tab{
-      background:rgba(16,27,20,.9);color:#cbd5e1;border:1px solid var(--border);
-      border-radius:12px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;transition:.18s all;
-    }
-    .tab:hover{border-color:var(--border-hi);color:#fff;transform:translateY(-1px)}
-    .tab.active{background:linear-gradient(135deg,var(--green),#265c1e);color:var(--yellow);border-color:var(--yellow);box-shadow:0 4px 14px rgba(54,124,43,.35)}
-    .panel{display:none;gap:16px}
-    .panel.active{display:grid}
-    .row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center}
-    @media(max-width:680px){.row{grid-template-columns:1fr}}
-    input,select{
-      background:#08100b;color:#fff;border:1px solid var(--border-hi);border-radius:10px;
-      padding:11px 13px;font-size:14px;width:100%;outline:none;transition:.15s border-color;
-    }
-    input:focus,select:focus{border-color:var(--yellow)}
-    .btn{
-      background:linear-gradient(135deg,var(--green),#265c1e);color:#fff;border:1px solid rgba(255,222,0,.35);
-      border-radius:10px;padding:10px 16px;font-weight:800;font-size:13px;cursor:pointer;
-      text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.18s all;
-    }
-    .btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
-    .btn.secondary{background:#15251b;border:1px solid var(--border-hi);color:var(--yellow)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
-    .kpi{
-      background:linear-gradient(180deg,#0f1b13,#0a120d);border:1px solid var(--border);
-      border-left:3px solid var(--border-hi);border-radius:12px;padding:14px;transition:.18s transform;
-    }
-    .kpi:hover{transform:translateY(-2px)}
-    .kpi span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.45px}
-    .kpi strong{display:block;font-size:21px;margin-top:5px;color:#fff;font-variant-numeric:tabular-nums}
-    .kpi.good{border-left-color:var(--ok)}
-    .kpi.good strong{color:var(--ok)}
-    .kpi.warn{border-left-color:var(--warn)}
-    .kpi.warn strong{color:var(--warn)}
-    .os-card{
-      background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:12px;
-      transition:.15s border-color;
-    }
-    .os-card:hover{border-color:var(--border-hi)}
-    .os-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-    .os-title{font-weight:800;color:var(--yellow);font-size:15px}
-    .badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#162b1e;border:1px solid var(--border)}
-    .badge.ok{color:var(--ok);border-color:#2e6b43}
-    .badge.warn{color:var(--warn);border-color:#854d0e}
-    .bar-bg{height:10px;background:#070d09;border-radius:999px;overflow:hidden;margin:8px 0}
-    .bar{height:100%;background:linear-gradient(90deg,var(--green),var(--green2))}
-    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-    th,td{padding:9px 8px;border-bottom:1px solid #1b2f23;text-align:left}
-    th{color:var(--yellow);font-size:11.5px;text-transform:uppercase;letter-spacing:.35px}
-    tr:hover td{background:rgba(74,222,128,.03)}
-    .muted{color:var(--muted);font-size:12.5px}
-    .err-box{background:#2d1414;border:1px solid #7f1d1d;color:#fecaca;border-radius:10px;padding:10px 13px;font-size:13px;margin-top:10px}
-    .ok-box{background:#102919;border:1px solid #2e6b43;color:#bbf7d0;border-radius:10px;padding:10px 13px;font-size:13px;margin-top:10px}
+    .login-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center}
+    @media(max-width:680px){.login-row{grid-template-columns:1fr} .tabs{position:fixed;bottom:0;left:0;right:0;padding:6px;background:var(--card);border-top:1px solid var(--border);z-index:20;flex-wrap:nowrap;overflow-x:auto} body{padding-bottom:70px}}
+    .therm{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px}
+    .therm-track{position:relative;height:16px;background:var(--card);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:12px 0 22px}
+    .therm-fill{height:100%;background:linear-gradient(90deg,var(--verde),var(--verde-cl))}
+    .therm-mark{position:absolute;top:-2px;bottom:-2px;border-left:2px dashed var(--warn)}
+    .therm-lbl{position:absolute;top:18px;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap}
+    .salbar{display:flex;height:22px;border-radius:999px;overflow:hidden;margin:12px 0 6px;border:1px solid var(--border)}
+    .salbar div{height:100%}
+    .os-eff{height:6px;background:var(--card);border-radius:99px;overflow:hidden;margin-top:6px}
+    .os-eff div{height:100%}
+    @media(max-width:520px){.lbl-money{display:none} .grid{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))} .kpi strong{font-size:18px}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hdr">
-      <div class="hdr-left">
-        <img src="../logo.png" alt="Assistente OS" onerror="this.style.display='none'" />
+  <div>
+  </div>
+  <header>
+    <div class="hdr-inner">
+      <div class="brand">
+        <svg width="46" height="46" viewBox="0 0 108 108" aria-label="Assistente OS" role="img">
+          <rect width="108" height="108" rx="26" fill="#367C2B"/>
+          <path fill="#1F4D1A" d="M30,50 C30,22 78,22 78,50 Z"/>
+          <path fill="#FFDE00" d="M28,47 h52 a4,4 0 0 1 0,8 h-52 a4,4 0 0 1 0,-8 z"/>
+          <circle cx="54" cy="27" r="3" fill="#FFDE00"/>
+          <circle cx="42" cy="72" r="9" fill="none" stroke="#fff" stroke-width="6"/>
+          <path d="M76,65 C72,60 60,61 61,68 C62,74 76,71 76,78 C76,85 63,86 59,81" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        </svg>
         <div>
-          <h1>Assistente OS — Meu Painel Privado</h1>
-          <div class="muted">🔒 Protegido por Crachá + PIN pessoal · Acessa de qualquer PC, Wi-Fi ou 4G</div>
+          <h1>Assistente <b>OS</b> · Meu Painel Privado</h1>
+          <div class="sub">Rendimento, OSs, jornada e salário · protegido por crachá + PIN</div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="btn secondary" href="../">⬇️ Baixar App</a>
+      <div class="status-row">
+        <span id="tech-badge-hdr" class="badge">🔒 Entre com crachá e PIN</span>
+        <span id="sync-info" class="badge" style="border-color:rgba(255,255,255,.25)"></span>
+        <button class="hbtn" onclick="toggleTheme()" id="theme-btn">Tema</button>
+        <a class="hbtn" href="../">Baixar o app</a>
       </div>
     </div>
-
-    <div class="card">
-      <h2>🔐 Entrar no Meu Painel</h2>
-      <div class="row">
+  </header>
+  <div class="wrap page">
+    <div class="card" id="login-card">
+      <h2>Entrar no meu painel</h2>
+      <div class="login-row">
         <input id="inp-badge" placeholder="Seu Crachá / Produtivo (ex: 000656)" autocomplete="username" />
         <input id="inp-pin" placeholder="Seu PIN Pessoal (6 dígitos — veja no app)" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter') connectAndLoad()" />
         <button class="btn" onclick="connectAndLoad()">🔓 Acessar</button>
@@ -113,11 +149,11 @@
       <div id="status-box"></div>
     </div>
 
-    <div id="content" style="display:none" class="wrap">
+    <div id="content" style="display:none;grid-template-columns:minmax(0,1fr);gap:14px">
       <div class="tabs">
-        <button class="tab active" onclick="switchTab('overview',this)">📊 Rendimento &amp; OSs</button>
-        <button class="tab" onclick="switchTab('workdays',this)">🕒 Minha Jornada (Privado)</button>
-        <button class="tab" onclick="switchTab('salary',this)">🧾 Salário Líquido</button>
+        <button class="tab active" data-tab="overview" onclick="switchTab('overview',this)">Rendimento e OSs</button>
+        <button class="tab" data-tab="workdays" onclick="switchTab('workdays',this)">Minha Jornada (privado)</button>
+        <button class="tab" data-tab="salary" onclick="switchTab('salary',this)">Salário Líquido</button>
       </div>
 
       <section id="tab-overview" class="panel active">
@@ -135,6 +171,10 @@
           </h2>
           <div id="kpis" class="grid"></div>
           <div id="tier-box" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <h2>📈 Padrão x real por ciclo (21→20)</h2>
+          <div id="cycle-chart"></div>
         </div>
         <div class="card">
           <h2>📋 Minhas Ordens de Serviço &amp; TMOs</h2>
@@ -164,6 +204,7 @@
           </h2>
           <div class="muted" style="margin-bottom:12px">🔒 <strong>Exclusivo seu (invisível para coordenadores):</strong> registra a hora exata que você inicia e finaliza o Boletim no SIMOVA para respaldo das suas horas reais trabalhadas.</div>
           <div id="wd-kpis" class="grid" style="margin-bottom:12px"></div>
+          <div id="wd-chart" style="margin-bottom:12px"></div>
           <div id="wd-table" style="overflow-x:auto"></div>
         </div>
       </section>
@@ -188,6 +229,7 @@
             <div><label class="muted">Outros Descontos (R$)</label><input id="sal-extra" type="number" step="0.01" min="0" value="0" oninput="renderRemoteSalary()" /></div>
           </div>
           <div id="sal-kpis" class="grid"></div>
+          <div id="sal-bar"></div>
           <div id="sal-note" class="muted" style="margin-top:10px;line-height:1.5"></div>
         </div>
       </section>
@@ -197,6 +239,33 @@
     const SB_URL = 'https://yphwlsjgdkgjrnctrcyh.supabase.co';
     const SB_KEY = 'sb_publishable_Y3BgzyamZ2TKQbyigAAV9g_pBWEv9W6';
     let LAST_SNAP = null;
+    // ===== v3.6: tema claro/escuro (sem CDN) =====
+    (function(){ const q=new URLSearchParams(location.search).get('tema'); if(q) localStorage.setItem('simova_theme', q==='escuro'?'dark':q==='claro'?'light':'auto'); })();
+    function applyTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; if(m==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',m);
+      const b=document.getElementById('theme-btn'); if(b) b.textContent = m==='auto'?'Tema: auto':(m==='light'?'Tema: claro':'Tema: escuro'); }
+    function toggleTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; localStorage.setItem('simova_theme', m==='auto'?'light':(m==='light'?'dark':'auto')); applyTheme(); }
+    applyTheme();
+    // ===== Gráficos simples em SVG (sem biblioteca, sem internet) =====
+    // grupos: [{rotulo, valores:[n,n]}], series: [{nome, cor}], opts: {sufixo, linha:{valor,rotulo}}
+    function graficoBarras(grupos, series, opts){
+      opts = opts || {};
+      if(!grupos.length) return '';
+      const W = Math.max(340, Math.min(1100, (window.innerWidth||800) - 70)), H = 230, pl = 40, pr = 10, pt = 14, pb = 34;
+      const max = Math.max(1, opts.linha ? opts.linha.valor : 0, ...grupos.flatMap(g=>g.valores.map(v=>Number(v)||0))) * 1.12;
+      const gw = (W-pl-pr) / grupos.length, bw = Math.max(6, Math.min(34, (gw-10) / series.length));
+      const y = v => pt + (H-pt-pb) * (1 - (Number(v)||0)/max);
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" style="display:block" aria-label="${esc(opts.titulo||'gráfico')}">`;
+      for(let i=0;i<=4;i++){ const v=max*i/4, yy=y(v); svg += `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-width="1"/><text x="${pl-6}" y="${yy+4}" font-size="10" text-anchor="end" fill="var(--muted)">${fmt(v,0)}</text>`; }
+      grupos.forEach((g,gi)=>{
+        const x0 = pl + gi*gw + (gw - bw*series.length)/2;
+        g.valores.forEach((v,si)=>{ const yy=y(v); svg += `<rect x="${x0+si*bw}" y="${yy}" width="${bw-2}" height="${Math.max(0,H-pb-yy)}" rx="3" fill="${series[si].cor}"><title>${esc(g.rotulo)} · ${esc(series[si].nome)}: ${fmt(v)}${opts.sufixo||''}</title></rect>`; });
+        svg += `<text x="${pl+gi*gw+gw/2}" y="${H-pb+15}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${esc(g.rotulo)}</text>`;
+      });
+      if(opts.linha){ const yy=y(opts.linha.valor); svg += `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--warn)" stroke-dasharray="5 4" stroke-width="2"/><text x="${W-pr}" y="${yy-4}" font-size="10.5" text-anchor="end" fill="var(--warn)">${esc(opts.linha.rotulo)}</text>`; }
+      svg += `</svg><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px">${series.map(s=>`<span><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${s.cor};vertical-align:-1px"></span> ${esc(s.nome)}</span>`).join('')}${opts.linha?`<span><span style="display:inline-block;width:14px;border-top:2px dashed var(--warn);vertical-align:3px"></span> ${esc(opts.linha.rotulo)}</span>`:''}</div>`;
+      return svg;
+    }
+
     const fmt = (n,d=1) => Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
     const brl = n => 'R$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
     const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -215,7 +284,7 @@
     document.getElementById('inp-badge').value = params.get('badge') || sessionStorage.getItem('os_badge') || '';
     document.getElementById('inp-pin').value = params.get('pin') || sessionStorage.getItem('os_pin') || '';
     if(params.get('pin') && history.replaceState){
-      history.replaceState({}, document.title, location.pathname + (params.get('badge') ? '?badge=' + encodeURIComponent(params.get('badge')) : ''));
+      history.replaceState({}, document.title, location.pathname + (params.get('badge') ? '?badge=' + encodeURIComponent(params.get('badge')) : '') + location.hash);
     }
 
     function showStatus(msg, isErr){
@@ -227,7 +296,10 @@
       sessionStorage.removeItem('os_pin');
       document.getElementById('inp-pin').value = '';
       document.getElementById('content').style.display = 'none';
+      document.getElementById('login-card').style.display = '';
       document.getElementById('status-box').innerHTML = '';
+      document.getElementById('tech-badge-hdr').className = 'badge';
+      document.getElementById('tech-badge-hdr').textContent = '🔒 Entre com crachá e PIN';
     }
 
     function populateCycles(){
@@ -239,7 +311,8 @@
       if(cur && !cycles.includes(cur)) cycles.unshift(cur);
       sel.innerHTML = `<option value="all">📅 Todos os ciclos (${all.length} OSs)</option>` +
         cycles.map(c=>`<option value="${esc(c)}">📆 Ciclo ${esc(c)} (21→20)${c===cur?' · Atual':''}</option>`).join('');
-      sel.value = [...sel.options].some(o=>o.value===prev) ? prev : 'all';
+      const want = sel.dataset.init ? prev : (cur || 'all'); sel.dataset.init = '1';
+      sel.value = [...sel.options].some(o=>o.value===want) ? want : 'all';
     }
 
     function filteredOrders(){
@@ -249,7 +322,7 @@
     }
 
     function toggleTherm(){
-      const cur = localStorage.getItem('simova_remote_therm') === '1';
+      const cur = localStorage.getItem('simova_remote_therm') !== '0';
       localStorage.setItem('simova_remote_therm', cur ? '0' : '1');
       renderOverviewAndOrders();
     }
@@ -273,19 +346,29 @@
         <div class="kpi good"><span>Bruto Mão de Obra</span><strong>${brl(gross)}</strong></div>
         <div class="kpi good"><span>Comissão Est. (${rate}% FY27)</span><strong>${brl(net)}</strong></div>`;
 
-      const showTherm = localStorage.getItem('simova_remote_therm') === '1';
+      const showTherm = localStorage.getItem('simova_remote_therm') !== '0';
       const nextTarget = gross < 45000 ? 45000 : gross < 55000 ? 55000 : gross < 64000 ? 64000 : null;
       const nextRate = gross < 45000 ? 13 : gross < 55000 ? 14 : gross < 64000 ? 15 : null;
       const pct = Math.min(100, Math.round((gross / 64000) * 100));
+      const marcos = [[45000,13],[55000,14],[64000,15]];
       document.getElementById('tier-box').innerHTML = showTherm ? `
-        <div style="background:#0b140e;border:1px solid var(--border-hi);border-radius:12px;padding:12px">
+        <div class="therm">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <strong style="color:var(--yellow);font-size:13px">🎯 Termômetro PCS FY27 — Faixa ${rate}% (${pct}% do topo R$ 64 mil)</strong>
-            <button class="btn secondary" style="padding:5px 10px;font-size:11px" onclick="toggleTherm()">🙈 Ocultar</button>
+            <strong style="font-size:13.5px">🎯 Termômetro de faixa PCS FY27 — você está em <span style="color:var(--destaque)">${rate}%</span> (${pct}% do topo de R$ 64 mil)</strong>
+            <button class="btn secondary" style="padding:5px 10px;font-size:11.5px" onclick="toggleTherm()">Ocultar</button>
           </div>
-          <div class="bar-bg"><div class="bar" style="width:${pct}%"></div></div>
-          <div class="muted">${nextTarget ? `Faltam <strong>${fmt((nextTarget-gross)/500)}h TMO</strong> (${brl(nextTarget-gross)}) para subir para <strong>${nextRate}%</strong>.` : '🏆 Faixa máxima de faturamento atingida!'}</div>
-        </div>` : `<button class="btn secondary" style="padding:6px 12px;font-size:12px" onclick="toggleTherm()">🎯 Mostrar Termômetro de Faixa PCS FY27</button>`;
+          <div class="therm-track"><div class="therm-fill" style="width:${pct}%"></div>
+            ${marcos.map(([g,r])=>`<div class="therm-mark" style="left:${(g/64000*100).toFixed(1)}%"></div>`).join('')}
+          </div>
+          <div style="position:relative;height:14px;margin-top:-30px;margin-bottom:16px">${marcos.map(([g,r])=>`<span class="therm-lbl" style="left:${Math.min(97,(g/64000*100)).toFixed(1)}%"><b>${r}%</b><span class="lbl-money"> · ${brl(g).replace(',00','')}</span></span>`).join('')}</div>
+          <div class="muted">${nextTarget ? `Faltam <strong>${fmt((nextTarget-gross)/500)}h de TMO</strong> (${brl(nextTarget-gross)}) para subir para <strong>${nextRate}%</strong>.` : '🏆 Faixa máxima de faturamento atingida!'}</div>
+        </div>` : `<button class="btn secondary" style="padding:6px 12px;font-size:12px" onclick="toggleTherm()">🎯 Mostrar termômetro de faixa PCS FY27</button>`;
+
+      const byCyc = {};
+      ((LAST_SNAP && LAST_SNAP.orders) || []).forEach(o=>{ const k=o.payroll_cycle||'Sem data'; byCyc[k]=byCyc[k]||{std:0,real:0}; byCyc[k].std+=Number(o.standard_hours||0); byCyc[k].real+=Number(o.actual_tmo_hours||0); });
+      const cyc = Object.entries(byCyc).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
+      document.getElementById('cycle-chart').innerHTML = cyc.length ? graficoBarras(cyc.map(([k,v])=>({rotulo:k, valores:[v.std, v.real]})),
+        [{nome:'Horas padrão (TMO)', cor:'var(--verde)'},{nome:'Horas reais', cor:'var(--muted)'}], {sufixo:'h', titulo:'Padrão x real por ciclo'}) : '<p class="muted">Sem ciclos ainda.</p>';
 
       document.getElementById('orders').innerHTML = orders.length ? orders.map(o => {
         const tmos = o.tmos || [];
@@ -295,7 +378,8 @@
             <div class="os-title">OS ${esc(o.os_id)} — ${esc(o.client_name||'Cliente não lido')}</div>
             <span class="badge ${o.status==='finalizada'?'ok':'warn'}">${o.status==='finalizada'?'✅ Finalizada':'🔧 Em andamento'}</span>
           </div>
-          <div class="muted">🚜 ${esc(o.machine_series||'—')} · Ciclo: <strong>${esc(o.payroll_cycle||'—')}</strong> · Padrão: <strong>${fmt(o.standard_hours)}h</strong> · Real: <strong>${fmt(o.actual_tmo_hours)}h</strong> · Bruto: <strong style="color:#4ade80">${brl(osVal)}</strong></div>
+          ${(()=>{ const e = Number(o.actual_tmo_hours||0)>0.01 ? Math.min(150, Number(o.standard_hours||0)/Number(o.actual_tmo_hours)*100) : 0; return e ? `<div class="muted" style="display:flex;justify-content:space-between"><span>Eficiência da OS</span><strong style="color:${e>=100?'var(--ok)':'var(--warn)'}">${fmt(e)}%</strong></div><div class="os-eff"><div style="width:${Math.min(100,e)}%;background:${e>=100?'var(--ok)':'var(--warn)'}"></div></div>` : ''; })()}
+          <div class="muted" style="margin-top:6px">🚜 ${esc(o.machine_series||'—')} · Ciclo: <strong>${esc(o.payroll_cycle||'—')}</strong> · Padrão: <strong>${fmt(o.standard_hours)}h</strong> · Real: <strong>${fmt(o.actual_tmo_hours)}h</strong> · Bruto: <strong style="color:var(--ok)">${brl(osVal)}</strong></div>
           ${tmos.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Código</th><th>TMO / Serviço</th><th>Padrão</th><th>Real</th><th>Valor</th></tr></thead><tbody>
             ${tmos.map(t=>`<tr><td><strong>${esc(t.cdg)}</strong></td><td>${esc(t.d)}</td><td>${fmt(t.hd)}h</td><td>${fmt(t.actual_h)}h</td><td>${brl(Number(t.std_value_brl||t.hd*500))}</td></tr>`).join('')}
           </tbody></table></div>` : ''}
@@ -325,7 +409,7 @@
           else if(el && defaults[id] !== '') el.value = defaults[id];
         });
         bEl.dataset.init = '1';
-        if(!document.getElementById('sal-comm').value) pullRemoteCycleComm();
+        if(!Number(document.getElementById('sal-comm').value)) pullRemoteCycleComm();
       }
       ids.forEach(id=>{ const el=document.getElementById(id); if(el) localStorage.setItem('simova_'+id, el.value); });
       const n = id => Math.max(0, Number((document.getElementById(id)||{}).value||0));
@@ -361,7 +445,12 @@
         <div class="kpi warn"><span>IRRF (2026)</span><strong>-${brl(irrf)}</strong></div>
         <div class="kpi warn"><span>Plano Saúde (${planoP}x)</span><strong>-${brl(plano)}</strong></div>
         <div class="kpi warn"><span>Odonto + Demais</span><strong>-${brl(odonto + demais)}</strong></div>
-        <div class="kpi good" style="border-color:#4ade80"><span>💵 Líquido Previsto na Conta</span><strong>${brl(liq)}</strong></div>`;
+        <div class="kpi good" style="border-color:var(--ok)"><span>💵 Líquido Previsto na Conta</span><strong>${brl(liq)}</strong></div>`;
+      const pc = v => bruto>0 ? (v/bruto*100).toFixed(1) : 0;
+      document.getElementById('sal-bar').innerHTML = bruto>0 ? `<div class="salbar" title="Composição do bruto">
+          <div style="width:${pc(liq)}%;background:var(--verde)" title="Líquido"></div><div style="width:${pc(inss)}%;background:var(--amarelo)" title="INSS"></div>
+          <div style="width:${pc(irrf)}%;background:var(--laranja,#f59e0b)" title="IRRF"></div><div style="width:${pc(plano+odonto+demais)}%;background:var(--muted)" title="Plano, odonto e demais"></div></div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)"><span><b style="color:var(--verde)">■</b> Líquido <b>${pc(liq)}%</b></span><span><b style="color:var(--amarelo)">■</b> INSS ${pc(inss)}%</span><span><b style="color:#f59e0b">■</b> IRRF ${pc(irrf)}%</span><span><b style="color:var(--muted)">■</b> Plano, odonto e demais ${pc(plano+odonto+demais)}%</span></div>` : '';
       document.getElementById('sal-note').innerHTML = `<strong>Detalhamento exato (Controle OS V2.2):</strong> Base IRRF: <strong>${brl(roundMoney(baseIr))}</strong> · Redução IR 2026: <strong>${brl(roundMoney(red))}</strong> · Plano Saúde (${faixaPlano}): ${planoP} × ${brl(planoUnit)} = <strong>${brl(plano)}</strong> · Odonto: <strong>${brl(odonto)}</strong> · Total de descontos: <strong>${brl(totalDesc)}</strong>.`;
     }
 
@@ -413,12 +502,14 @@
         <div class="kpi ${totalExtra>0.1?'warn':'good'}"><span>Excedente (&gt;${fmt(dailyBase,1)}h/dia)</span><strong>+${fmt(totalExtra,2)}h</strong></div>
         <div class="kpi"><span>Média por Dia</span><strong>${fmt(avg,2)}h</strong></div>
         <div class="kpi"><span>Refeições</span><strong>${Math.round(totalMeal)} min</strong></div>`;
+      document.getElementById('wd-chart').innerHTML = list.length ? graficoBarras(list.slice().sort((a,b)=>String(a.date_iso).localeCompare(String(b.date_iso))).slice(-14).map(w=>({rotulo:fmtBrDate(w.date_iso).slice(0,5), valores:[Number(w.net_hours||0)]})),
+        [{nome:'Horas trabalhadas no dia', cor:'var(--verde)'}], {sufixo:'h', linha:{valor:dailyBase, rotulo:'Base '+fmt(dailyBase,1)+'h/dia'}, titulo:'Horas por dia'}) : '';
       document.getElementById('wd-table').innerHTML = list.length ? `
         <table><thead><tr><th>Data</th><th>Dia</th><th>Início Boletim</th><th>Fim Boletim</th><th>Refeição</th><th>Trabalhado</th><th>Excedente</th><th>Status</th></tr></thead><tbody>
         ${list.map(w=>{
           const net = Number(w.net_hours||0), extra = Math.max(0, net - dailyBase);
           const endTxt = w.ended_at>0 ? fmtHm(w.ended_at) : (w.status==='EM_ANDAMENTO'?'Em aberto':fmtHm(w.last_activity_at)+' (est.)');
-          return `<tr><td><strong>${esc(fmtBrDate(w.date_iso))}</strong></td><td>${esc(weekdayPt(w.date_iso))}</td><td><strong>${esc(fmtHm(w.started_at))}</strong></td><td><strong>${esc(endTxt)}</strong></td><td>${Number(w.meal_minutes||0)} min</td><td><strong style="color:#4ade80">${fmt(net,2)}h</strong></td><td><strong style="color:${extra>0.1?'#fbbf24':'#94a3b8'}">${extra>0.01?'+'+fmt(extra,2)+'h':'0,00h'}</strong></td><td><span class="badge ${w.status==='FINALIZADO'?'ok':'warn'}">${esc(w.status)}</span></td></tr>`;
+          return `<tr><td><strong>${esc(fmtBrDate(w.date_iso))}</strong></td><td>${esc(weekdayPt(w.date_iso))}</td><td><strong>${esc(fmtHm(w.started_at))}</strong></td><td><strong>${esc(endTxt)}</strong></td><td>${Number(w.meal_minutes||0)} min</td><td><strong style="color:var(--ok)">${fmt(net,2)}h</strong></td><td><strong style="color:${extra>0.1?'var(--warn)':'var(--muted)'}">${extra>0.01?'+'+fmt(extra,2)+'h':'0,00h'}</strong></td><td><span class="badge ${w.status==='FINALIZADO'?'ok':'warn'}">${esc(w.status)}</span></td></tr>`;
         }).join('')}
         </tbody></table>` : '<p class="muted">Nenhum dia registrado neste período ainda. Assim que o Boletim for iniciado no SIMOVA, os horários aparecem aqui!</p>';
     }
@@ -486,12 +577,18 @@
         LAST_SNAP = s;
         const minsAgo = Math.max(0, Math.round((Date.now() - Number(data.updated_at_ms||Date.now())) / 60000));
         showStatus(`✅ Acesso liberado! Última sincronização há ${minsAgo} min (${s.technician||data.technician_name}).`, false);
+        document.getElementById('sync-info').textContent = `Sincronizado há ${minsAgo} min`;
         document.getElementById('content').style.display = 'grid';
+        document.getElementById('login-card').style.display = 'none';
+        document.getElementById('tech-badge-hdr').className = 'badge ok';
+        document.getElementById('tech-badge-hdr').textContent = '● ' + (s.technician || data.technician_name || 'Técnico');
         document.getElementById('tech-title').textContent = `📊 ${s.technician || data.technician_name} · ${s.branch || ''}`;
         populateCycles();
         renderOverviewAndOrders();
         renderRemoteWorkdays();
         renderRemoteSalary();
+        const alvo = {jornada:'workdays', salario:'salary', rendimento:'overview'}[(location.hash||'').replace('#','')];
+        const bt = alvo && document.querySelector('.tab[data-tab="'+alvo+'"]'); if(bt) switchTab(alvo, bt);
       }catch(e){
         showStatus('❌ Erro ao conectar na nuvem: ' + e.message, true);
       }

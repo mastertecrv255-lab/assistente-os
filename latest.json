@@ -1,11 +1,11 @@
 {
-    "changelog":  "v3.5.2: TMO da maquina certa da OS (pergunta se nao souber); codigo de TMO falado vale sempre; placa falada sem \u0027placa\u0027 nao abre card; KM \u0027146 134\u0027 certo; checklist de saida a campo por voz (\u0027checklist tudo sim\u0027); Whisper offline (transcricao melhor sem internet); captura de erros para melhoria continua.",
+    "changelog":  "v3.5.3: visual novo (claro e escuro) no app e nos paineis; checklist de saida a campo e da viatura respondidos SIM sozinhos ao apontar KM; leitura de foto (horimetro, serie, codigo de falha) sem internet; voz do assistente sem internet; \u0027apontar\u0027 sozinho pergunta o que; painel de rendimento consertado.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-16T12:08:45-03:00",
-    "sha256":  "2feb5ce261c7d7c53ffb846c2b35f7d2bf4c0758ca319b784ae4377838f6f0b8",
+    "publishedAt":  "2026-12-16T19:02:27-03:00",
+    "sha256":  "8408f99591ff8de83af3ac8d13ef6386a5dca3fd9afea8f938a220b0042b515c",
     "channel":  "prod",
-    "bytes":  70088277,
-    "versionName":  "3.5.2",
-    "versionCode":  35,
+    "bytes":  94606409,
+    "versionName":  "3.5.3",
+    "versionCode":  36,
     "minVersionCode":  0
 }
