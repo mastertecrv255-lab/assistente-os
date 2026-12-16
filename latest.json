@@ -1,11 +1,11 @@
 {
-    "changelog":  "v3.5.1: motor de limpeza da fala - o app mostra \u0027Entendi: ...\u0027 antes de executar; corrige \u0027Oeste/UECE\u0027 para OS, completa numero de OS picotado (so se for uma OS aberta), acerta placa da frota e junta palavra repetida.",
+    "changelog":  "v3.5.2: TMO da maquina certa da OS (pergunta se nao souber); codigo de TMO falado vale sempre; placa falada sem \u0027placa\u0027 nao abre card; KM \u0027146 134\u0027 certo; checklist de saida a campo por voz (\u0027checklist tudo sim\u0027); Whisper offline (transcricao melhor sem internet); captura de erros para melhoria continua.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-16T07:15:18-03:00",
-    "sha256":  "0a95d4be7e39bcbf0d76748f69b85b9b129631da21d449cbfea27872894e5750",
+    "publishedAt":  "2026-12-16T12:08:45-03:00",
+    "sha256":  "2feb5ce261c7d7c53ffb846c2b35f7d2bf4c0758ca319b784ae4377838f6f0b8",
     "channel":  "prod",
-    "bytes":  8971385,
-    "versionName":  "3.5.1",
-    "versionCode":  34,
+    "bytes":  70088277,
+    "versionName":  "3.5.2",
+    "versionCode":  35,
     "minVersionCode":  0
 }
