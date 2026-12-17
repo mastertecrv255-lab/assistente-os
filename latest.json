@@ -1,11 +1,11 @@
 {
-    "changelog":  "v3.5.4: tela principal nova (logo original, ferramentas do app, aneis e graficos); paineis de rendimento, privado e coordenacao com visual novo e abas sempre visiveis; jornada nao conta tempo com boletim fechado; checklist de saida a campo termina sozinho mesmo com celular deitado.",
+    "changelog":  "v3.5.5: ferramentas do app so com os 8 atalhos (rendimento, jornada, calculadora de salario liquido, minhas OSs, garantia e DTAC, checklist IA, resumo WhatsApp, backup); painel de rendimento abre no mesmo tema do app (claro/escuro).",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-16T22:24:07-03:00",
-    "sha256":  "832d62c7f17d0e38867212ac4cc43290fdfd88caf07b8bbfd0fe2fbfe13523e8",
+    "publishedAt":  "2026-12-16T22:38:24-03:00",
+    "sha256":  "48cf2fad186d35988dd0038df1f2c884902d682cd110501b48be6090541a41bb",
     "channel":  "prod",
-    "bytes":  94715932,
-    "versionName":  "3.5.4",
-    "versionCode":  37,
+    "bytes":  94715858,
+    "versionName":  "3.5.5",
+    "versionCode":  38,
     "minVersionCode":  0
 }
