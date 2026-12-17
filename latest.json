@@ -1,10 +1,10 @@
 {
-    "changelog":  "v3.5.5: ferramentas do app so com os 8 atalhos (rendimento, jornada, calculadora de salario liquido, minhas OSs, garantia e DTAC, checklist IA, resumo WhatsApp, backup); painel de rendimento abre no mesmo tema do app (claro/escuro).",
+    "changelog":  "v3.5.5 (republicada com o arquivo certo): 8 atalhos do app; painel de rendimento no tema do app; corrige o aviso de atualizacao que voltava sempre.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-16T22:38:24-03:00",
-    "sha256":  "48cf2fad186d35988dd0038df1f2c884902d682cd110501b48be6090541a41bb",
+    "publishedAt":  "2026-12-17T02:35:16-03:00",
+    "sha256":  "cce18f95608f96ada6dd4637e35c199c689a298005844ed914e9823e635c3594",
     "channel":  "prod",
-    "bytes":  94715858,
+    "bytes":  94715850,
     "versionName":  "3.5.5",
     "versionCode":  38,
     "minVersionCode":  0
