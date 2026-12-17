@@ -1,11 +1,11 @@
 {
-    "changelog":  "v3.5.3: visual novo (claro e escuro) no app e nos paineis; checklist de saida a campo e da viatura respondidos SIM sozinhos ao apontar KM; leitura de foto (horimetro, serie, codigo de falha) sem internet; voz do assistente sem internet; \u0027apontar\u0027 sozinho pergunta o que; painel de rendimento consertado.",
+    "changelog":  "v3.5.4: tela principal nova (logo original, ferramentas do app, aneis e graficos); paineis de rendimento, privado e coordenacao com visual novo e abas sempre visiveis; jornada nao conta tempo com boletim fechado; checklist de saida a campo termina sozinho mesmo com celular deitado.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-16T19:02:27-03:00",
-    "sha256":  "8408f99591ff8de83af3ac8d13ef6386a5dca3fd9afea8f938a220b0042b515c",
+    "publishedAt":  "2026-12-16T22:24:07-03:00",
+    "sha256":  "832d62c7f17d0e38867212ac4cc43290fdfd88caf07b8bbfd0fe2fbfe13523e8",
     "channel":  "prod",
-    "bytes":  94606409,
-    "versionName":  "3.5.3",
-    "versionCode":  36,
+    "bytes":  94715932,
+    "versionName":  "3.5.4",
+    "versionCode":  37,
     "minVersionCode":  0
 }
