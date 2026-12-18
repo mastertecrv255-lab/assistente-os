@@ -1,11 +1,11 @@
 {
-    "changelog":  "v3.5.5 (republicada com o arquivo certo): 8 atalhos do app; painel de rendimento no tema do app; corrige o aviso de atualizacao que voltava sempre.",
-    "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-17T02:35:16-03:00",
-    "sha256":  "cce18f95608f96ada6dd4637e35c199c689a298005844ed914e9823e635c3594",
-    "channel":  "prod",
-    "bytes":  94715850,
-    "versionName":  "3.5.5",
-    "versionCode":  38,
-    "minVersionCode":  0
+  "versionCode": 40,
+  "versionName": "3.5.7",
+  "minVersionCode": 0,
+  "channel": "prod",
+  "changelog": "Melhorias em comandos por voz, segurança no apontamento de TMO, conferência do relatório e atualização do catálogo.",
+  "apkUrl": "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
+  "sha256": "70140ed7b0d13c91669fd524d175e47c7ead40b10768ddea1cd11000cc270d6c",
+  "bytes": 94863004,
+  "publishedAt": "2026-12-18T10:24:17.5826610+00:00"
 }
