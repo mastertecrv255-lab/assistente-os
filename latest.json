@@ -1,11 +1,11 @@
 {
-  "versionCode": 40,
-  "versionName": "3.5.7",
+  "versionCode": 41,
+  "versionName": "3.5.8",
   "minVersionCode": 0,
   "channel": "prod",
-  "changelog": "Melhorias em comandos por voz, segurança no apontamento de TMO, conferência do relatório e atualização do catálogo.",
+  "changelog": "Confirme refeição e outras perguntas com um toque. Escolha a opção na tela. Pause o assistente em Minha OS. Voz fora do Simova restrita à abertura e ao início do boletim.",
   "apkUrl": "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-  "sha256": "70140ed7b0d13c91669fd524d175e47c7ead40b10768ddea1cd11000cc270d6c",
-  "bytes": 94863004,
-  "publishedAt": "2026-12-18T10:24:17.5826610+00:00"
+  "sha256": "d79857ce1e96bd9912874e2a6043730a3b62abb54936fb5b5bccc34046498a21",
+  "bytes": 94885293,
+  "publishedAt": "2026-12-21T15:12:45.5444333+00:00"
 }
