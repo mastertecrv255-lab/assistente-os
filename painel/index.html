@@ -273,6 +273,14 @@
     let LAST_SNAP = null;
     // ===== v3.6: tema claro/escuro (sem CDN) =====
     (function(){ const q=new URLSearchParams(location.search).get('tema'); if(q) localStorage.setItem('simova_theme', q==='escuro'?'dark':q==='claro'?'light':'auto'); })();
+    function snapshotTime(raw, now = Date.now()){
+      const time = Number(raw);
+      if (!['number','string'].includes(typeof raw) || !Number.isSafeInteger(time) || time <= 0)
+        return {rank:0, label:'horário desconhecido'};
+      if (time > now) return {rank:0, label:'relógio adiantado'};
+      return {rank:time, label:'há '+Math.floor((now-time)/60000)+' min'};
+    }
+
     function applyTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; if(m==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',m);
       const b=document.getElementById('theme-btn'); if(b) b.textContent = m==='auto'?'Tema: auto':(m==='light'?'Tema: claro':'Tema: escuro'); }
     function toggleTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; localStorage.setItem('simova_theme', m==='auto'?'light':(m==='light'?'dark':'auto')); applyTheme(); }
@@ -682,9 +690,9 @@
         sessionStorage.setItem('os_pin', pin);
         const s = data.snapshot_json || {};
         LAST_SNAP = s;
-        const minsAgo = Math.max(0, Math.round((Date.now() - Number(data.updated_at_ms||Date.now())) / 60000));
-        showStatus(`✅ Acesso liberado! Última sincronização há ${minsAgo} min (${s.technician||data.technician_name}).`, false);
-        document.getElementById('sync-info').textContent = `Sincronizado há ${minsAgo} min`;
+        const age = snapshotTime(data.updated_at_ms).label;
+        showStatus(`✅ Acesso liberado! Última sincronização ${age} (${s.technician||data.technician_name}).`, false);
+        document.getElementById('sync-info').textContent = `Sincronizado ${age}`;
         document.getElementById('content').style.display = 'grid';
         document.getElementById('login-card').style.display = 'none';
         document.getElementById('tech-badge-hdr').className = 'badge ok';

@@ -1,11 +1,11 @@
 {
-  "versionCode": 41,
-  "versionName": "3.5.8",
-  "minVersionCode": 0,
-  "channel": "prod",
-  "changelog": "Confirme refeição e outras perguntas com um toque. Escolha a opção na tela. Pause o assistente em Minha OS. Voz fora do Simova restrita à abertura e ao início do boletim.",
-  "apkUrl": "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-  "sha256": "d79857ce1e96bd9912874e2a6043730a3b62abb54936fb5b5bccc34046498a21",
-  "bytes": 94885293,
-  "publishedAt": "2026-12-21T15:12:45.5444333+00:00"
+    "changelog":  "v3.5.9: (1) Novo botao animado Assistente Ligado/Pausado em Minha OS; (2) Confirmacoes e escolhas por toque na tela com fallback seguro; (3) Blindagem autoadaptativa contra atualizacoes do SIMOVA (recuperacao semantica de botoes + deteccao de mudancas de tela e TMO); (4) Motor de logs unificado da frota; (5) Melhorias de voz em KM, relatorio final, DTAC e Whisper offline.",
+    "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
+    "publishedAt":  "2026-12-21T13:33:09-03:00",
+    "sha256":  "401fce6619de04c5f0e6c5785c57a77964302fdedc8b3c3d074ffd39a133173a",
+    "channel":  "prod",
+    "bytes":  94890470,
+    "versionName":  "3.5.9",
+    "versionCode":  42,
+    "minVersionCode":  0
 }

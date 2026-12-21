@@ -155,6 +155,16 @@
     th{color:var(--muted)}
     @media(max-width:680px){.secnav{top:0;position:relative} .tech-grid{grid-template-columns:minmax(0,1fr)}}
     @media(max-width:520px){.grid,.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
+    /* v4.1 responsivo único (celular 360px e PC): tabela larga rola de lado dentro do cartão, texto longo quebra */
+    .card,.os-card,.kpi,.muted,td,th{overflow-wrap:anywhere}
+    .card h2 > span:last-child:not(.ttl){flex-wrap:wrap}
+    @media(max-width:680px){
+      table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+      th,td{white-space:nowrap;overflow-wrap:normal}
+      .card h2{font-size:15px} .card h2 select,.card h2 .btn{flex:1 1 auto}
+      .timer-digits{font-size:26px} .hero .ring svg{max-width:110px}
+      .milestones{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
   </style>
 </head>
 <body>
@@ -303,13 +313,33 @@
       <div class="card" id="sec-erros">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
           <h2 style="margin:0">🐞 Central de Erros, Crashes &amp; Auditoria do Piloto</h2>
-          <select id="log-filter" style="width:auto;padding:7px 10px;font-size:12px" onchange="renderPilotLogs()">
+          <select id="log-filter" aria-label="Categoria" style="width:auto;padding:7px 10px;font-size:12px" onchange="renderPilotLogs()">
             <option value="ALL">Todos os eventos</option>
             <option value="FATAL">🔴 Somente Crashes Fatais</option>
             <option value="DIAG">📡 Diagnósticos Manuais</option>
             <option value="VOICE">🎙️ Voz &amp; Modo Offline</option>
             <option value="ERROR">🟠 Erros / Falhas / Acessibilidade</option>
           </select>
+        </div>
+        <!-- Filter Controls (Master-Only) -->
+        <div id="log-filters" class="card hidden" style="margin-top:12px">
+          <h3 style="margin:0 0 8px;font-size:14px">🔍 Filtrar logs detalhadamente</h3>
+          <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <input type="date" id="log-date-from" style="width:auto" title="Data início" />
+            <input type="date" id="log-date-to" style="width:auto" title="Data fim" />
+            <select id="log-technician-filter" style="width:auto">
+              <option value="">Técnico qualquer</option>
+            </select>
+            <select id="log-version-filter" style="width:auto">
+              <option value="">Versão qualquer</option>
+            </select>
+            <select id="log-branch-filter" style="width:auto">
+              <option value="">Filial qualquer</option>
+            </select>
+            <button class="btn sm" onclick="applyLogFilters()">Aplicar</button>
+            <button class="btn secondary sm" onclick="resetLogFilters()">Limpar</button>
+          </div>
+          <p id="log-coverage" class="muted" style="margin:0;font-size:12px">Filtrando: todos os eventos</p>
         </div>
         <div id="log-kpis" class="kpi-grid" style="margin-bottom:12px"></div>
         <div id="fleet-logs" style="overflow-x:auto"></div>
@@ -333,6 +363,20 @@
     const fmt = (n,d=1) => Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
     const brl = n => 'R$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
     const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // Auditoria de segurança 17/12/2026 (XSS): dado vindo do banco NUNCA entra dentro de onclick="...".
+    // esc() vira &#39; e o navegador desfaz isso antes de rodar o JS -> um nome com ' rodava código.
+    // Agora o botão guarda só um número (act) e a ação fica numa lista em memória.
+    const __ACTS = new Map(); let __actSeq = 0;
+    function snapshotTime(raw, now = Date.now()){
+      const time = Number(raw);
+      if (!['number','string'].includes(typeof raw) || !Number.isSafeInteger(time) || time <= 0)
+        return {rank:0, label:'horário desconhecido'};
+      if (time > now) return {rank:0, label:'relógio adiantado'};
+      return {rank:time, label:'há '+Math.floor((now-time)/60000)+' min'};
+    }
+
+    function act(fn, ...args){ const id = ++__actSeq; __ACTS.set(id, (...extra) => fn(...args, ...extra)); if(__ACTS.size > 5000) __ACTS.delete(__ACTS.keys().next().value); return id; }
+    function runAct(id, ...extra){ const f = __ACTS.get(Number(id)); return f ? f(...extra) : undefined; }
     // ===== v3.6: tema claro/escuro (sem CDN) =====
     (function(){ const q=new URLSearchParams(location.search).get('tema'); if(q) localStorage.setItem('simova_theme', q==='escuro'?'dark':q==='claro'?'light':'auto'); })();
     function applyTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; if(m==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',m);
@@ -451,9 +495,14 @@
       loadFleet(true);
     }
 
+    let fleetRead = 0;
     function logout(){
+      fleetRead++;
       ACCESS_CODE = '';
       CURRENT_ROLE = '';
+      LAST_LOGS = [];
+      LAST_TECHS = [];
+      LOG_ADV_FILTERS = null;
       sessionStorage.removeItem('os_coord_code');
       document.getElementById('inp-code').value = '';
       document.getElementById('auth-card').classList.remove('hidden');
@@ -463,16 +512,33 @@
       document.getElementById('role-badge').className = 'badge';
       document.getElementById('role-badge').textContent = '🔒 Bloqueado';
       setMsg('auth-msg', '', false);
+      // Limpar seleções, filtros e dados renderizados do painel do outro perfil
+      const lf = document.getElementById('log-filter'); if(lf) lf.value = 'ALL';
+      for(const id of ['log-date-from','log-date-to','log-technician-filter','log-version-filter','log-branch-filter']){
+        const el = document.getElementById(id);
+        if(!el) continue;
+        el.value = '';
+        if(el.dataset && el.dataset.pop) delete el.dataset.pop;
+      }
+      const cov = document.getElementById('log-coverage');
+      if(cov) cov.textContent = 'Filtrando: todos os eventos';
+      for(const id of ['fleet-logs','log-kpis']){
+        const el = document.getElementById(id);
+        if(el) el.innerHTML = '';
+      }
     }
 
     async function loadFleet(fromLogin){
+      const readId = ++fleetRead;
       if(!ACCESS_CODE) return;
       const filterEl = document.getElementById('branch-filter');
       const branchFilter = CURRENT_ROLE === 'MASTER' && filterEl ? filterEl.value : '';
       if(fromLogin) setMsg('auth-msg', '⏳ Verificando credenciais...', false);
       try{
         const data = await rpc('get_fleet_dashboard', { p_access_code: ACCESS_CODE, p_branch_filter: branchFilter });
-        if(!data || !data.ok){
+        if(readId !== fleetRead) return;
+        if(!data || data.ok !== true || !Array.isArray(data.technicians) || !Array.isArray(data.logs)){
+          logout();
           setMsg('auth-msg', '🔒 ' + ((data && data.error) || 'Código inválido.'), true);
           return;
         }
@@ -498,6 +564,7 @@
         document.getElementById('device-mgmt-card').classList.toggle('hidden', !isMaster);
         document.getElementById('coord-mgmt-card').classList.toggle('hidden', !isMaster);
         document.getElementById('master-sec-card').classList.toggle('hidden', !isMaster);
+        document.getElementById('log-filters').classList.toggle('hidden', !isMaster);
 
         if(isMaster){
           const prev = filterEl.value;
@@ -516,6 +583,8 @@
         renderFleet(data.technicians || [], data.logs || [], isMaster);
         loadEnterpriseData(branchFilter);
       }catch(e){
+        if(readId !== fleetRead) return;
+        logout();
         setMsg('auth-msg', '❌ Erro ao conectar na nuvem: ' + e.message, true);
       }
     }
@@ -559,10 +628,10 @@
             <td>📍 ${esc(o.branch_name||'—')}<div class="muted">${esc(o.technician_name||'—')}</div></td>
             <td>🔴${o.immediate_count||0} 🟠${o.short_term_count||0} 🟡${o.long_term_count||0}${staleImm?'<div class="badge err" style="margin-top:3px">⚠️ +48h sem retorno</div>':''}</td>
             <td><strong>${brl(o.estimated_value_brl)}</strong></td>
-            <td><select style="width:auto;padding:5px 7px;font-size:11.5px" onchange="changeOppStatus(${o.id},this.value)">
+            <td><select style="width:auto;padding:5px 7px;font-size:11.5px" onchange="runAct(${act(changeOppStatus, o.id)},this.value)">
               ${['NOVO','ORCADO','ENVIADO_CLIENTE','AUTORIZADO_CLIENTE','ENTRESSAFRA','OS_ABERTA','PERDIDO'].map(st=>`<option value="${st}" ${o.status===st?'selected':''}>${st}</option>`).join('')}
             </select></td>
-            <td><button class="btn secondary sm" onclick="navigator.clipboard.writeText('${clientUrl}').then(()=>alert('✅ Link interativo do cliente copiado! Mande no WhatsApp para ele aprovar em 1 clique.'))">🔗 Link Cliente</button></td>
+            <td><button class="btn secondary sm" onclick="runAct(${act(u=>navigator.clipboard.writeText(u).then(()=>alert('✅ Link interativo do cliente copiado! Mande no WhatsApp para ele aprovar em 1 clique.')), clientUrl)})">🔗 Link Cliente</button></td>
           </tr>`;
         }).join('')}</tbody></table>` : '<p class="muted">Nenhuma oportunidade neste filtro ainda. Assim que um técnico finalizar um Checklist IA no app, ele aparece aqui automaticamente!</p>';
 
@@ -577,7 +646,7 @@
             <td><strong>${esc(m.client_name||'—')}</strong><div class="muted">${esc(m.property_name||'—')}</div></td>
             <td><strong>${fmt(m.last_horimetro,0)}h</strong></td>
             <td><span class="badge ${soon?'warn':'ok'}">${soon?'🔔 ':'✅ '}Faltam ${fmt(rem,0)}h (p/ ${fmt(m.next_service_hours,0)}h)</span></td>
-            <td><button class="btn secondary sm" onclick="printQrSticker('${esc(m.serial_number)}','${esc(m.machine_model||'')}','${esc(m.branch_name||'')}','${esc(m.client_name||'')}','${esc(m.property_name||'')}')">🖨️ Etiqueta QR</button></td>
+            <td><button class="btn secondary sm" onclick="runAct(${act(printQrSticker, m.serial_number, m.machine_model||'', m.branch_name||'', m.client_name||'', m.property_name||'')})">🖨️ Etiqueta QR</button></td>
           </tr>`;
         }).join('')}</tbody></table>` : '<p class="muted">Nenhuma máquina registrada no prontuário ainda (registrado automaticamente a cada Checklist IA com Chassi/PIN).</p>';
 
@@ -588,7 +657,7 @@
           <td><strong>#${q.id}</strong><div class="badge ${q.urgency==='CRITICA'?'err':'warn'}">${esc(q.urgency)}</div></td>
           <td><strong>${esc(q.client_name||'Produtor')}</strong> ${esc(q.client_phone||'')}<div class="muted">🚜 ${esc(q.machine_model||'—')} · Chassi: ${esc(q.serial_number||'—')} · Hor: ${esc(q.horimetro||'—')}</div></td>
           <td>${esc(q.dtc_or_symptom)}</td>
-          <td><select style="width:auto;padding:5px 7px;font-size:11.5px" onchange="changeQrStatus(${q.id},this.value)">
+          <td><select style="width:auto;padding:5px 7px;font-size:11.5px" onchange="runAct(${act(changeQrStatus, q.id)},this.value)">
             ${['ABERTO','EM_ATENDIMENTO','CONCLUIDO'].map(st=>`<option value="${st}" ${q.status===st?'selected':''}>${st}</option>`).join('')}
           </select></td>
         </tr>`).join('')}</tbody></table>` : '<p class="muted">✅ Nenhum pré-chamado QR Code pendente no momento.</p>';
@@ -618,15 +687,24 @@
     }
 
     function openTechPanel(badge){
-      const url = `../painel/?badge=${encodeURIComponent(badge)}&pin=${encodeURIComponent(ACCESS_CODE)}`;
+      // Auditoria 17/12: o código mestre NÃO vai mais na URL (ficava no histórico, em logs e no Referer).
+      // O painel abre com ?admin=1; o código vem só da memória desta aba (sessionStorage copiado pelo window.open)
+      // ou por postMessage desta página (mesma origem). O painel usa a RPC separada admin_get_snapshot.
+      sessionStorage.setItem('os_coord_code', ACCESS_CODE);
+      const url = `../painel/?badge=${encodeURIComponent(badge)}&admin=1`;
       window.open(url, '_blank');
     }
+    window.addEventListener('message', (e) => {
+      if(e.origin !== location.origin || !e.source || !e.data || e.data.type !== 'simova-need-admin-code') return;
+      if(!ACCESS_CODE) return;
+      e.source.postMessage({ type: 'simova-admin-code', code: ACCESS_CODE }, location.origin);
+    });
 
     function renderFleet(techs, logs, isMaster){
       // v3.2.1: one card per technician — a reinstall creates a new device_id and left a stale duplicate row
       techs = Object.values((techs || []).reduce((acc, t) => {
         const key = String(t.technician_badge || t.device_id).replace(/^0+/, '');
-        if (!acc[key] || Number(t.updated_at_ms || 0) > Number(acc[key].updated_at_ms || 0)) acc[key] = t;
+        if (!acc[key] || snapshotTime(t.updated_at_ms).rank > snapshotTime(acc[key].updated_at_ms).rank) acc[key] = t;
         return acc;
       }, {}));
       const active = techs.filter(t => t.status_code !== 'FECHADO').length;
@@ -679,13 +757,13 @@
       document.getElementById('tech-grid').innerHTML = techs.length ? techs.map(t => {
         const cls = !t.a11y_connected ? 'alert' : t.status_code==='EM_TMO' ? '' : t.status_code==='EM_PARADA' ? 'stop' : t.status_code==='DESLOCAMENTO' ? 'km' : 'off';
         const bCls = t.status_code==='EM_TMO' ? 'ok' : t.status_code==='EM_PARADA' ? 'warn' : t.status_code==='DESLOCAMENTO' ? 'sky' : 'off';
-        const minsAgo = Math.max(0, Math.round((Date.now() - Number(t.updated_at_ms||Date.now())) / 60000));
+        const age = snapshotTime(t.updated_at_ms).label;
         return `<div class="tech ${cls}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
             <strong style="color:var(--yellow);font-size:15px">${esc(t.technician_name)}</strong>
             <span class="badge ${bCls}">${esc(t.status_code)}</span>
           </div>
-          <div class="muted" style="margin:4px 0 8px">📍 ${esc(t.branch_name||'Sem filial')} · Crachá: ${esc(t.technician_badge||'—')} ${t.auxiliary_name ? '· Aux: '+esc(t.auxiliary_name) : ''} · há ${minsAgo} min</div>
+          <div class="muted" style="margin:4px 0 8px">📍 ${esc(t.branch_name||'Sem filial')} · Crachá: ${esc(t.technician_badge||'—')} ${t.auxiliary_name ? '· Aux: '+esc(t.auxiliary_name) : ''} · ${age}</div>
           ${versionLine(t)}
           <div style="font-size:13px;margin-bottom:8px">
             <strong>OS:</strong> ${esc(t.active_os_id || '—')} · <strong>Atividade:</strong> ${esc(t.active_activity || '—')}
@@ -695,12 +773,13 @@
             <span>TMO: <strong>${fmt(t.cycle_std_hours)}h</strong></span>
             <span>Bruto: <strong>${brl(t.cycle_gross_brl)}</strong></span>
             <span>Efic.: <strong style="color:${Number(t.cycle_efficiency_pct)>=100?'var(--ok)':'var(--warn)'}">${fmt(t.cycle_efficiency_pct)}%</strong></span>
-            ${isMaster && t.technician_badge ? `<button class="btn secondary sm" onclick="openTechPanel('${esc(t.technician_badge)}')">🔍 Painel</button>` : ''}
+            ${isMaster && t.technician_badge ? `<button class="btn secondary sm" onclick="runAct(${act(openTechPanel, t.technician_badge)})">🔍 Painel</button>` : ''}
           </div>
         </div>`;
       }).join('') : '<p class="muted">Nenhum técnico sincronizado nesta filial ainda.</p>';
 
       decorarTitulos();
+      LAST_TECHS = techs;
       LAST_LOGS = logs || [];
       renderPilotLogs();
       loadRoi();
@@ -815,6 +894,22 @@
     }
 
     let LAST_LOGS = [];
+    let LOG_ADV_FILTERS = null; // {dateFrom, dateTo, technician, version, branch}
+    let LAST_TECHS = [];
+
+    // payload_json chega do Supabase como JSON (texto) mas o laboratório injeta um
+    // objeto JS pronto: aceitar os dois, sem quebrar se faltar.
+    function parsePayload(l){
+      const p = (l && l.payload_json);
+      if(p && typeof p === 'object') return p;
+      if(typeof p === 'string' && p){ try{ return JSON.parse(p); }catch(_){ return null; } }
+      return null;
+    }
+    function techBy(badge){
+      const b = String(badge||'').replace(/^0+/, '');
+      return LAST_TECHS.find(t => String(t.technician_badge||'').replace(/^0+/, '') === b) || null;
+    }
+
     function renderPilotLogs(){
       const fl = (document.getElementById('log-filter')||{}).value || 'ALL';
       const classify = (l) => {
@@ -836,13 +931,65 @@
           <div class="kpi"><span>Diagnósticos Manuais</span><strong>${diagCount}</strong></div>
           <div class="kpi"><span>Aparelhos Reportando</span><strong>${devices}</strong></div>`;
       }
-      const list = LAST_LOGS.filter(l => fl==='ALL' || classify(l)===fl);
+      const matchAdv = (l) => {
+        if(!LOG_ADV_FILTERS) return true;
+        const f = LOG_ADV_FILTERS;
+        if(f.technician && String(l.technician_badge||'') !== f.technician) return false;
+        const parsed = parsePayload(l);
+        if(f.version){
+          // versão do evento (payload.app) tem prioridade; senão, versão do aparelho do técnico
+          const app = (parsed && parsed.app ? String(parsed.app) : '');
+          const dev = app || String((techBy(l.technician_badge)||{}).app_version || '');
+          if(dev && !dev.includes(f.version)) return false;
+        }
+        if(f.branch){
+          // filial do evento tem prioridade; quando faltar, a filial do técnico
+          const br = (parsed && parsed.branch ? String(parsed.branch) : '');
+          const brOwner = br || String((techBy(l.technician_badge)||{}).branch_name || '');
+          if(brOwner && !brOwner.toLowerCase().includes(f.branch.toLowerCase())) return false;
+        }
+        // datas ausentes: só compara quem tem data (um evento sem data não é excluído por filtro de período)
+        if(f.dateFrom){
+          const d = String(l.event_ts || l.created_at || '').slice(0,10);
+          if(d && d < f.dateFrom) return false;
+        }
+        if(f.dateTo){
+          const d = String(l.event_ts || l.created_at || '').slice(0,10);
+          if(d && d > f.dateTo) return false;
+        }
+        return true;
+      };
+      const list = LAST_LOGS.filter(l => (fl==='ALL' || classify(l)===fl) && matchAdv(l));
+      // Popul selects dinamicamente
+      const techSel = document.getElementById('log-technician-filter');
+      const verSel = document.getElementById('log-version-filter');
+      const brSel = document.getElementById('log-branch-filter');
+      if(techSel && !techSel.dataset.pop){
+        const techs = [...new Set(LAST_LOGS.map(l => l.technician_badge || l.device_id).filter(Boolean))].sort();
+        techSel.innerHTML = '<option value="">Técnico qualquer</option>' + techs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+        techSel.dataset.pop = '1';
+      }
+      if(verSel && !verSel.dataset.pop){
+        const vers = [...new Set(LAST_LOGS.map(l => {
+          const p = parsePayload(l);
+          return (p && p.app ? String(p.app) : '') || String((techBy(l.technician_badge)||{}).app_version || '');
+        }).filter(Boolean))].sort();
+        verSel.innerHTML = '<option value="">Versão qualquer</option>' + vers.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+        verSel.dataset.pop = '1';
+      }
+      if(brSel && !brSel.dataset.pop){
+        const bres = [...new Set(LAST_LOGS.map(l => {
+          const p = parsePayload(l);
+          return (p && p.branch ? String(p.branch) : '') || String((techBy(l.technician_badge)||{}).branch_name || '');
+        }).filter(Boolean))].sort();
+        brSel.innerHTML = '<option value="">Filial qualquer</option>' + bres.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+        brSel.dataset.pop = '1';
+      }
       document.getElementById('fleet-logs').innerHTML = list.length ? list.map(l => {
         const cat = classify(l);
-        let parsed = null;
-        try{ parsed = JSON.parse(l.payload_json||''); }catch(_){}
-        const dev = parsed && parsed.device ? parsed.device : '';
-        const app = parsed && parsed.app ? parsed.app : '';
+        const parsed = parsePayload(l) || {};
+        const dev = parsed.device ? parsed.device : '';
+        const app = (parsed.app ? String(parsed.app) : '') || String((techBy(l.technician_badge)||{}).app_version || '');
         const exc = parsed && (parsed.exception || parsed.error || parsed.spoken || parsed.reason) ? (parsed.exception || parsed.error || parsed.spoken || parsed.reason) : '';
         const stack = parsed && parsed.stack ? parsed.stack : '';
         const crumbs = parsed && Array.isArray(parsed.breadcrumbs) ? parsed.breadcrumbs : [];
@@ -861,16 +1008,50 @@
           ${(stack || crumbs.length) ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--destaque);font-size:11.5px">🔎 Ver Stack Trace &amp; Trilha de Cliques (${crumbs.length} passos)</summary>
             ${crumbs.length ? `<div style="font-family:monospace;font-size:11px;color:var(--ok);margin:6px 0;white-space:pre-wrap">${esc(crumbs.join('\n'))}</div>` : ''}
             ${stack ? `<pre style="font-size:10.5px;color:var(--err);background:var(--card2);padding:8px;border-radius:8px;overflow-x:auto;white-space:pre-wrap">${esc(stack)}</pre>` : ''}
-          </details>` : `<div style="margin-top:4px;font-family:monospace;font-size:11px;color:var(--muted);word-break:break-all">${esc((l.payload_json||'').slice(0,260))}</div>`}
+          </details>` : `<div style="margin-top:4px;font-family:monospace;font-size:11px;color:var(--muted);word-break:break-all">${esc((typeof l.payload_json === 'string' ? l.payload_json : (l.payload_json ? JSON.stringify(l.payload_json) : '')).slice(0,260))}</div>`}
         </div>`;
       }).join('') : '<p class="muted">✅ Nenhum evento encontrado neste filtro!</p>';
+      const cov = document.getElementById('log-coverage');
+      if(cov && CURRENT_ROLE === 'MASTER'){
+        const f = LOG_ADV_FILTERS;
+        let detail = 'todos os eventos';
+        if(f){
+          const parts = [];
+          if(f.dateFrom || f.dateTo) parts.push((f.dateFrom||'…')+' a '+(f.dateTo||'…'));
+          if(f.technician) parts.push('téc '+f.technician);
+          if(f.version) parts.push('v '+f.version);
+          if(f.branch) parts.push('filial '+f.branch);
+          detail = parts.length ? parts.join(', ') : 'todos os eventos';
+        }
+        cov.textContent = `${list.length} de ${LAST_LOGS.length} eventos — ${detail}`;
+      }
+    }
+
+    function applyLogFilters(){
+      const d1 = document.getElementById('log-date-from').value;
+      const d2 = document.getElementById('log-date-to').value;
+      const t = document.getElementById('log-technician-filter').value;
+      const v = document.getElementById('log-version-filter').value;
+      const b = document.getElementById('log-branch-filter').value;
+      LOG_ADV_FILTERS = (d1||d2||t||v||b) ? {dateFrom:d1, dateTo:d2, technician:t, version:v, branch:b} : null;
+      renderPilotLogs();
+    }
+
+    function resetLogFilters(){
+      const d1 = document.getElementById('log-date-from'); d1.value='';
+      const d2 = document.getElementById('log-date-to'); d2.value='';
+      const t = document.getElementById('log-technician-filter'); t.value='';
+      const v = document.getElementById('log-version-filter'); v.value='';
+      const b = document.getElementById('log-branch-filter'); b.value='';
+      LOG_ADV_FILTERS = null;
+      renderPilotLogs();
     }
 
     function renderManagedBranches(list){
       document.getElementById('branch-list').innerHTML = list.length ? list.map(b => `
         <span class="badge ok" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;font-size:12px">
           📍 ${esc(b.name)}
-          <button class="btn danger sm" style="padding:2px 7px;font-size:10px" onclick="deleteBranch(${b.id},'${esc(b.name)}')">✕</button>
+          <button class="btn danger sm" style="padding:2px 7px;font-size:10px" onclick="runAct(${act(deleteBranch, b.id, b.name)})">✕</button>
         </span>`).join('') : '<span class="muted">Rode o SQL de filiais (supabase_branches_v3.sql) para gerenciar filiais dinâmicas aqui.</span>';
     }
 
@@ -912,9 +1093,9 @@
               <td style="font-family:monospace;color:var(--destaque)">${esc(c.access_code)}</td>
               <td><span class="badge ${c.active?'ok':'err'}">${c.active?'Ativo':'Bloqueado'}</span></td>
               <td style="display:flex;gap:6px;flex-wrap:wrap">
-                <button class="btn secondary sm" onclick="copyInvite('${esc(c.name)}','${esc(c.branch_name)}','${esc(c.access_code)}')">📋 Convite</button>
-                <button class="btn secondary sm" onclick="toggleCoord(${c.id},'${esc(c.name)}','${esc(c.branch_name)}','${esc(c.access_code)}',${!c.active})">${c.active?'Pausar':'Ativar'}</button>
-                <button class="btn danger sm" onclick="deleteCoord(${c.id},'${esc(c.name)}')">Excluir</button>
+                <button class="btn secondary sm" onclick="runAct(${act(copyInvite, c.name, c.branch_name, c.access_code)})">📋 Convite</button>
+                <button class="btn secondary sm" onclick="runAct(${act(toggleCoord, c.id, c.name, c.branch_name, c.access_code, !c.active)})">${c.active?'Pausar':'Ativar'}</button>
+                <button class="btn danger sm" onclick="runAct(${act(deleteCoord, c.id, c.name)})">Excluir</button>
               </td>
             </tr>`).join('')}
           </tbody>
@@ -1007,9 +1188,9 @@
                 <td class="muted">${esc(seen)}</td>
                 <td>${statusHtml}</td>
                 <td style="display:flex;gap:6px;flex-wrap:wrap">
-                  ${isPending ? `<button class="btn sm" onclick="setDeviceApproval('${devId}','${label}',true,false)">Aprovar</button>` : ''}
-                  ${!isPending ? `<button class="btn danger sm" onclick="setDeviceApproval('${devId}','${label}',false,false)">Revogar</button>` : ''}
-                  <button class="btn secondary sm" onclick="setDeviceApproval('${devId}','${label}',true,true)">Redefinir token</button>
+                  ${isPending ? `<button class="btn sm" onclick="runAct(${act(setDeviceApproval, d.device_id, d.name || d.badge || d.device_id, true, false)})">Aprovar</button>` : ''}
+                  ${!isPending ? `<button class="btn danger sm" onclick="runAct(${act(setDeviceApproval, d.device_id, d.name || d.badge || d.device_id, false, false)})">Revogar</button>` : ''}
+                  <button class="btn secondary sm" onclick="runAct(${act(setDeviceApproval, d.device_id, d.name || d.badge || d.device_id, true, true)})">Redefinir token</button>
                 </td>
               </tr>`;
             }).join('')}
