@@ -223,6 +223,12 @@
         <div id="fleet-kpis" class="grid"></div>
       </div>
 
+      <div class="card" id="sec-fechamento-15">
+        <h2>📆 Radar de Fechamento da Folha (Ciclo 16 → 15) &amp; Ranking de Remuneração</h2>
+        <div id="cycle15-banner" style="margin-bottom:12px"></div>
+        <div id="cycle15-ranking" style="overflow-x:auto"></div>
+      </div>
+
       <div class="card" id="sec-equipe">
         <div id="fleet-chart" style="margin-bottom:14px"></div>
         <h2 id="grid-title">👷 Técnicos da Filial</h2>
@@ -700,6 +706,62 @@
       e.source.postMessage({ type: 'simova-admin-code', code: ACCESS_CODE }, location.origin);
     });
 
+    function renderCycle15Radar(techs){
+      const bannerEl = document.getElementById('cycle15-banner');
+      const rankEl = document.getElementById('cycle15-ranking');
+      if(!bannerEl || !rankEl) return;
+      const nowD = new Date();
+      const closeD = new Date(nowD.getFullYear(), nowD.getDate() > 15 ? nowD.getMonth() + 1 : nowD.getMonth(), 15, 23, 59, 59);
+      const startD = new Date(closeD.getFullYear(), closeD.getMonth() - 1, 16);
+      const payD = new Date(closeD.getFullYear(), closeD.getMonth() + 1, 1);
+      const ptM = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+      const pad2 = n => String(n).padStart(2,'0');
+      const periodLbl = `16/${pad2(startD.getMonth()+1)} → 15/${pad2(closeD.getMonth()+1)}`;
+      const closeLbl = `15/${pad2(closeD.getMonth()+1)}/${closeD.getFullYear()}`;
+      const payLbl = `${ptM[payD.getMonth()]}/${payD.getFullYear()}`;
+      const daysLeft = Math.max(0, Math.ceil((closeD - nowD) / 86400000));
+      const urgent = daysLeft <= 5;
+      const taxFactor = 1 - 0.1425;
+
+      bannerEl.innerHTML = `<div style="padding:10px 14px;border-radius:12px;background:${urgent?'rgba(239,68,68,0.14)':'rgba(34,197,94,0.12)'};border:1px solid ${urgent?'#ef4444':'#22c55e'};display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px">
+        <span>📅 <strong>Ciclo Vigente ${periodLbl}</strong> · Fechamento das OSs faturadas: <strong>${closeLbl}</strong> · Folha cai em <strong>${payLbl}</strong> (OSs faturadas após dia 15 rolam para o mês seguinte).</span>
+        <span class="badge ${urgent?'err':'ok'}">⏳ ${daysLeft===0 ? 'Fecha HOJE (dia 15)!' : `Faltam ${daysLeft} dia(s) p/ fechar`}</span>
+      </div>`;
+
+      const ranked = [...(techs||[])].sort((a,b) => Number(b.cycle_gross_brl||0) - Number(a.cycle_gross_brl||0));
+      rankEl.innerHTML = ranked.length ? `
+        <table>
+          <thead><tr><th>#</th><th>Técnico</th><th>Filial</th><th>Horas TMO</th><th>Bruto Ciclo</th><th>Faixa</th><th>Comissão Líq. Est.</th><th>Efic.</th><th>Radar pré-dia 15</th></tr></thead>
+          <tbody>
+            ${ranked.map((t, i) => {
+              const g = Number(t.cycle_gross_brl||0);
+              const h = Number(t.cycle_std_hours||0);
+              const rate = Number(t.cycle_rate_pct||12);
+              const eff = Number(t.cycle_efficiency_pct||0);
+              const net = g * (rate / 100) * taxFactor;
+              const nextG = g < 45000 ? 45000 : g < 55000 ? 55000 : g < 64000 ? 64000 : null;
+              const hMiss = nextG ? Math.max(0, (nextG - g) / 500) : 0;
+              const radar = !nextG
+                ? '<span class="badge ok">🏆 Faixa máxima</span>'
+                : (hMiss <= 12
+                  ? `<span class="badge warn">🔥 Faltam ${fmt(hMiss,1)}h p/ virar faixa!</span>`
+                  : `<span class="muted">Faltam ${fmt(hMiss,1)}h p/ ${brl(nextG)}</span>`);
+              return `<tr>
+                <td><strong>${i+1}º</strong></td>
+                <td><strong>${esc(t.technician_name||t.technician_badge||'Técnico')}</strong><div class="muted" style="font-size:11px">Crachá ${esc(t.technician_badge||'—')}</div></td>
+                <td class="muted">${esc(t.branch_name||'—')}</td>
+                <td><strong>${fmt(h)}h</strong></td>
+                <td><strong>${brl(g)}</strong></td>
+                <td><span class="badge ${rate>=14?'ok':'warn'}">${rate}%</span></td>
+                <td style="color:var(--ok)"><strong>${brl(net)}</strong></td>
+                <td style="color:${eff>=100?'var(--ok)':'var(--warn)'}"><strong>${fmt(eff,0)}%</strong></td>
+                <td>${radar}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>` : '<p class="muted">Nenhum técnico com dados no ciclo ainda.</p>';
+    }
+
     function renderFleet(techs, logs, isMaster){
       // v3.2.1: one card per technician — a reinstall creates a new device_id and left a stale duplicate row
       techs = Object.values((techs || []).reduce((acc, t) => {
@@ -722,6 +784,8 @@
         <div class="kpi good"><span>Horas TMO Equipe</span><strong>${fmt(totalStd)}h</strong></div>
         <div class="kpi good"><span>Faturamento Est.</span><strong>${brl(totalGross)}</strong></div>
         <div class="kpi ${avgEff>=100?'good':'warn'}"><span>Eficiência Média</span><strong>${fmt(avgEff)}%</strong></div>`;
+
+      renderCycle15Radar(techs);
 
       const ringsEl = document.getElementById('fleet-rings');
       if(ringsEl){
