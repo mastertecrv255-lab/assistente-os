@@ -1,11 +1,11 @@
 {
-    "changelog":  "Buscador Comparativo de TMO offline (app com voz + painel web) com horas e valor em R$; ciclo oficial de comissao 16-\u003e15 + folha OS a OS; soletracao lenta de placa no KM e KM final corrigidos; novo card de confirmacao no topo da tela; lembrete silencioso de atualizacao a cada 1h.",
+    "changelog":  "Corrige o fechamento do app que desligava a Acessibilidade; novo botao flutuante com a logo (escolha volume, flutuante ou os dois em Ajustes); voz entende melhor o jeito de falar do dia a dia, KM de volta e OS manual; treino de voz em Ajustes; registro completo enviado pela internet para o suporte. Atualize por cima, sem desinstalar.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-22T05:58:46-03:00",
-    "sha256":  "4aa80f1d77b3c26edd798d6cfadb107facc9b34e4a7f6f53f554cdcafcd2f46f",
+    "publishedAt":  "2026-12-24T07:54:51-03:00",
+    "sha256":  "7eb0dd225d1e9bfc03e4685755ba6258c13388ee95eadddcba92e51bb6125d6a",
     "channel":  "prod",
-    "bytes":  94930687,
-    "versionName":  "3.6.0",
-    "versionCode":  43,
+    "bytes":  95171194,
+    "versionName":  "3.6.1",
+    "versionCode":  44,
     "minVersionCode":  0
 }
