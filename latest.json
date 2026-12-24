@@ -1,11 +1,11 @@
 {
-    "changelog":  "Corrige o fechamento do app que desligava a Acessibilidade; novo botao flutuante com a logo (escolha volume, flutuante ou os dois em Ajustes); voz entende melhor o jeito de falar do dia a dia, KM de volta e OS manual; treino de voz em Ajustes; registro completo enviado pela internet para o suporte. Atualize por cima, sem desinstalar.",
+    "changelog":  "Corrige o fechamento do app ao arrastar o botao flutuante. Com o flutuante ligado, os botoes de volume ficam so para o volume. Tocar na logo fora do SIMOVA abre o SIMOVA e ja grava. Voz sem internet entende melhor. Limpeza automatica libera cerca de 1 GB. Corrige Atualizar dados e Iniciar boletim. Atualize por cima, sem desinstalar.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-24T07:54:51-03:00",
-    "sha256":  "7eb0dd225d1e9bfc03e4685755ba6258c13388ee95eadddcba92e51bb6125d6a",
+    "publishedAt":  "2026-12-24T13:31:34-03:00",
+    "sha256":  "8593dbc598ecdee0dda3a0fc250224641e396635a99a81648d3ce308a1e2dee9",
     "channel":  "prod",
-    "bytes":  95171194,
-    "versionName":  "3.6.1",
-    "versionCode":  44,
+    "bytes":  95181660,
+    "versionName":  "3.6.2",
+    "versionCode":  45,
     "minVersionCode":  0
 }
