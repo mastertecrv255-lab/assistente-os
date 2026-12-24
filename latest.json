@@ -1,11 +1,11 @@
 {
-    "changelog":  "Corrige o fechamento do app ao arrastar o botao flutuante. Com o flutuante ligado, os botoes de volume ficam so para o volume. Tocar na logo fora do SIMOVA abre o SIMOVA e ja grava. Voz sem internet entende melhor. Limpeza automatica libera cerca de 1 GB. Corrige Atualizar dados e Iniciar boletim. Atualize por cima, sem desinstalar.",
+    "changelog":  "Relatorio escrito pela IA no padrao tecnico: reclamacao, causa e solucao. Nova aba Relatorios, com botao para falar. Sem internet a fala fica guardada e o relatorio sai quando a internet voltar e voce tocar em Gerar com IA. Chaves do botao flutuante e do volume na tela inicial. Voz entende melhor OS, placa e KM. Relatorio de OS manual nao some mais. Atualize por cima, sem desinstalar.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-24T13:31:34-03:00",
-    "sha256":  "8593dbc598ecdee0dda3a0fc250224641e396635a99a81648d3ce308a1e2dee9",
+    "publishedAt":  "2026-12-24T15:56:38-03:00",
+    "sha256":  "83373d4b8e2335179b711b2665449d8110b4fd7fedf84a90df4770610bec3af0",
     "channel":  "prod",
-    "bytes":  95181660,
-    "versionName":  "3.6.2",
-    "versionCode":  45,
+    "bytes":  95206145,
+    "versionName":  "3.6.3",
+    "versionCode":  46,
     "minVersionCode":  0
 }
