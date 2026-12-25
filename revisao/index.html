@@ -23,6 +23,9 @@
   .vencido{background:var(--erro-f);border-color:var(--erro)} .vencido strong{color:var(--erro)}
   .perto{background:var(--alerta-f);border-color:var(--alerta)} .perto strong{color:var(--alerta)}
   .dia{background:var(--ok-f)}
+  .nomes{gap:4px;margin-top:8px} .nomes li{border:0;padding:0 0 0 18px;position:relative;overflow-wrap:anywhere} .nomes li::before{content:'';position:absolute;left:4px;top:.62em;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
+  .erro{background:var(--erro-f);border:2px solid var(--erro)} .erro h2{color:var(--erro);font-size:22px} input[aria-invalid=true]{border-color:var(--erro)}
+  .botao.neutro{background:var(--cartao);color:var(--texto);border:2px solid var(--borda)} [hidden]{display:none!important}
   .barra{position:fixed;inset:auto 0 0;background:var(--cartao);border-top:1px solid var(--borda);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
   .botao{display:flex;align-items:center;justify-content:center;min-height:56px;max-width:528px;margin:0 auto;width:100%;border:0;border-radius:16px;background:var(--forte);color:#fff;font:inherit;font-weight:800;font-size:18px;text-decoration:none;text-align:center;cursor:pointer}
 </style>
@@ -37,35 +40,66 @@ const dia=d=>d.toLocaleDateString('pt-BR');
 // "1.650", "1650,5" e "1650" são horas; o resto não vira número.
 function lerHoras(t){ t=String(t).trim().replace(/\s*h(oras)?$/i,''); if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t=t.replace(/\./g,''); t=t.replace(',','.'); return /^\d{1,5}(\.\d+)?$/.test(t)?Number(t):null; }
 // Vence pelo horímetro ou pela data, o que vier antes. "Perto" = 50 h, ou 10% do intervalo quando ele é curto; 30 dias na data.
+// next 99.999 = o manual só dá prazo em meses.
 function situacao(i,horas,hoje){
-  const falta=Math.round((i.next-horas)*10)/10, perto=Math.min(50,i.every*0.1);
+  const soData=i.next>=99999, falta=soData?Infinity:Math.round((i.next-horas)*10)/10, perto=Math.min(50,i.every*0.1);
   let ate=null; if(i.months>0&&i.on){ const [a,m,d]=i.on.split('-').map(Number); ate=new Date(a,m-1+i.months,d); }
   const dias=ate?Math.ceil((ate-hoje)/86400000):Infinity;
   const nivel=falta<=0||dias<0?'vencido':falta<=perto||dias<=30?'perto':'dia';
-  return {...i,falta,ate,dias,nivel};
+  return {...i,soData,falta,ate,dias,nivel};
 }
-const frase=i=>i.falta<0?`Passou ${h(-i.falta)}`:i.falta===0?'Vence agora':i.dias<0?'Venceu pela data':`Faltam ${h(i.falta)}`;
+// Uma frase só, a do limite que manda. A data só aparece quando é ela que está vencendo ou quando é o único limite.
+const frase=i=>i.falta<0?`Passou ${h(-i.falta)}`:i.falta===0?'Vence agora':i.dias<0?`Venceu em ${dia(i.ate)}`:i.soData||(i.nivel==='perto'&&i.dias<=30&&i.falta>Math.min(50,i.every*0.1))?`Vence em ${dia(i.ate)}`:`Faltam ${h(i.falta)}`;
+// Trocas com o mesmo prazo ficam juntas: 16 linhas viram 4 ou 5 blocos.
+function blocos(itens){
+  const g=new Map(); itens.forEach(i=>{ const k=i.nivel+frase(i); if(!g.has(k)) g.set(k,{nivel:i.nivel,frase:frase(i),itens:[],ordem:i.falta===Infinity?i.dias*8+1e6:i.falta}); g.get(k).itens.push(i); });
+  const o={vencido:0,perto:1,dia:2}; return [...g.values()].sort((a,b)=>o[a.nivel]-o[b.nivel]||a.ordem-b.ordem);
+}
+const vez=d=>d.technician?', '+d.technician.split(' ')[0]:'';
+const maquina=d=>`*${d.model}*${d.serial_end?` (chassi final ${d.serial_end})`:''}`;
+// Curta de propósito: o técnico já tem o histórico. Vai só o que precisa de serviço, separado por prazo.
 function mensagem(d,horas,itens,informado=true){
-  const linha=i=>`- ${i.name}: ${frase(i).toLowerCase()} (feito com ${h(i.done)}, próxima com ${h(i.next)}${i.ate?' ou '+dia(i.ate):''})`;
-  const grupo=(t,n)=>{ const l=itens.filter(i=>i.nivel===n); return l.length?`\n\n${t}\n${l.map(linha).join('\n')}`:''; };
-  return `Olá${d.technician?', '+d.technician.split(' ')[0]:''}! Escaneei a etiqueta da máquina ${d.model}${d.serial_end?', chassi final '+d.serial_end:''}.\n${informado?`Horímetro hoje: ${h(horas)}`:`Horímetro hoje: não informado (última visita: ${h(d.hours)})`}`+grupo('VENCIDO','vencido')+grupo('PERTO DE VENCER','perto')+grupo('EM DIA','dia')+'\n\nQuero agendar a revisão.';
+  const g=blocos(itens), texto=n=>g.filter(x=>x.nivel===n).map(x=>`\n_${x.frase}_\n${x.itens.map(i=>'• '+i.name).join('\n')}`).join('\n');
+  const v=texto('vencido'), p=texto('perto'), dia=itens.filter(i=>i.nivel==='dia').length, prox=g.find(x=>x.nivel==='dia');
+  let t=`Olá${vez(d)}! Quero agendar a revisão.\n\nMáquina: ${maquina(d)}\n${informado?`Horímetro hoje: *${h(horas)}*`:`Horímetro hoje: não informado (última visita: ${h(d.hours)})`}`;
+  if(v) t+='\n\n🔴 *VENCIDAS*'+v;
+  if(p) t+='\n\n🟠 *PERTO DE VENCER*'+p;
+  if(v||p) return t+(dia?`\n\n🟢 ${dia===1?'A outra troca está em dia.':`As outras ${dia} estão em dia.`}`:'');
+  return t+'\n\n🟢 *Tudo em dia.*'+(prox?` Próximas trocas:\n_${prox.frase}_\n${prox.itens.map(i=>'• '+i.name).join('\n')}`:'');
 }
-function desenhar(d,digitado){
-  const lido=lerHoras(digitado), horas=lido??Number(d.hours), hoje=new Date(); hoje.setHours(0,0,0,0);
-  const ordem={vencido:0,perto:1,dia:2}, itens=d.items.map(i=>situacao(i,horas,hoje)).sort((a,b)=>ordem[a.nivel]-ordem[b.nivel]||a.falta-b.falta);
-  const v=itens.filter(i=>i.nivel==='vencido').length, p=itens.filter(i=>i.nivel==='perto').length;
+// Horímetro não anda para trás nem mais de 24 h por dia. Fora disso é erro de digitação ou painel trocado: não faz conta nem pede revisão.
+function impossivel(d,horas){
+  if(horas===null) return '';
+  if(horas<d.hours) return `Na última visita a máquina já estava com ${h(d.hours)}. O horímetro não volta: olhe o painel e digite de novo.`;
+  const dias=d.updated_at?Math.max(0,(Date.now()-new Date(d.updated_at))/86400000):null;
+  if(dias!==null&&horas-d.hours>24*(dias+1)) return `Da última visita até hoje a máquina não teria como passar de ${h(d.hours)} para ${h(horas)}. Olhe o painel e digite de novo.`;
+  return '';
+}
+function desenhar(d,digitado,conferir=true){
+  const lido=lerHoras(digitado), erro=impossivel(d,lido), alerta=document.getElementById('alerta'), certo=document.getElementById('certo'), c=document.getElementById('hor'), a=document.getElementById('zap');
+  // Enquanto a pessoa ainda digita ("12" de "12.900") só segura; o alerta vem quando ela para.
+  if(erro&&!conferir){ document.getElementById('dica').textContent=''; return; }
+  alerta.hidden=!erro; certo.hidden=!!erro; c.setAttribute('aria-invalid',erro?'true':'false');
+  if(erro){
+    document.getElementById('motivo').textContent=erro; document.getElementById('dica').textContent='';
+    if(a){ a.textContent='O painel foi trocado? Avisar'+(d.technician?' '+d.technician.split(' ')[0]:' o técnico'); a.classList.add('neutro'); a.href=`https://wa.me/${d.phone}?text=${encodeURIComponent(`Olá${vez(d)}! O horímetro não bate com a etiqueta.\n\nMáquina: ${maquina(d)}\nNa etiqueta: ${h(d.hours)}\nNo painel hoje: *${h(lido)}*\n\nPode conferir?`)}`; }
+    return;
+  }
+  const horas=lido??Number(d.hours), hoje=new Date(); hoje.setHours(0,0,0,0);
+  const itens=d.items.map(i=>situacao(i,horas,hoje)), g=blocos(itens), n=x=>itens.filter(i=>i.nivel===x).length, v=n('vencido'), p=n('perto');
   document.getElementById('resumo').textContent=v?`${v} ${v===1?'troca vencida':'trocas vencidas'}`:p?`${p} ${p===1?'troca perto':'trocas perto'} de vencer`:'Tudo em dia';
-  document.getElementById('lista').innerHTML=itens.map(i=>`<li class="${i.nivel}"><b>${esc(i.name)}</b><strong>${esc(frase(i))}</strong><span class="fraco">Feito com ${h(i.done)}${i.on?' em '+i.on.split('-').reverse().join('/'):''} · próxima com ${h(i.next)}${i.ate?' ou até '+dia(i.ate):''}</span></li>`).join('');
-  const a=document.getElementById('zap'); if(a) a.href=`https://wa.me/${d.phone}?text=${encodeURIComponent(mensagem(d,horas,itens,lido!==null))}`;
-  document.getElementById('dica').textContent=lido===null?(String(digitado).trim()?'Digite só o número do horímetro.':`Conta feita com ${h(d.hours)}, da última visita.`):lido<d.hours?`Atenção: na última visita já estava com ${h(d.hours)}.`:'';
+  document.getElementById('lista').innerHTML=g.map(x=>`<li class="${x.nivel}"><strong>${esc(x.frase)}</strong>${x.itens[0].soData?'':`<span class="fraco">Fazer com ${h(x.itens[0].next)}</span>`}<ul class="nomes">${x.itens.map(i=>`<li>${esc(i.name)}</li>`).join('')}</ul></li>`).join('');
+  if(a){ a.textContent=`Chamar ${d.technician?d.technician.split(' ')[0]:'o técnico'} no WhatsApp`; a.classList.remove('neutro'); a.href=`https://wa.me/${d.phone}?text=${encodeURIComponent(mensagem(d,horas,itens,lido!==null))}`; }
+  document.getElementById('dica').textContent=lido===null?(String(digitado).trim()?'Digite só o número do horímetro.':`Conta feita com ${h(d.hours)}, da última visita.`):'';
 }
 function montar(d){
   document.title='Revisão · '+d.model;
   document.getElementById('tela').innerHTML=`<header><h1>${esc(d.model)}</h1><p class="fraco">${d.serial_end?'Chassi final '+esc(d.serial_end)+' · ':''}última visita com ${h(d.hours)}</p></header>
     <section class="cartao"><label for="hor">Quantas horas a máquina tem hoje?</label><input id="hor" inputmode="decimal" autocomplete="off" placeholder="${esc(Number(d.hours).toLocaleString('pt-BR'))}"><p id="dica" class="fraco" style="margin-top:8px"></p></section>
-    <section><h2 id="resumo"></h2><ul id="lista"></ul></section>
+    <section id="alerta" class="cartao erro" role="alert" hidden><h2>Essa hora não bate</h2><p id="motivo"></p></section>
+    <section id="certo"><h2 id="resumo"></h2><ul id="lista"></ul></section>
     ${d.phone?`<div class="barra"><a class="botao" id="zap" target="_blank" rel="noopener">Chamar ${esc(d.technician?d.technician.split(' ')[0]:'o técnico')} no WhatsApp</a></div>`:''}`;
-  const c=document.getElementById('hor'); c.addEventListener('input',()=>desenhar(d,c.value)); desenhar(d,'');
+  const c=document.getElementById('hor'); let espera; c.addEventListener('input',()=>{ clearTimeout(espera); desenhar(d,c.value,false); espera=setTimeout(()=>desenhar(d,c.value),900); }); c.addEventListener('change',()=>{ clearTimeout(espera); desenhar(d,c.value); }); desenhar(d,'');
 }
 function aviso(t,texto,denovo){ document.getElementById('tela').innerHTML=`<section class="cartao"><h2>${t}</h2><p>${texto}</p>${denovo?'<button class="botao" style="margin-top:14px" onclick="abrir()">Tentar de novo</button>':''}</section>`; }
 async function abrir(){

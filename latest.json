@@ -1,11 +1,11 @@
 {
-    "changelog":  "Quanto vou receber: marque a OS faturada e veja o valor na hora. Raio-X das maquinas e chat com a IA da Deere, com o seu acesso. Etiqueta QR de revisao para o cliente. Checklist com roteiro por maquina, assinatura e PDF. Apontar servico por voz ficou mais rapido. O numero do DTAC agora e so voce quem preenche no SIMOVA. Atualize por cima, sem desinstalar.",
-    "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-25T15:27:42-03:00",
-    "sha256":  "3816df549aa6ebca88759fe8331117a82a86e1772cd0e4e617ef909c95ab9612",
+    "changelog":  "App bem menor: atualizacao de 96 para 27 MB. Agora ele baixa sozinho e lembra voce de instalar. Etiqueta de revisao le o manual inteiro da maquina sozinha. Em Desempenho, pergunte ao faturamento pelo WhatsApp quais OSs ja sairam. Endereco novo: assistenteos.com.br. Atualize por cima, sem desinstalar.",
+    "apkUrl":  "https://assistenteos.com.br/assistente-os.apk",
+    "publishedAt":  "2026-12-25T20:16:03-03:00",
+    "sha256":  "94ee798b51c1d4f6ffef569ae998e016545872e993c50c8d07d5545bc9940f22",
     "channel":  "prod",
-    "bytes":  95793376,
-    "versionName":  "3.6.4",
-    "versionCode":  47,
+    "bytes":  27019474,
+    "versionName":  "3.6.5",
+    "versionCode":  50,
     "minVersionCode":  0
 }

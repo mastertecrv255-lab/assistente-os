@@ -821,7 +821,7 @@
         <table><thead><tr><th>Cliente / Máquina</th><th>Filial / Técnico</th><th>Urgências</th><th>Valor Est.</th><th>Status</th><th>Ações</th></tr></thead><tbody>
         ${filteredOpps.map(o=>{
           const staleImm = oppParada(o);
-          const clientUrl = `https://mastertecrv255-lab.github.io/assistente-os/cliente/?id=${encodeURIComponent(o.public_token)}`;
+          const clientUrl = `https://assistenteos.com.br/cliente/?id=${encodeURIComponent(o.public_token)}`;
           return `<tr>
             <td><strong>${esc(o.client_name||'Produtor')}</strong><div class="muted">🚜 ${esc(o.machine_model||'—')} · Chassi: ${esc(o.serial_number||'—')}</div>${o.customer_note?`<div style="color:var(--ok);font-size:13px">💬 Cliente: ${esc(o.customer_note)}</div>`:''}</td>
             <td>📍 ${esc(o.branch_name||'—')}<div class="muted">${esc(o.technician_name||'—')}</div></td>
@@ -926,7 +926,7 @@
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" style="width:240px;height:240px;margin:10px 0"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
     }
     function printQrSticker(serial, model, branch, client, prop){
-      const qrTarget = `https://mastertecrv255-lab.github.io/assistente-os/qr/?chassi=${encodeURIComponent(serial)}&modelo=${encodeURIComponent(model)}&filial=${encodeURIComponent(branch)}&cliente=${encodeURIComponent(client)}&fazenda=${encodeURIComponent(prop)}`;
+      const qrTarget = `https://assistenteos.com.br/qr/?chassi=${encodeURIComponent(serial)}&modelo=${encodeURIComponent(model)}&filial=${encodeURIComponent(branch)}&cliente=${encodeURIComponent(client)}&fazenda=${encodeURIComponent(prop)}`;
       const qrImg = qrSvg(qrTarget);
       const w = window.open('', '_blank');
       if(!w) return;
@@ -1243,11 +1243,11 @@
 
     // versão do app por técnico (vermelho = desatualizado, precisa instalar a última)
     // A versão certa vem do mesmo arquivo que o app usa para se atualizar. Sem rede, vale a maior que algum técnico já tem.
-    let LATEST_APP_VERSION = '3.6.4', VERSAO_LIDA = false;
+    let LATEST_APP_VERSION = '3.6.5', VERSAO_LIDA = false;
     const maiorVersao = (a,b) => { const p=v=>String(v).split('.').map(Number), x=p(a), y=p(b); for(let i=0;i<3;i++) if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0)?a:b; return a; };
     async function lerVersaoPublicada(){
       try{
-        const j = await (await fetch('https://mastertecrv255-lab.github.io/assistente-os/latest.json', {cache:'no-store'})).json();
+        const j = await (await fetch('https://assistenteos.com.br/latest.json', {cache:'no-store'})).json();
         if(/^\d+\.\d+\.\d+$/.test(j.versionName||'')) { LATEST_APP_VERSION = j.versionName; VERSAO_LIDA = true; }
       }catch(_){ }
     }
@@ -1507,7 +1507,7 @@
     }
 
     function copyInvite(name, branch, code){
-      const msg = `Olá ${name}! Seu acesso ao Painel de Coordenação do Assistente OS (Filial: ${branch}) está liberado:\n\nLink: https://mastertecrv255-lab.github.io/assistente-os/coordenador/\nCódigo de Acesso: ${code}\n\n(Não precisa instalar aplicativo — abra direto no navegador do PC ou celular!)`;
+      const msg = `Olá ${name}! Seu acesso ao Painel de Coordenação do Assistente OS (Filial: ${branch}) está liberado:\n\nLink: https://assistenteos.com.br/coordenador/\nCódigo de Acesso: ${code}\n\n(Não precisa instalar aplicativo — abra direto no navegador do PC ou celular!)`;
       navigator.clipboard.writeText(msg).then(()=>setMsg('coord-msg', `✅ Convite do coordenador ${name} copiado! Pode colar no WhatsApp.`, false));
     }
 
