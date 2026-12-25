@@ -1,11 +1,11 @@
 {
-    "changelog":  "Relatorio escrito pela IA no padrao tecnico: reclamacao, causa e solucao. Nova aba Relatorios, com botao para falar. Sem internet a fala fica guardada e o relatorio sai quando a internet voltar e voce tocar em Gerar com IA. Chaves do botao flutuante e do volume na tela inicial. Voz entende melhor OS, placa e KM. Relatorio de OS manual nao some mais. Atualize por cima, sem desinstalar.",
+    "changelog":  "Quanto vou receber: marque a OS faturada e veja o valor na hora. Raio-X das maquinas e chat com a IA da Deere, com o seu acesso. Etiqueta QR de revisao para o cliente. Checklist com roteiro por maquina, assinatura e PDF. Apontar servico por voz ficou mais rapido. O numero do DTAC agora e so voce quem preenche no SIMOVA. Atualize por cima, sem desinstalar.",
     "apkUrl":  "https://mastertecrv255-lab.github.io/assistente-os/assistente-os.apk",
-    "publishedAt":  "2026-12-24T15:56:38-03:00",
-    "sha256":  "83373d4b8e2335179b711b2665449d8110b4fd7fedf84a90df4770610bec3af0",
+    "publishedAt":  "2026-12-25T15:27:42-03:00",
+    "sha256":  "3816df549aa6ebca88759fe8331117a82a86e1772cd0e4e617ef909c95ab9612",
     "channel":  "prod",
-    "bytes":  95206145,
-    "versionName":  "3.6.3",
-    "versionCode":  46,
+    "bytes":  95793376,
+    "versionName":  "3.6.4",
+    "versionCode":  47,
     "minVersionCode":  0
 }

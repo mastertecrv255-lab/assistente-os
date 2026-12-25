@@ -45,10 +45,10 @@ function situacao(i,horas,hoje){
   return {...i,falta,ate,dias,nivel};
 }
 const frase=i=>i.falta<0?`Passou ${h(-i.falta)}`:i.falta===0?'Vence agora':i.dias<0?'Venceu pela data':`Faltam ${h(i.falta)}`;
-function mensagem(d,horas,itens){
+function mensagem(d,horas,itens,informado=true){
   const linha=i=>`- ${i.name}: ${frase(i).toLowerCase()} (feito com ${h(i.done)}, próxima com ${h(i.next)}${i.ate?' ou '+dia(i.ate):''})`;
   const grupo=(t,n)=>{ const l=itens.filter(i=>i.nivel===n); return l.length?`\n\n${t}\n${l.map(linha).join('\n')}`:''; };
-  return `Olá${d.technician?', '+d.technician.split(' ')[0]:''}! Escaneei a etiqueta da máquina ${d.model}${d.serial_end?', chassi final '+d.serial_end:''}.\nHorímetro hoje: ${h(horas)}`+grupo('VENCIDO','vencido')+grupo('PERTO DE VENCER','perto')+grupo('EM DIA','dia')+'\n\nQuero agendar a revisão.';
+  return `Olá${d.technician?', '+d.technician.split(' ')[0]:''}! Escaneei a etiqueta da máquina ${d.model}${d.serial_end?', chassi final '+d.serial_end:''}.\n${informado?`Horímetro hoje: ${h(horas)}`:`Horímetro hoje: não informado (última visita: ${h(d.hours)})`}`+grupo('VENCIDO','vencido')+grupo('PERTO DE VENCER','perto')+grupo('EM DIA','dia')+'\n\nQuero agendar a revisão.';
 }
 function desenhar(d,digitado){
   const lido=lerHoras(digitado), horas=lido??Number(d.hours), hoje=new Date(); hoje.setHours(0,0,0,0);
@@ -56,7 +56,7 @@ function desenhar(d,digitado){
   const v=itens.filter(i=>i.nivel==='vencido').length, p=itens.filter(i=>i.nivel==='perto').length;
   document.getElementById('resumo').textContent=v?`${v} ${v===1?'troca vencida':'trocas vencidas'}`:p?`${p} ${p===1?'troca perto':'trocas perto'} de vencer`:'Tudo em dia';
   document.getElementById('lista').innerHTML=itens.map(i=>`<li class="${i.nivel}"><b>${esc(i.name)}</b><strong>${esc(frase(i))}</strong><span class="fraco">Feito com ${h(i.done)}${i.on?' em '+i.on.split('-').reverse().join('/'):''} · próxima com ${h(i.next)}${i.ate?' ou até '+dia(i.ate):''}</span></li>`).join('');
-  const a=document.getElementById('zap'); if(a) a.href=`https://wa.me/${d.phone}?text=${encodeURIComponent(mensagem(d,horas,itens))}`;
+  const a=document.getElementById('zap'); if(a) a.href=`https://wa.me/${d.phone}?text=${encodeURIComponent(mensagem(d,horas,itens,lido!==null))}`;
   document.getElementById('dica').textContent=lido===null?(String(digitado).trim()?'Digite só o número do horímetro.':`Conta feita com ${h(d.hours)}, da última visita.`):lido<d.hours?`Atenção: na última visita já estava com ${h(d.hours)}.`:'';
 }
 function montar(d){

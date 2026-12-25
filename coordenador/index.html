@@ -165,6 +165,97 @@
       .timer-digits{font-size:26px} .hero .ring svg{max-width:110px}
       .milestones{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
+    /* ===== v5 — leitura rápida: letra maior, toque de 44 px, foco visível, contraste AA, tabela vira cartão no celular =====
+       Bloco igual nos três painéis (coordenação, web do técnico e painel do celular). */
+    :root{--azul-txt:#38bdf8;--perigo:#c62828}
+    html[data-theme=light]{--ok:#116932;--warn:#8f4400;--err:#b71c1c;--muted:#4d5c52;--azul-txt:#075985}
+    @media (prefers-color-scheme: light){html:not([data-theme]){--ok:#116932;--warn:#8f4400;--err:#b71c1c;--muted:#4d5c52;--azul-txt:#075985}}
+    body{font-size:15px;line-height:1.45}
+    .hbtn,.tab,.btn,.btn.sm,select,input:not([type=checkbox]),summary{min-height:44px}
+    .hbtn,.tab,.btn,.btn.sm{min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+    select,input,textarea{font-size:16px;max-width:100%;min-width:0}
+    ::placeholder{color:var(--muted);opacity:1}
+    .btn,.tab.active{background:linear-gradient(135deg,#367c2b,#25611c);color:#fff}
+    .btn.secondary{background:var(--card2);color:var(--destaque)}
+    .btn.danger{background:linear-gradient(135deg,#c62828,#a31515);color:#fff}
+    .btn.danger.sm{background:transparent;border:1.5px solid var(--err);color:var(--err);box-shadow:none}
+    .btn[aria-busy=true]{opacity:.65;cursor:progress}
+    a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--destaque);outline-offset:2px}
+    header :focus-visible{outline-color:var(--amarelo)}
+    .badge.sky,.pill-mini.free,.pill-mini.audit{color:var(--azul-txt);border-color:var(--azul-txt)}
+    .badge,.pill-mini{font-size:12.5px} .badge{border-width:1.5px}
+    .muted{font-size:14px}
+    .kpi span{font-size:12.5px;text-transform:none;letter-spacing:0} .kpi span .badge{display:inline-block}
+    .kpi .muted,.os-meta,.ms-item .muted{font-size:12.5px}
+    .therm-lbl{font-size:12px} .therm-lbl b{font-size:12px}
+    .kpi strong.txt{font-size:16px}
+    .ring .rl{font-size:13.5px} .ring .rs{font-size:12.5px}
+    .card h2 > span:first-child{flex-wrap:nowrap!important} .badge,.pill-mini{overflow-wrap:normal}
+    .card h2{font-size:18px} .card{box-shadow:0 6px 18px rgba(0,0,0,.14)}
+    table{font-size:14px} th{font-size:12.5px;text-transform:none;letter-spacing:0}
+    .hdr-acts{display:inline-flex;gap:8px;align-items:center}
+    header .badge:empty{display:none}
+    .vazio{display:grid;gap:4px;justify-items:center;text-align:center;padding:22px 14px;border:1.5px dashed var(--border-hi);border-radius:16px;color:var(--muted);font-size:14px}
+    .vazio b{color:var(--text);font-size:15.5px}
+    .aviso{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--warn);border-radius:16px;padding:10px 14px;background:var(--card);color:var(--text);font-size:14px}
+    /* detalhe com um toque */
+    details > summary{list-style:none;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--destaque);cursor:pointer}
+    details > summary::-webkit-details-marker{display:none}
+    details > summary::after{content:"";margin-left:auto;flex:0 0 auto;width:9px;height:9px;margin-right:6px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform .18s}
+    details[open] > summary::after{transform:rotate(225deg)}
+    details.card > summary h2{margin:0;flex:1 1 auto;color:var(--text)}
+    details.card[open] > summary{margin-bottom:12px}
+    .panel.active{animation:entra .18s ease-out}
+    @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+    @media(max-width:680px){
+      header{padding:10px 12px 12px;border-radius:0 0 22px 22px}
+      .hdr-inner{gap:8px;flex-wrap:wrap}
+      .status-row{display:contents}
+      .brand{flex:1 1 130px;min-width:0;order:1;gap:9px} .hdr-acts{order:2;gap:6px} header .tech{order:3;padding:6px 10px} header .badge{order:4;padding:4px 10px;font-size:12.5px}
+      .brand img{width:42px!important;height:42px!important;border-radius:12px!important}
+      .brand h1{font-size:17px;line-height:1.15} .h1x{display:block;font-size:13px;font-weight:700;letter-spacing:0} .h1sep,.brand .sub,.so-pc,header .badge.so-pc{display:none}
+      .hbtn{padding:0 10px;font-size:14px} .avatar{width:36px;height:36px;font-size:14px}
+      .tab{font-size:14px;padding:0 14px}
+      .card{padding:14px} .card h2{font-size:16.5px} .card h2 .ttl,.card h2 > span{min-width:0}
+      .kpi{padding:11px 12px} .card h2 select{flex:1 1 200px} tr:hover td{background:none}
+      .grid:not(.livre) > .kpi:last-child:nth-child(odd){grid-column:1/-1}
+      /* tabela -> cartões: cada linha é um cartão, cada célula leva o nome da coluna */
+      table.cartoes,table.cartoes tbody{display:block;overflow:visible}
+      table.cartoes thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      table.cartoes tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:12px;margin:0 0 10px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(180deg,var(--card2),var(--card))}
+      table.cartoes td{display:block;padding:0;border:0;white-space:normal;overflow-wrap:anywhere;text-align:left!important}
+      table.cartoes td[data-rot]::before{content:attr(data-rot);display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
+      table.cartoes td.larga{grid-column:1/-1} table.cartoes td.titulo{font-size:15.5px;padding-right:44px} table.cartoes td.titulo::before{display:none}
+      table.cartoes.muitas tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} table.cartoes.muitas td{font-size:13.5px} table.cartoes.muitas:not(.compos) td.titulo{grid-column:1/3;padding-right:0}
+      table.cartoes td.pos{position:absolute;top:12px;right:12px;color:var(--muted)} table.cartoes td.pos::before{display:none}
+    }
+    @media(max-width:520px){.kpi strong{font-size:17.5px}}
+    /* ---------- só da coordenação ---------- */
+    #app-content{gap:14px;grid-template-columns:minmax(0,1fr)} #app-content:not(.hidden){display:grid}
+    #app-content > *{min-width:0} .fora{display:none!important}
+    @media(max-width:680px){.hdr-inner::after{content:"";order:3;flex-basis:100%;height:0;margin-top:-8px}}
+    #fleet-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .secnav{width:100%;margin:0;position:sticky;top:0;z-index:20;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:8px 0;scrollbar-width:none}
+    .secnav .tab{flex:0 0 auto;gap:8px} .secnav .n{min-width:22px;padding:1px 6px;border-radius:999px;background:var(--perigo);color:#fff;font-size:12.5px;font-weight:900;text-align:center} .secnav .n:empty{display:none}
+    .filial{display:flex;align-items:center;gap:10px;flex-wrap:wrap} .filial label{font-weight:800} .filial select{flex:1 1 220px;max-width:420px}
+    /* lista "precisa de atenção" */
+    .lista{display:grid;gap:8px}
+    .item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:60px;text-align:left;font:inherit;color:var(--text);cursor:pointer;
+      background:var(--card2);border:1px solid var(--border);border-left:5px solid var(--warn);border-radius:16px;padding:10px 12px}
+    .item.grave{border-left-color:var(--err)} .item.info{border-left-color:var(--azul-txt)}
+    .item:hover{border-color:var(--border-hi)} .item b{display:block;font-size:15.5px} .item .muted{display:block}
+    .item::after{content:"›";font-size:24px;color:var(--muted)} .item .sinal{font-size:20px;width:28px;text-align:center}
+    /* equipe */
+    .chips{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:0 -3px 10px;scrollbar-width:none} .chips .tab{flex:0 0 auto}
+    .tech-grid{align-items:start} .tech{border-left-width:5px;border-radius:18px;padding:14px;box-shadow:none}
+    header .tech{border-left-width:1px} .tech .nome{font-size:16.5px;font-weight:900;overflow-wrap:anywhere} .tech.off{opacity:1}
+    .tech .topo{display:flex;justify-content:space-between;align-items:flex-start;gap:8px} .tech .topo .badge{flex:0 0 auto}
+    .tech .fazendo{margin:8px 0 2px;font-size:15px;font-weight:700} .tech .linha{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+    .tech dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0 0 10px;font-size:14px} .tech dt{color:var(--muted)} .tech dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+    .motivo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;margin-top:10px} .motivo .bar-bg{grid-column:1/-1;margin:0}
+    @media(min-width:1000px){#app-content[data-v=agora]{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start} #app-content[data-v=agora] > .toda{grid-column:1/-1}}
+    @media(max-width:680px){.row-auth{grid-template-columns:1fr} main{margin-top:8px} .secnav{width:calc(100% + 24px);margin:0 -12px;padding:8px 12px;box-shadow:0 8px 14px -10px rgba(0,0,0,.35)} header .badge{max-width:100%}}
   </style>
 </head>
 <body>
@@ -173,15 +264,18 @@
       <div class="brand">
         <img src="../logo.png" width="46" height="46" alt="Assistente OS" style="border-radius:12px;display:block">
         <div>
-          <h1>Assistente <b>OS</b> · Coordenação</h1>
-          <div id="role-sub" class="sub">Acesso restrito por Filial (Coordenador) ou Controle Total (Admin Mestre)</div>
+          <h1>Assistente <b>OS</b><span class="h1x"><span class="h1sep"> · </span>Coordenação</span></h1>
+          <div id="role-sub" class="sub">Entre com o seu código de acesso</div>
         </div>
       </div>
       <div class="status-row">
         <span id="role-badge" class="badge">🔒 Bloqueado</span>
-        <button class="hbtn" onclick="toggleTheme()" id="theme-btn">Tema</button>
-        <button id="btn-refresh" class="hbtn hidden" onclick="loadFleet()">↻ Atualizar</button>
-        <button id="btn-logout" class="hbtn hidden" onclick="logout()">Sair</button>
+        <span id="last-sync" class="badge"></span>
+        <span class="hdr-acts">
+          <button class="hbtn" onclick="toggleTheme()" id="theme-btn">Tema</button>
+          <button id="btn-refresh" class="hbtn hidden" onclick="loadFleet(false,true)" aria-label="Atualizar" title="Atualizar"><span aria-hidden="true">↻</span><span class="so-pc">Atualizar</span></button>
+          <button id="btn-logout" class="hbtn hidden" onclick="logout()">Sair</button>
+        </span>
       </div>
     </div>
   </header>
@@ -189,66 +283,85 @@
   <main>
     <!-- Login Gate -->
     <div id="auth-card" class="card">
-      <h2>🔐 Entrar na Central de Coordenação</h2>
-      <p class="muted" style="margin-top:0">Digite o seu <strong>Código de Coordenador de Filial</strong> (fornecido pelo administrador) ou o <strong>Código Mestre</strong>.</p>
+      <h2>🔐 Entrar na coordenação</h2>
+      <p class="muted" style="margin-top:0"><label for="inp-code">Seu <strong>código de coordenador</strong> ou o <strong>código mestre</strong>.</label></p>
       <div class="row-auth">
-        <input id="inp-code" type="password" placeholder="Seu Código de Acesso..." onkeydown="if(event.key==='Enter') login()" />
-        <button class="btn" onclick="login()">🔓 Entrar</button>
+        <input id="inp-code" type="password" placeholder="Código de acesso" autocomplete="off" onkeydown="if(event.key==='Enter') login()" />
+        <button id="btn-entrar" class="btn" onclick="login()">Entrar</button>
       </div>
-      <div id="auth-msg"></div>
+      <div id="auth-msg" role="status"></div>
     </div>
 
     <!-- Dashboard Content (hidden until authenticated!) -->
-    <div id="app-content" class="hidden" style="display:grid;gap:14px;grid-template-columns:minmax(0,1fr)">
-      <div class="secnav" role="navigation" aria-label="Seções">
-        <a href="#sec-equipe">Equipe</a><a href="#sec-gargalos">Gargalos</a><a href="#sec-funil">Funil</a><a href="#sec-frota">Frota e QR</a>
-        <a href="#sec-qr">Pré-chamados</a><a href="#sec-erros">Erros</a><a href="#sec-admin" class="admin-only">Admin</a>
-      </div>
+    <div id="app-content" class="hidden" data-v="agora">
+      <nav class="secnav toda" style="max-width:none" aria-label="Seções">
+        <button class="tab active" aria-current="page" data-ir="agora" onclick="irPara('agora')">Agora <span id="n-atencao" class="n"></span></button>
+        <button class="tab" data-ir="equipe" onclick="irPara('equipe')">Equipe</button>
+        <button class="tab" data-ir="resultado" onclick="irPara('resultado')">Resultado</button>
+        <button class="tab" data-ir="clientes" onclick="irPara('clientes')">Clientes</button>
+        <button class="tab" data-ir="app" onclick="irPara('app')">Saúde do app</button>
+        <button class="tab admin-only" data-ir="admin" onclick="irPara('admin')">Cadastros</button>
+      </nav>
+      <div id="sync-warn" class="aviso toda hidden" role="status"><span id="sync-warn-txt"></span><button class="btn secondary" onclick="loadFleet(false,true)">Tentar de novo</button></div>
       <!-- Master-Only Branch Filter Bar -->
-      <div id="master-bar" class="card master hidden">
-        <h2>
-          <span>👑 Controle Supremo — Todas as Filiais</span>
-          <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <select id="branch-filter" style="width:auto;min-width:220px" onchange="loadFleet()">
-              <option value="">🌎 Todas as Filiais</option>
-            </select>
-          </span>
-        </h2>
-        <div class="muted">Você tem visão total de todas as filiais, logs de erro da frota e cadastro exclusivo de coordenadores.</div>
+      <div id="master-bar" class="filial toda hidden">
+        <label for="branch-filter">Filial</label>
+        <select id="branch-filter" onchange="loadFleet(false,true)">
+          <option value="">🌎 Todas as Filiais</option>
+        </select>
       </div>
 
-      <div class="card">
+      <div class="card" data-view="agora" id="sec-atencao">
+        <h2>🚨 Precisa de atenção</h2>
+        <div id="atencao" class="lista"></div>
+      </div>
+
+      <div class="card" data-view="agora">
         <h2 id="kpi-title">📊 Resumo da Equipe ao Vivo</h2>
         <div id="fleet-rings" class="hero" style="margin-bottom:14px"></div>
         <div id="fleet-kpis" class="grid"></div>
       </div>
 
-      <div class="card" id="sec-fechamento-15">
-        <h2>📆 Radar de Fechamento da Folha (Ciclo 16 → 15) &amp; Ranking de Remuneração</h2>
+      <!-- Só o mestre, com "Todas as Filiais": some por filial os mesmos números que já vêm por técnico -->
+      <div class="card toda hidden" data-view="agora" id="sec-filiais">
+        <h2>🏢 Filiais agora</h2>
+        <div id="filiais-table"></div>
+      </div>
+
+      <div class="card toda" data-view="agora" id="sec-gargalos">
+        <h2>⛔ O que está parado</h2>
+        <div id="bottleneck-box"></div>
+      </div>
+
+      <div class="card" id="sec-fechamento-15" data-view="resultado">
+        <h2>📆 Fechamento da folha e ranking</h2>
         <div id="cycle15-banner" style="margin-bottom:12px"></div>
-        <div id="cycle15-ranking" style="overflow-x:auto"></div>
+        <div id="cycle15-ranking"></div>
       </div>
 
-      <div class="card" id="sec-equipe">
-        <div id="fleet-chart" style="margin-bottom:14px"></div>
+      <div class="card" data-view="resultado"><div id="fleet-chart"></div></div>
+      <div id="roi-panel" data-view="resultado" style="display:none"></div>
+      <div id="voice-health" data-view="app" style="display:none"></div>
+
+      <div class="card" id="sec-equipe" data-view="equipe">
         <h2 id="grid-title">👷 Técnicos da Filial</h2>
+        <input id="tech-busca" type="search" aria-label="Buscar técnico, OS ou crachá" placeholder="Buscar técnico, OS ou crachá" style="margin-bottom:10px" oninput="renderTechGrid()" />
+        <div id="tech-chips" class="chips" role="group" aria-label="Filtrar por situação"></div>
         <div id="tech-grid" class="tech-grid"></div>
-        <div id="roi-panel" style="display:none;margin-top:18px"></div>
-        <div id="voice-health" style="display:none;margin-top:18px"></div>
       </div>
 
-      <!-- Enterprise: Bottlenecks Map ("Dinheiro Evaporado") -->
-      <div class="card" id="sec-gargalos">
-        <h2>💸 Mapa de Gargalos &amp; Produtividade em Tempo Real</h2>
-        <div id="bottleneck-box" class="grid"></div>
+      <!-- Enterprise: Incoming QR Code Self-Service Requests -->
+      <div class="card" id="sec-qr" data-view="clientes">
+        <h2>📱 Pré-chamados dos clientes (QR da cabine)</h2>
+        <div id="qr-req-table" style="overflow-x:auto"></div>
       </div>
 
       <!-- Enterprise: Opportunities Funnel & Entressafra Campaign -->
-      <div class="card" id="sec-funil">
+      <div class="card" id="sec-funil" data-view="clientes">
         <h2>
-          <span>💰 Funil de Oportunidades (Checklists IA) &amp; Campanha de Entressafra</span>
+          <span>💰 Oportunidades (Checklists IA)</span>
           <span style="display:flex;gap:8px;flex-wrap:wrap">
-            <select id="opp-filter" style="width:auto" onchange="renderEnterprisePanels()">
+            <select id="opp-filter" aria-label="Filtrar oportunidades" style="width:auto" onchange="renderEnterprisePanels()">
               <option value="ALL">Todos os status</option>
               <option value="AUTORIZADO_CLIENTE">✅ Autorizados pelo Cliente</option>
               <option value="NOVO">🆕 Novos Levantamentos</option>
@@ -261,54 +374,47 @@
       </div>
 
       <!-- Enterprise: Live Machine Fleet Registry & QR Code Stickers -->
-      <div class="card" id="sec-frota">
-        <h2>🚜 Prontuário Vivo da Frota, Janela de Revisão &amp; Etiqueta QR Code da Cabine</h2>
-        <p class="muted" style="margin-top:0">Ordenado pelas máquinas mais próximas da próxima revisão de 500h. Gere a etiqueta QR Code para colar na cabine — o cliente abre pré-chamado direto sem instalar app!</p>
+      <div class="card" id="sec-frota" data-view="clientes">
+        <h2>🚜 Máquinas e revisões</h2>
+        <p class="muted" style="margin-top:0">As mais perto da revisão de 500 h vêm primeiro. A etiqueta QR vai na cabine: o cliente abre o pré-chamado sem instalar nada.</p>
         <div id="fleet-registry-table" style="overflow-x:auto"></div>
       </div>
 
-      <!-- Enterprise: Incoming QR Code Self-Service Requests -->
-      <div class="card" id="sec-qr">
-        <h2>📱 Pré-Chamados via QR Code na Cabine (Autoatendimento do Produtor)</h2>
-        <div id="qr-req-table" style="overflow-x:auto"></div>
+      <!-- Master-Only Devices Approval & Token Reset (v3.5.1) -->
+      <div id="device-mgmt-card" class="card hidden" data-view="admin">
+        <h2>
+          <span>📱 Aparelhos</span>
+          <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span id="device-pending-badge" class="badge warn hidden">0 pendente(s)</span>
+            <button class="btn secondary sm" onclick="loadDevices()">🔄 Atualizar Lista</button>
+          </span>
+        </h2>
+        <details data-k="ajuda-aparelhos"><summary>Como funciona</summary><p class="muted" style="margin-top:0">Apenas aparelhos <strong>Aprovados</strong> podem sincronizar ou usar recursos autenticados. Em caso de reinstalação ou troca de celular, clique em <strong>Redefinir token</strong> — o próximo login vincula o novo token já aprovado somente se o crachá bater.</p></details>
+        <div id="device-msg"></div>
+        <div id="device-table" style="margin-top:10px;overflow-x:auto"></div>
       </div>
 
       <!-- Master-Only Dynamic Branches Management -->
-      <div id="sec-admin"></div>
-      <div id="branch-mgmt-card" class="card hidden">
-        <h2>🗺️ Gestão de Filiais (Atualiza Automaticamente no App de Todos!)</h2>
-        <p class="muted" style="margin-top:0">Cadastre novas filiais aqui — elas aparecem imediatamente na lista de seleção do cadastro dos técnicos, <strong>sem precisar atualizar o APK</strong>.</p>
+      <div id="branch-mgmt-card" class="card hidden" data-view="admin">
+        <h2>🗺️ Filiais</h2>
+        <p class="muted" style="margin-top:0">A filial nova aparece na hora no cadastro dos técnicos, sem atualizar o app.</p>
         <div class="row-auth" style="margin-bottom:10px">
-          <input id="b-name" placeholder="Nova Filial (ex: LV - Luís Eduardo Magalhães)" />
+          <input id="b-name" aria-label="Nome da nova filial" placeholder="Nova Filial (ex: LV - Luís Eduardo Magalhães)" />
           <button class="btn" onclick="saveBranch()">+ Adicionar Filial</button>
         </div>
         <div id="branch-msg"></div>
         <div id="branch-list" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>
       </div>
 
-      <!-- Master-Only Devices Approval & Token Reset (v3.5.1) -->
-      <div id="device-mgmt-card" class="card hidden">
-        <h2>
-          <span>📱 Aparelhos (Aprovação &amp; Redefinição de Token)</span>
-          <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <span id="device-pending-badge" class="badge warn hidden">0 pendente(s)</span>
-            <button class="btn secondary sm" onclick="loadDevices()">🔄 Atualizar Lista</button>
-          </span>
-        </h2>
-        <p class="muted" style="margin-top:0">Apenas aparelhos <strong>Aprovados</strong> podem sincronizar ou usar recursos autenticados. Em caso de reinstalação ou troca de celular, clique em <strong>Redefinir token</strong> — o próximo login vincula o novo token já aprovado somente se o crachá bater.</p>
-        <div id="device-msg"></div>
-        <div id="device-table" style="margin-top:10px;overflow-x:auto"></div>
-      </div>
-
       <!-- Master-Only Coordinator Management -->
-      <div id="coord-mgmt-card" class="card hidden">
-        <h2>👑 Gestão de Coordenadores por Filial (Exclusivo Admin Mestre)</h2>
-        <p class="muted" style="margin-top:0">Cadastre cada coordenador vinculado à sua filial exata. Ele verá <strong>somente</strong> os técnicos daquela filial e não poderá ver outras filiais.</p>
+      <div id="coord-mgmt-card" class="card hidden" data-view="admin">
+        <h2>👑 Coordenadores</h2>
+        <p class="muted" style="margin-top:0">Cada coordenador vê <strong>somente</strong> os técnicos da filial dele.</p>
         <div class="row-coord" style="margin-bottom:12px">
-          <input id="c-name" placeholder="Nome do Coordenador (ex: João Silva)" />
-          <input id="c-branch" placeholder="Filial exata (ex: LV - Roda Velha)" list="branches-datalist" />
+          <input id="c-name" aria-label="Nome do coordenador" placeholder="Nome do Coordenador (ex: João Silva)" />
+          <input id="c-branch" aria-label="Filial do coordenador" placeholder="Filial exata (ex: LV - Roda Velha)" list="branches-datalist" />
           <datalist id="branches-datalist"></datalist>
-          <input id="c-code" placeholder="Código de acesso" />
+          <input id="c-code" aria-label="Código de acesso do coordenador" placeholder="Código de acesso" />
           <button class="btn secondary" onclick="genCoordCode()">🎲 Gerar</button>
           <button class="btn" onclick="saveCoordinator()">+ Cadastrar</button>
         </div>
@@ -316,52 +422,53 @@
         <div id="coord-table" style="margin-top:10px;overflow-x:auto"></div>
       </div>
 
-      <div class="card" id="sec-erros">
+      <div class="card" id="sec-erros" data-view="app">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-          <h2 style="margin:0">🐞 Central de Erros, Crashes &amp; Auditoria do Piloto</h2>
-          <select id="log-filter" aria-label="Categoria" style="width:auto;padding:7px 10px;font-size:12px" onchange="renderPilotLogs()">
+          <h2 style="margin:0">🐞 Erros e travamentos do app</h2>
+          <select id="log-filter" aria-label="Categoria" style="width:auto" onchange="LOG_MAX=20;renderPilotLogs()">
             <option value="ALL">Todos os eventos</option>
-            <option value="FATAL">🔴 Somente Crashes Fatais</option>
+            <option value="FATAL">🔴 Travamentos graves</option>
             <option value="DIAG">📡 Diagnósticos Manuais</option>
-            <option value="VOICE">🎙️ Voz &amp; Modo Offline</option>
+            <option value="VOICE">🎙️ Voz e sem internet</option>
             <option value="ERROR">🟠 Erros / Falhas / Acessibilidade</option>
           </select>
         </div>
         <!-- Filter Controls (Master-Only) -->
-        <div id="log-filters" class="card hidden" style="margin-top:12px">
-          <h3 style="margin:0 0 8px;font-size:14px">🔍 Filtrar logs detalhadamente</h3>
-          <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">
-            <input type="date" id="log-date-from" style="width:auto" title="Data início" />
-            <input type="date" id="log-date-to" style="width:auto" title="Data fim" />
-            <select id="log-technician-filter" style="width:auto">
+        <div id="log-filters" class="hidden" style="margin-bottom:12px">
+          <details data-k="filtros-log"><summary>Mais filtros (data, técnico, versão, filial)</summary>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <input type="date" id="log-date-from" style="width:auto" title="Data início" aria-label="Data início" />
+            <input type="date" id="log-date-to" style="width:auto" title="Data fim" aria-label="Data fim" />
+            <select id="log-technician-filter" aria-label="Técnico" style="width:auto">
               <option value="">Técnico qualquer</option>
             </select>
-            <select id="log-version-filter" style="width:auto">
+            <select id="log-version-filter" aria-label="Versão" style="width:auto">
               <option value="">Versão qualquer</option>
             </select>
-            <select id="log-branch-filter" style="width:auto">
+            <select id="log-branch-filter" aria-label="Filial do registro" style="width:auto">
               <option value="">Filial qualquer</option>
             </select>
             <button class="btn sm" onclick="applyLogFilters()">Aplicar</button>
             <button class="btn secondary sm" onclick="resetLogFilters()">Limpar</button>
-          </div>
-          <p id="log-coverage" class="muted" style="margin:0;font-size:12px">Filtrando: todos os eventos</p>
+          </div></details>
+          <p id="log-coverage" class="muted" style="margin:0">Filtrando: todos os eventos</p>
         </div>
         <div id="log-kpis" class="kpi-grid" style="margin-bottom:12px"></div>
         <div id="fleet-logs" style="overflow-x:auto"></div>
       </div>
 
       <!-- Master-Only Change Password -->
-      <div id="master-sec-card" class="card hidden">
-        <h2>🔐 Alterar Senha do Admin Mestre</h2>
+      <div id="master-sec-card" class="card hidden" data-view="admin">
+        <h2>🔐 Senha do Admin Mestre</h2>
         <div class="row-auth">
-          <input id="new-master-code" type="password" placeholder="Novo Código Mestre (mín. 6 caracteres)" />
+          <input id="new-master-code" type="password" autocomplete="new-password" aria-label="Novo código mestre" placeholder="Novo Código Mestre (mín. 6 caracteres)" />
           <button class="btn secondary" onclick="changeMasterCode()">Salvar Novo Código</button>
         </div>
         <div id="sec-msg"></div>
       </div>
     </div>
   </main>
+  <div id="toast" role="status"></div>
 
   <script>
     const SB_URL = 'https://yphwlsjgdkgjrnctrcyh.supabase.co';
@@ -386,7 +493,7 @@
     // ===== v3.6: tema claro/escuro (sem CDN) =====
     (function(){ const q=new URLSearchParams(location.search).get('tema'); if(q) localStorage.setItem('simova_theme', q==='escuro'?'dark':q==='claro'?'light':'auto'); })();
     function applyTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; if(m==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',m);
-      const b=document.getElementById('theme-btn'); if(b) b.textContent = m==='auto'?'Tema: auto':(m==='light'?'Tema: claro':'Tema: escuro'); }
+      const b=document.getElementById('theme-btn'); if(b) { const n = m==='auto'?'Tema: auto':(m==='light'?'Tema: claro':'Tema: escuro'); b.innerHTML = `<span aria-hidden="true">${m==='auto'?'🌓':(m==='light'?'☀️':'🌙')}</span><span class="so-pc">${n}</span>`; b.setAttribute('aria-label', n + '. Tocar para trocar'); b.title = n; } }
     function toggleTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; localStorage.setItem('simova_theme', m==='auto'?'light':(m==='light'?'dark':'auto')); applyTheme(); }
     applyTheme();
     // ===== v4: gráficos e anéis em SVG (sem biblioteca, sem internet) =====
@@ -474,8 +581,56 @@
       });
     }
     // títulos criados depois (ROI, voz...) também ganham a bolha
-    new MutationObserver(()=>decorarTitulos()).observe(document.documentElement, {childList:true, subtree:true});
+    new MutationObserver(()=>{ decorarTitulos(); rotularTabelas(); }).observe(document.documentElement, {childList:true, subtree:true});
     const hms = s => { const x=Math.max(0,Math.floor(s||0)); return [Math.floor(x/3600),Math.floor((x%3600)/60),x%60].map(v=>String(v).padStart(2,'0')).join(':'); };
+
+    // ===== v5: detalhe com um toque e tabela que vira cartão no celular =====
+    // A tela se redesenha sozinha; o que a pessoa abriu continua aberto (guardado só na memória).
+    const ABERTOS = new Set();
+    const det = k => `data-k="${esc(k)}"${ABERTOS.has(String(k)) ? ' open' : ''}`;
+    document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if(!k) return; if(e.target.open) ABERTOS.add(k); else ABERTOS.delete(k); }, true);
+    // Redesenha sem perder o foco de quem usa teclado ou leitor de tela
+    function mantendoFoco(desenhar){
+      const a = document.activeElement, k = a && a.tagName === 'SUMMARY' && a.parentElement.dataset.k;
+      desenhar();
+      if(k){ const d = [...document.querySelectorAll('details[data-k]')].find(x => x.dataset.k === k); if(d) d.querySelector('summary').focus({preventScroll:true}); }
+    }
+    const vazio = (titulo, texto) => `<div class="vazio"><b>${esc(titulo)}</b>${esc(texto)}</div>`;
+    function rotularTabelas(){
+      document.querySelectorAll('table:not(.cartoes)').forEach(t=>{
+        const cab = [...t.querySelectorAll('thead th')].map(h=>h.textContent.trim()); if(!cab.length) return;
+        t.querySelectorAll('tbody tr').forEach(tr=>{
+          let titulo = false;
+          [...tr.cells].forEach((td,i)=>{
+            const txt = td.textContent.trim();
+            if(td.colSpan > 1){ td.className += ' larga'; return; }
+            if(!titulo && /^\d+º$/.test(txt)){ td.classList.add('pos'); t.classList.add('compos'); return; }
+            if(cab[i]) td.dataset.rot = cab[i];
+            if(!titulo){ td.classList.add('titulo','larga'); titulo = true; }
+            else if(txt.length > 26 || td.querySelector('button,select') || (txt.length > 8 && /\s/.test(txt) && td.querySelector('.badge,.pill-mini'))) td.classList.add('larga');
+          });
+        });
+        t.classList.add('cartoes'); if(cab.length > 6) t.classList.add('muitas');
+      });
+    }
+    let _toastH = 0;
+    function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(_toastH); _toastH = setTimeout(()=>t.style.display = 'none', 4200); }
+    // Seções viram telas. O endereço antigo (#sec-frota etc.) continua funcionando.
+    function irPara(tela, alvo){
+      if(tela === 'admin' && CURRENT_ROLE !== 'MASTER') tela = 'agora';
+      const raiz = document.getElementById('app-content'); raiz.dataset.v = tela;
+      raiz.querySelectorAll(':scope > [data-view]').forEach(e => e.classList.toggle('fora', e.dataset.view !== tela));
+      raiz.querySelectorAll('[data-ir]').forEach(b => { const sim = b.dataset.ir === tela; b.classList.toggle('active', sim); if(sim){ b.setAttribute('aria-current','page'); b.scrollIntoView({block:'nearest', inline:'center'}); } else b.removeAttribute('aria-current'); });
+      const nav = raiz.querySelector('.secnav'), e = alvo && document.getElementById(alvo);
+      if(e) window.scrollTo(0, e.getBoundingClientRect().top + scrollY - nav.offsetHeight - 8);
+      else if(nav.getBoundingClientRect().top <= 0) window.scrollTo(0, raiz.offsetTop);
+    }
+    function irPeloEndereco(){
+      const id = location.hash.slice(1), e = id && document.getElementById(id);
+      if(id === 'sec-admin') return irPara('admin');
+      if(e && e.dataset.view) irPara(e.dataset.view, id);
+    }
+    window.addEventListener('hashchange', irPeloEndereco);
 
     let ACCESS_CODE = sessionStorage.getItem('os_coord_code') || '';
     let CURRENT_ROLE = '';
@@ -505,6 +660,11 @@
     function logout(){
       fleetRead++;
       ACCESS_CODE = '';
+      ENT_DATA = { opportunities: [], fleet: [], qr_requests: [] }; ENT_STATE = 'carregando'; PENDENTES = 0; LAST_OK = 0; FILTRO_TEC = 'todos';
+      document.getElementById('tech-busca').value = '';
+      document.getElementById('last-sync').textContent = '';
+      document.getElementById('sync-warn').classList.add('hidden');
+      irPara('agora');
       CURRENT_ROLE = '';
       LAST_LOGS = [];
       LAST_TECHS = [];
@@ -528,18 +688,21 @@
       }
       const cov = document.getElementById('log-coverage');
       if(cov) cov.textContent = 'Filtrando: todos os eventos';
-      for(const id of ['fleet-logs','log-kpis']){
+      for(const id of ['fleet-logs','log-kpis','atencao','tech-grid','tech-chips','filiais-table','fleet-chart','cycle15-ranking','roi-panel','voice-health','opp-table','opp-kpis','fleet-registry-table','qr-req-table','device-table','coord-table','branch-list']){
         const el = document.getElementById(id);
         if(el) el.innerHTML = '';
       }
     }
 
-    async function loadFleet(fromLogin){
+    let ENT_LIDO = 0, ENT_FILIAL = null;
+    async function loadFleet(fromLogin, manual){
+      if(fromLogin || manual) PESADO_LIDO = 0;
       const readId = ++fleetRead;
       if(!ACCESS_CODE) return;
       const filterEl = document.getElementById('branch-filter');
       const branchFilter = CURRENT_ROLE === 'MASTER' && filterEl ? filterEl.value : '';
       if(fromLogin) setMsg('auth-msg', '⏳ Verificando credenciais...', false);
+      const btns = [document.getElementById('btn-entrar'), document.getElementById('btn-refresh')]; btns.forEach(b=>b.setAttribute('aria-busy','true'));
       try{
         const data = await rpc('get_fleet_dashboard', { p_access_code: ACCESS_CODE, p_branch_filter: branchFilter });
         if(readId !== fleetRead) return;
@@ -561,8 +724,8 @@
         rb.className = 'badge ' + (isMaster ? 'master' : 'ok');
         rb.textContent = isMaster ? '👑 ADMIN MESTRE' : `🧭 ${data.owner_name} · ${data.branch}`;
         document.getElementById('role-sub').textContent = isMaster
-          ? 'Acesso Total: todas as filiais, gestão de coordenadores e logs da frota'
-          : `Filial autorizada: ${data.branch} (dados de outras filiais bloqueados)`;
+          ? 'Todas as filiais'
+          : `Só a filial ${data.branch}`;
 
         document.getElementById('master-bar').classList.toggle('hidden', !isMaster);
         document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden', !isMaster));
@@ -584,14 +747,31 @@
           loadDevices();
         }
 
-        document.getElementById('kpi-title').textContent = `📊 Resumo ao Vivo — ${data.branch}`;
+        document.getElementById('kpi-title').textContent = `📊 Equipe agora — ${data.branch}`;
         document.getElementById('grid-title').textContent = `👷 Técnicos (${data.branch})`; delete document.getElementById('grid-title').dataset.deco; delete document.getElementById('kpi-title').dataset.deco;
-        renderFleet(data.technicians || [], data.logs || [], isMaster);
-        loadEnterpriseData(branchFilter);
+        const primeira = !LAST_OK;
+        // Aparelho falso dos testes do PC não é da frota.
+        const logs = (data.logs || []).filter(l=>!/robolectric/i.test(typeof l.payload_json === 'string' ? l.payload_json : JSON.stringify(l.payload_json||'')));
+        mantendoFoco(()=>renderFleet(data.technicians || [], logs, isMaster));
+        LAST_OK = Date.now();
+        document.getElementById('last-sync').textContent = 'Atualizado às ' + new Date(LAST_OK).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+        document.getElementById('sync-warn').classList.add('hidden');
+        if(primeira){ irPara('agora'); irPeloEndereco(); setMsg('auth-msg','',false); }
+        // Oportunidades, máquinas e QR mudam pouco: na atualização automática, a cada 5 minutos.
+        if(primeira || fromLogin || manual || branchFilter !== ENT_FILIAL || Date.now()-ENT_LIDO > 300000) loadEnterpriseData(branchFilter);
       }catch(e){
         if(readId !== fleetRead) return;
+        // Queda de internet com a tela já aberta: mantém os últimos números e avisa.
+        // Acesso negado (401/403) continua saindo na hora.
+        if(LAST_OK && !/HTTP 40[13]/.test(e.message)){
+          document.getElementById('sync-warn-txt').textContent = 'Sem conexão com a nuvem. Você está vendo os números das ' + new Date(LAST_OK).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) + '.';
+          document.getElementById('sync-warn').classList.remove('hidden');
+          return;
+        }
         logout();
         setMsg('auth-msg', '❌ Erro ao conectar na nuvem: ' + e.message, true);
+      } finally {
+        if(readId === fleetRead || !ACCESS_CODE) ['btn-entrar','btn-refresh'].forEach(id=>document.getElementById(id).removeAttribute('aria-busy'));
       }
     }
 
@@ -599,12 +779,26 @@
     async function loadEnterpriseData(branchFilter){
       try{
         const ent = await rpc('get_enterprise_data', { p_access_code: ACCESS_CODE, p_branch_filter: branchFilter || '' });
-        if(ent && ent.ok){
-          ENT_DATA = ent;
-          renderEnterprisePanels();
-        }
-      }catch(_){}
+        if(!ACCESS_CODE) return;
+        if(ent && ent.ok){ ENT_DATA = ent; ENT_STATE = 'ok'; ENT_LIDO = Date.now(); ENT_FILIAL = branchFilter || ''; }
+        else if(ENT_STATE !== 'ok') ENT_STATE = 'erro';
+      }catch(_){ if(ENT_STATE !== 'ok') ENT_STATE = 'erro'; }
+      if(!ACCESS_CODE) return;
+      mantendoFoco(renderEnterprisePanels);
+      renderAtencao();
     }
+    let ENT_STATE = 'carregando', PENDENTES = 0, LAST_OK = 0, FILTRO_TEC = 'todos', LOG_MAX = 20;
+    const filialEscolhida = () => CURRENT_ROLE === 'MASTER' ? (document.getElementById('branch-filter')||{}).value || '' : '';
+    // Enquanto não chegou ou quando falhou, a tela diz isso em vez de parecer "sem nada"
+    function vazioNuvem(titulo, texto){
+      if(ENT_STATE === 'carregando') return vazio('Carregando…', 'Buscando na nuvem.');
+      if(ENT_STATE === 'erro') return `<div class="vazio"><b>Não deu para carregar</b>Pode ser a internet.<button class="btn secondary" onclick="loadEnterpriseData(filialEscolhida())">Tentar de novo</button></div>`;
+      return vazio(titulo, texto);
+    }
+    const SITUACAO = {EM_TMO:'Produzindo', EM_PARADA:'Parado', DESLOCAMENTO:'Em deslocamento', FECHADO:'Boletim fechado'};
+    const ROT_STATUS = {NOVO:'Novo', ORCADO:'Orçado', ENVIADO_CLIENTE:'Enviado ao cliente', AUTORIZADO_CLIENTE:'Autorizado pelo cliente', ENTRESSAFRA:'Entressafra', OS_ABERTA:'OS aberta', PERDIDO:'Perdido', ABERTO:'Aberto', EM_ATENDIMENTO:'Em atendimento', CONCLUIDO:'Concluído'};
+    const oppParada = o => o.status==='NOVO' && Number(o.immediate_count||0)>0 && (Date.now() - new Date(o.created_at).getTime()) / 3600000 >= 48;
+    const revisaoPerto = m => Number(m.hours_to_next_service||500) <= 120;
 
     function renderEnterprisePanels(){
       const opps = ENT_DATA.opportunities || [];
@@ -626,27 +820,26 @@
       document.getElementById('opp-table').innerHTML = filteredOpps.length ? `
         <table><thead><tr><th>Cliente / Máquina</th><th>Filial / Técnico</th><th>Urgências</th><th>Valor Est.</th><th>Status</th><th>Ações</th></tr></thead><tbody>
         ${filteredOpps.map(o=>{
-          const hrsOld = (Date.now() - new Date(o.created_at).getTime()) / 3600000;
-          const staleImm = o.status==='NOVO' && Number(o.immediate_count||0)>0 && hrsOld>=48;
+          const staleImm = oppParada(o);
           const clientUrl = `https://mastertecrv255-lab.github.io/assistente-os/cliente/?id=${encodeURIComponent(o.public_token)}`;
           return `<tr>
-            <td><strong>${esc(o.client_name||'Produtor')}</strong><div class="muted">🚜 ${esc(o.machine_model||'—')} · Chassi: ${esc(o.serial_number||'—')}</div>${o.customer_note?`<div style="color:var(--ok);font-size:11px">💬 Cliente: ${esc(o.customer_note)}</div>`:''}</td>
+            <td><strong>${esc(o.client_name||'Produtor')}</strong><div class="muted">🚜 ${esc(o.machine_model||'—')} · Chassi: ${esc(o.serial_number||'—')}</div>${o.customer_note?`<div style="color:var(--ok);font-size:13px">💬 Cliente: ${esc(o.customer_note)}</div>`:''}</td>
             <td>📍 ${esc(o.branch_name||'—')}<div class="muted">${esc(o.technician_name||'—')}</div></td>
-            <td>🔴${o.immediate_count||0} 🟠${o.short_term_count||0} 🟡${o.long_term_count||0}${staleImm?'<div class="badge err" style="margin-top:3px">⚠️ +48h sem retorno</div>':''}</td>
+            <td><span title="Imediatas">🔴 ${o.immediate_count||0}</span> <span title="Curto prazo">🟠 ${o.short_term_count||0}</span> <span title="Longo prazo">🟡 ${o.long_term_count||0}</span>${staleImm?'<div class="badge err" style="margin-top:3px">⚠️ +48h sem retorno</div>':''}</td>
             <td><strong>${brl(o.estimated_value_brl)}</strong></td>
-            <td><select style="width:auto;padding:5px 7px;font-size:11.5px" onchange="runAct(${act(changeOppStatus, o.id)},this.value)">
-              ${['NOVO','ORCADO','ENVIADO_CLIENTE','AUTORIZADO_CLIENTE','ENTRESSAFRA','OS_ABERTA','PERDIDO'].map(st=>`<option value="${st}" ${o.status===st?'selected':''}>${st}</option>`).join('')}
+            <td><select aria-label="Status de ${esc(o.client_name||'Produtor')}" onchange="runAct(${act(changeOppStatus, o.id)},this.value)">
+              ${['NOVO','ORCADO','ENVIADO_CLIENTE','AUTORIZADO_CLIENTE','ENTRESSAFRA','OS_ABERTA','PERDIDO'].map(st=>`<option value="${st}" ${o.status===st?'selected':''}>${ROT_STATUS[st]}</option>`).join('')}
             </select></td>
-            <td><button class="btn secondary sm" onclick="runAct(${act(u=>navigator.clipboard.writeText(u).then(()=>alert('✅ Link interativo do cliente copiado! Mande no WhatsApp para ele aprovar em 1 clique.')), clientUrl)})">🔗 Link Cliente</button></td>
+            <td><button class="btn secondary sm" onclick="runAct(${act(u=>navigator.clipboard.writeText(u).then(()=>toast('Link do cliente copiado. É só colar no WhatsApp.')), clientUrl)})">🔗 Link Cliente</button></td>
           </tr>`;
-        }).join('')}</tbody></table>` : '<p class="muted">Nenhuma oportunidade neste filtro ainda. Assim que um técnico finalizar um Checklist IA no app, ele aparece aqui automaticamente!</p>';
+        }).join('')}</tbody></table>` : vazioNuvem('Nenhuma oportunidade aqui', 'Quando um técnico terminar um Checklist IA, ele aparece aqui.');
 
       const fleet = ENT_DATA.fleet || [];
       document.getElementById('fleet-registry-table').innerHTML = fleet.length ? `
         <table><thead><tr><th>Chassi / Máquina</th><th>Cliente / Fazenda</th><th>Horímetro</th><th>Próxima Revisão</th><th>Ações</th></tr></thead><tbody>
         ${fleet.map(m=>{
           const rem = Number(m.hours_to_next_service||500);
-          const soon = rem <= 120;
+          const soon = revisaoPerto(m);
           return `<tr>
             <td><strong>${esc(m.serial_number)}</strong><div class="muted">🚜 ${esc(m.machine_model||'—')} · ${esc(m.branch_name||'—')}</div></td>
             <td><strong>${esc(m.client_name||'—')}</strong><div class="muted">${esc(m.property_name||'—')}</div></td>
@@ -654,39 +847,94 @@
             <td><span class="badge ${soon?'warn':'ok'}">${soon?'🔔 ':'✅ '}Faltam ${fmt(rem,0)}h (p/ ${fmt(m.next_service_hours,0)}h)</span></td>
             <td><button class="btn secondary sm" onclick="runAct(${act(printQrSticker, m.serial_number, m.machine_model||'', m.branch_name||'', m.client_name||'', m.property_name||'')})">🖨️ Etiqueta QR</button></td>
           </tr>`;
-        }).join('')}</tbody></table>` : '<p class="muted">Nenhuma máquina registrada no prontuário ainda (registrado automaticamente a cada Checklist IA com Chassi/PIN).</p>';
+        }).join('')}</tbody></table>` : vazioNuvem('Nenhuma máquina ainda', 'A máquina entra sozinha quando o técnico faz um Checklist IA com o chassi.');
 
       const qrs = ENT_DATA.qr_requests || [];
       document.getElementById('qr-req-table').innerHTML = qrs.length ? `
         <table><thead><tr><th># / Urgência</th><th>Cliente / Máquina</th><th>Relato / Código DTC</th><th>Status</th></tr></thead><tbody>
         ${qrs.map(q=>`<tr>
-          <td><strong>#${q.id}</strong><div class="badge ${q.urgency==='CRITICA'?'err':'warn'}">${esc(q.urgency)}</div></td>
+          <td><strong>#${q.id}</strong> <div class="badge ${q.urgency==='CRITICA'?'err':'warn'}">${esc(q.urgency)}</div></td>
           <td><strong>${esc(q.client_name||'Produtor')}</strong> ${esc(q.client_phone||'')}<div class="muted">🚜 ${esc(q.machine_model||'—')} · Chassi: ${esc(q.serial_number||'—')} · Hor: ${esc(q.horimetro||'—')}</div></td>
           <td>${esc(q.dtc_or_symptom)}</td>
-          <td><select style="width:auto;padding:5px 7px;font-size:11.5px" onchange="runAct(${act(changeQrStatus, q.id)},this.value)">
-            ${['ABERTO','EM_ATENDIMENTO','CONCLUIDO'].map(st=>`<option value="${st}" ${q.status===st?'selected':''}>${st}</option>`).join('')}
+          <td><select aria-label="Status do pré-chamado ${esc(q.id)}" onchange="runAct(${act(changeQrStatus, q.id)},this.value)">
+            ${['ABERTO','EM_ATENDIMENTO','CONCLUIDO'].map(st=>`<option value="${st}" ${q.status===st?'selected':''}>${ROT_STATUS[st]}</option>`).join('')}
           </select></td>
-        </tr>`).join('')}</tbody></table>` : '<p class="muted">✅ Nenhum pré-chamado QR Code pendente no momento.</p>';
+        </tr>`).join('')}</tbody></table>` : vazioNuvem('Nenhum pré-chamado', 'Quando um cliente usar o QR da cabine, o pedido aparece aqui.');
     }
 
     async function changeOppStatus(id, st){
-      await rpc('update_opportunity_status', { p_access_code: ACCESS_CODE, p_id: id, p_status: st });
-      loadEnterpriseData();
+      try{
+        const r = await rpc('update_opportunity_status', { p_access_code: ACCESS_CODE, p_id: id, p_status: st });
+        toast(r && r.ok === false ? 'Não salvou: ' + (r.error || 'tente de novo') : 'Status salvo.');
+      }catch(_){ toast('Não salvou. Confira a internet e tente de novo.'); }
+      loadEnterpriseData(filialEscolhida());
     }
     async function changeQrStatus(id, st){
-      await rpc('update_qr_request_status', { p_access_code: ACCESS_CODE, p_id: id, p_status: st });
-      loadEnterpriseData();
+      try{
+        const r = await rpc('update_qr_request_status', { p_access_code: ACCESS_CODE, p_id: id, p_status: st });
+        toast(r && r.ok === false ? 'Não salvou: ' + (r.error || 'tente de novo') : 'Status salvo.');
+      }catch(_){ toast('Não salvou. Confira a internet e tente de novo.'); }
+      loadEnterpriseData(filialEscolhida());
+    }
+    // QR feito aqui mesmo: antes um site de fora recebia chassi, cliente e fazenda só para desenhar a imagem.
+    function qrMatrix(text){
+      const data = [...new TextEncoder().encode(text)];
+      const ECC=[0,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28];
+      const BLK=[0,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49];
+      const raw = v => { let r=(16*v+128)*v+64; if(v>=2){ const a=Math.floor(v/7)+2; r-=(25*a-10)*a-55; if(v>=7) r-=36; } return r; };
+      const cap = v => Math.floor(raw(v)/8)-ECC[v]*BLK[v];
+      let ver=1; while(ver<=40 && 4+(ver<10?8:16)+data.length*8 > cap(ver)*8) ver++;
+      if(ver>40) throw new Error('texto grande demais para QR');
+      const bits=[], put=(v,n)=>{ for(let i=n-1;i>=0;i--) bits.push((v>>>i)&1); };
+      put(4,4); put(data.length, ver<10?8:16); data.forEach(b=>put(b,8));
+      const total=cap(ver)*8; put(0, Math.min(4,total-bits.length)); while(bits.length%8) bits.push(0);
+      for(let p=0xEC; bits.length<total; p^=0xEC^0x11) put(p,8);
+      const words=[]; for(let i=0;i<bits.length;i+=8) words.push(parseInt(bits.slice(i,i+8).join(''),2));
+      const mul=(x,y)=>{ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z; };
+      const deg=ECC[ver], gen=Array(deg).fill(0); gen[deg-1]=1; let root=1;
+      for(let i=0;i<deg;i++){ for(let j=0;j<deg;j++){ gen[j]=mul(gen[j],root); if(j+1<deg) gen[j]^=gen[j+1]; } root=mul(root,2); }
+      const nb=BLK[ver], all=Math.floor(raw(ver)/8), curtos=nb-all%nb, len=Math.floor(all/nb), blocos=[];
+      for(let i=0,k=0;i<nb;i++){ const d=words.slice(k,k+len-deg+(i<curtos?0:1)); k+=d.length;
+        const e=Array(deg).fill(0); d.forEach(b=>{ const f=b^e.shift(); e.push(0); gen.forEach((g,j)=>e[j]^=mul(g,f)); });
+        if(i<curtos) d.push(null); blocos.push(d.concat(e)); }
+      const fim=[]; for(let i=0;i<blocos[0].length;i++) blocos.forEach(b=>{ if(b[i]!==null) fim.push(b[i]); });
+      const n=ver*4+17, m=Array.from({length:n},()=>Array(n).fill(false)), fx=Array.from({length:n},()=>Array(n).fill(false));
+      const set=(x,y,v)=>{ m[y][x]=!!v; fx[y][x]=true; };
+      for(let i=0;i<n;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+      [[3,3],[n-4,3],[3,n-4]].forEach(([cx,cy])=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy; if(x>=0&&x<n&&y>=0&&y<n) set(x,y,d!==2&&d!==4); } });
+      const na=ver===1?0:Math.floor(ver/7)+2, passo=ver===32?26:Math.ceil((ver*4+4)/Math.max(1,na*2-2))*2, pos=na?[6]:[];
+      for(let p=n-7; pos.length<na; p-=passo) pos.splice(1,0,p);
+      pos.forEach((x,i)=>pos.forEach((y,j)=>{ if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0)) return; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) set(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1); }));
+      const formato=mask=>{ let r=mask; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537); const b=(mask<<10|r)^0x5412, g=i=>(b>>>i)&1;
+        for(let i=0;i<=5;i++) set(8,i,g(i)); set(8,7,g(6)); set(8,8,g(7)); set(7,8,g(8)); for(let i=9;i<15;i++) set(14-i,8,g(i));
+        for(let i=0;i<8;i++) set(n-1-i,8,g(i)); for(let i=8;i<15;i++) set(8,n-15+i,g(i)); set(8,n-8,1); };
+      formato(0);
+      if(ver>=7){ let r=ver; for(let i=0;i<12;i++) r=(r<<1)^((r>>>11)*0x1F25); const b=ver<<12|r; for(let i=0;i<18;i++){ const a=n-11+i%3,c=Math.floor(i/3); set(a,c,(b>>>i)&1); set(c,a,(b>>>i)&1); } }
+      let k=0; for(let dir=n-1;dir>=1;dir-=2){ if(dir===6) dir=5; for(let v=0;v<n;v++) for(let j=0;j<2;j++){ const x=dir-j, y=((dir+1)&2)===0?n-1-v:v; if(!fx[y][x]&&k<fim.length*8){ m[y][x]=!!((fim[k>>>3]>>>(7-(k&7)))&1); k++; } } }
+      const M=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+      const vira=i=>{ for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(!fx[y][x]&&M[i](x,y)===0) m[y][x]=!m[y][x]; };
+      const nota=()=>{ let p=0, esc=0; for(let t=0;t<2;t++) for(let a=0;a<n;a++){ let run=0,ant=null; for(let b=0;b<n;b++){ const v=t?m[b][a]:m[a][b]; if(v===ant){ run++; if(run===5) p+=3; else if(run>5) p++; } else { run=1; ant=v; } } }
+        for(let y=0;y<n;y++) for(let x=0;x<n;x++){ if(m[y][x]) esc++; if(x<n-1&&y<n-1&&m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1]) p+=3; }
+        return p+Math.floor(Math.abs(esc*20-n*n*10)/(n*n))*10; };
+      let melhor=0,menor=Infinity; for(let i=0;i<8;i++){ vira(i); formato(i); const p=nota(); if(p<menor){ menor=p; melhor=i; } vira(i); }
+      vira(melhor); formato(melhor);
+      return m;
+    }
+    function qrSvg(text){
+      const m=qrMatrix(text), n=m.length+8; let d='';
+      m.forEach((l,y)=>l.forEach((v,x)=>{ if(v) d+=`M${x+4} ${y+4}h1v1h-1z`; }));
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" style="width:240px;height:240px;margin:10px 0"><rect width="${n}" height="${n}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
     }
     function printQrSticker(serial, model, branch, client, prop){
       const qrTarget = `https://mastertecrv255-lab.github.io/assistente-os/qr/?chassi=${encodeURIComponent(serial)}&modelo=${encodeURIComponent(model)}&filial=${encodeURIComponent(branch)}&cliente=${encodeURIComponent(client)}&fazenda=${encodeURIComponent(prop)}`;
-      const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(qrTarget)}`;
+      const qrImg = qrSvg(qrTarget);
       const w = window.open('', '_blank');
       if(!w) return;
       w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><title>Etiqueta QR Cabine — ${esc(serial)}</title>
         <style>body{font-family:Arial,sans-serif;display:flex;justify-content:center;padding:24px}.box{border:3px solid #1b4d22;border-radius:16px;padding:18px;width:320px;text-align:center}
         h2{margin:0 0 6px;color:#1b4d22;font-size:17px}p{margin:4px 0;font-size:12px;color:#333}.foot{margin-top:8px;font-size:11px;color:#555}</style></head><body>
         <div class="box"><h2>🚜 ASSISTÊNCIA RÁPIDA NA CABINE</h2><p><strong>${esc(model||'Máquina Agrícola')}</strong> · Chassi: <strong>${esc(serial)}</strong></p>
-        <img src="${qrImg}" style="width:220px;height:220px;margin:10px 0" /><p><strong>Aponte a câmera do celular</strong> para chamar um técnico ou agendar revisão preventiva!</p>
+        ${qrImg}<p><strong>Aponte a câmera do celular</strong> para chamar um técnico ou agendar revisão preventiva!</p>
         <div class="foot">Filial: ${esc(branch||'Concessionária')} · Assistente OS</div></div>
         <script>window.onload=function(){setTimeout(()=>window.print(),600);}<\/script></body></html>`);
       w.document.close();
@@ -706,6 +954,9 @@
       e.source.postMessage({ type: 'simova-admin-code', code: ACCESS_CODE }, location.origin);
     });
 
+    // Até a 3.6.3 o app mandava como bruto tudo o que foi apontado. Chamar aquilo de "já faturado" seria falso: só entra a partir da 3.6.4.
+    const contaNova = t => { const m = String(t.app_version||'').match(/(\d+)\.(\d+)\.(\d+)/); return !!m && (m[1]*1e6 + m[2]*1e3 + m[3]*1) >= 3006004; };
+    const faturadoDe = t => contaNova(t) ? Number(t.cycle_gross_brl||0) : 0;
     function renderCycle15Radar(techs){
       const bannerEl = document.getElementById('cycle15-banner');
       const rankEl = document.getElementById('cycle15-ranking');
@@ -719,22 +970,22 @@
       const periodLbl = `16/${pad2(startD.getMonth()+1)} → 15/${pad2(closeD.getMonth()+1)}`;
       const closeLbl = `15/${pad2(closeD.getMonth()+1)}/${closeD.getFullYear()}`;
       const payLbl = `${ptM[payD.getMonth()]}/${payD.getFullYear()}`;
-      const daysLeft = Math.max(0, Math.ceil((closeD - nowD) / 86400000));
+      const daysLeft = Math.max(0, Math.round((new Date(closeD.getFullYear(), closeD.getMonth(), 15) - new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate())) / 86400000));
       const urgent = daysLeft <= 5;
       const taxFactor = 1 - 0.1425;
 
-      bannerEl.innerHTML = `<div style="padding:10px 14px;border-radius:12px;background:${urgent?'rgba(239,68,68,0.14)':'rgba(34,197,94,0.12)'};border:1px solid ${urgent?'#ef4444':'#22c55e'};display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px">
+      bannerEl.innerHTML = `<div style="padding:10px 14px;border-radius:12px;background:${urgent?'rgba(239,68,68,0.14)':'rgba(34,197,94,0.12)'};border:1px solid ${urgent?'#ef4444':'#22c55e'};display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px">
         <span>📅 <strong>Ciclo Vigente ${periodLbl}</strong> · Fechamento das OSs faturadas: <strong>${closeLbl}</strong> · Folha cai em <strong>${payLbl}</strong> (OSs faturadas após dia 15 rolam para o mês seguinte).</span>
         <span class="badge ${urgent?'err':'ok'}">⏳ ${daysLeft===0 ? 'Fecha HOJE (dia 15)!' : `Faltam ${daysLeft} dia(s) p/ fechar`}</span>
       </div>`;
 
-      const ranked = [...(techs||[])].sort((a,b) => Number(b.cycle_gross_brl||0) - Number(a.cycle_gross_brl||0));
+      const ranked = [...(techs||[])].sort((a,b) => faturadoDe(b) - faturadoDe(a));
       rankEl.innerHTML = ranked.length ? `
         <table>
-          <thead><tr><th>#</th><th>Técnico</th><th>Filial</th><th>Horas TMO</th><th>Bruto Ciclo</th><th>Faixa</th><th>Comissão Líq. Est.</th><th>Efic.</th><th>Radar pré-dia 15</th></tr></thead>
+          <thead><tr><th>#</th><th>Técnico</th><th>Filial</th><th>Horas apontadas</th><th>Já faturado</th><th>Faixa</th><th>Comissão Líq. Est.</th><th>Efic.</th><th>Radar pré-dia 15</th></tr></thead>
           <tbody>
             ${ranked.map((t, i) => {
-              const g = Number(t.cycle_gross_brl||0);
+              const g = faturadoDe(t);
               const h = Number(t.cycle_std_hours||0);
               const rate = Number(t.cycle_rate_pct||12);
               const eff = Number(t.cycle_efficiency_pct||0);
@@ -748,7 +999,7 @@
                   : `<span class="muted">Faltam ${fmt(hMiss,1)}h p/ ${brl(nextG)}</span>`);
               return `<tr>
                 <td><strong>${i+1}º</strong></td>
-                <td><strong>${esc(t.technician_name||t.technician_badge||'Técnico')}</strong><div class="muted" style="font-size:11px">Crachá ${esc(t.technician_badge||'—')}</div></td>
+                <td><strong>${esc(t.technician_name||t.technician_badge||'Técnico')}</strong><div class="muted">Crachá ${esc(t.technician_badge||'—')}</div></td>
                 <td class="muted">${esc(t.branch_name||'—')}</td>
                 <td><strong>${fmt(h)}h</strong></td>
                 <td><strong>${brl(g)}</strong></td>
@@ -759,7 +1010,7 @@
               </tr>`;
             }).join('')}
           </tbody>
-        </table>` : '<p class="muted">Nenhum técnico com dados no ciclo ainda.</p>';
+        </table>` : vazio('Sem dados neste ciclo', 'O ranking aparece quando os técnicos sincronizarem.');
     }
 
     function renderFleet(techs, logs, isMaster){
@@ -773,17 +1024,17 @@
       const inTmo = techs.filter(t => t.status_code === 'EM_TMO').length;
       const inStop = techs.filter(t => t.status_code === 'EM_PARADA').length;
       const totalStd = techs.reduce((s,t)=>s+Number(t.cycle_std_hours||0),0);
-      const totalGross = techs.reduce((s,t)=>s+Number(t.cycle_gross_brl||0),0);
+      const totalGross = techs.reduce((s,t)=>s+faturadoDe(t),0), antigos = techs.filter(t=>!contaNova(t)).length;
       const effList = techs.filter(t=>Number(t.cycle_efficiency_pct||0)>0);
       const avgEff = effList.length ? effList.reduce((s,t)=>s+Number(t.cycle_efficiency_pct),0)/effList.length : 0;
 
+      // Produzindo, eficiência e ativos estão nos anéis; aqui só o que eles não mostram.
       document.getElementById('fleet-kpis').innerHTML = `
-        <div class="kpi"><span>Técnicos</span><strong>${techs.length} (${active} ativos)</strong></div>
-        <div class="kpi good"><span>Em TMO Produtivo</span><strong>${inTmo}</strong></div>
-        <div class="kpi warn"><span>Em Parada</span><strong>${inStop}</strong></div>
-        <div class="kpi good"><span>Horas TMO Equipe</span><strong>${fmt(totalStd)}h</strong></div>
-        <div class="kpi good"><span>Faturamento Est.</span><strong>${brl(totalGross)}</strong></div>
-        <div class="kpi ${avgEff>=100?'good':'warn'}"><span>Eficiência Média</span><strong>${fmt(avgEff)}%</strong></div>`;
+        <div class="kpi ${inStop?'warn':''}"><span>Parados</span><strong>${inStop}</strong></div>
+        <div class="kpi"><span>Em deslocamento</span><strong>${techs.filter(t=>t.status_code==='DESLOCAMENTO').length}</strong></div>
+        <div class="kpi good"><span>Horas apontadas no ciclo</span><strong>${fmt(totalStd)}h</strong></div>
+        <div class="kpi good"><span>Produzido no ciclo</span><strong>${brl(totalStd*500)}</strong></div>
+        <div class="kpi"><span>Já faturado (marcado pelo técnico)</span><strong>${brl(totalGross)}</strong>${antigos ? `<div class="muted" style="font-size:12.5px">${antigos} técnico${antigos>1?'s':''} com app antigo não entra${antigos>1?'m':''} nesta conta</div>` : ''}</div>`;
 
       renderCycle15Radar(techs);
 
@@ -798,8 +1049,8 @@
       const chartEl = document.getElementById('fleet-chart');
       if(chartEl){
         const top = techs.slice().sort((a,b)=>Number(b.cycle_std_hours||0)-Number(a.cycle_std_hours||0)).slice(0,12);
-        chartEl.innerHTML = top.length ? '<h2 style="margin-bottom:6px">📊 Horas TMO do ciclo por técnico</h2>' + graficoBarras(top.map(t=>({rotulo:(()=>{ const n=String(t.technician_name||t.technician_badge||'').trim().split(/\s+/); return n.length>1 ? n[0]+' '+n[n.length-1].slice(0,1)+'.' : n[0]; })(), valores:[Number(t.cycle_std_hours||0)]})),
-          [{nome:'Horas TMO no ciclo', cor:'#6cc24a'}], {sufixo:'h', titulo:'Horas TMO por técnico'}) : '';
+        chartEl.innerHTML = top.length ? '<h2>📊 Horas TMO do ciclo por técnico</h2>' + graficoBarras(top.map(t=>({rotulo:(()=>{ const n=String(t.technician_name||t.technician_badge||'').trim().split(/\s+/); return n.length>1 ? n[0]+' '+n[n.length-1].slice(0,1)+'.' : n[0]; })(), valores:[Number(t.cycle_std_hours||0)]})),
+          [{nome:'Horas TMO no ciclo', cor:'#6cc24a'}], {sufixo:'h', titulo:'Horas TMO por técnico'}) : vazio('Sem horas neste ciclo', 'O gráfico aparece quando os técnicos sincronizarem.');
       }
       // Mapa de Gargalos & Dinheiro Travado em Tempo Real
       const stopReasons = {};
@@ -811,44 +1062,125 @@
       const lostPerHour = inStop * 500;
       const bnEl = document.getElementById('bottleneck-box');
       if(bnEl){
-        bnEl.innerHTML = `
-          <div class="kpi ${inStop>0?'warn':'good'}"><span>Técnicos Parados Agora</span><strong>${inStop}</strong></div>
-          <div class="kpi ${lostPerHour>0?'warn':'good'}"><span>Receita Travada / Hora</span><strong>${brl(lostPerHour)}/h</strong></div>
-          <div class="kpi"><span>Em Deslocamento</span><strong>${techs.filter(t=>t.status_code==='DESLOCAMENTO').length}</strong></div>
-          <div class="kpi"><span>Gargalo Principal Agora</span><strong style="font-size:14px">${stopEntries.length ? esc(stopEntries.sort((a,b)=>b[1]-a[1])[0][0] + ' (' + stopEntries[0][1] + ')') : '✅ Sem gargalos'}</strong></div>`;
+        bnEl.innerHTML = inStop ? `
+          <div class="grid livre"><div class="kpi warn"><span>Técnicos parados</span><strong>${inStop}</strong></div>
+          <div class="kpi warn"><span>Receita travada por hora</span><strong>${brl(lostPerHour)}/h</strong></div></div>
+          ${stopEntries.sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div class="motivo"><strong>${esc(m)}</strong><span>${n} técnico${n>1?'s':''}</span><div class="bar-bg"><div class="bar warn" style="width:${Math.round(n/inStop*100)}%"></div></div></div>`).join('')}`
+          : vazio('Ninguém parado agora', 'Quando alguém apontar parada, o motivo aparece aqui.');
       }
-
-      document.getElementById('tech-grid').innerHTML = techs.length ? techs.map(t => {
-        const cls = !t.a11y_connected ? 'alert' : t.status_code==='EM_TMO' ? '' : t.status_code==='EM_PARADA' ? 'stop' : t.status_code==='DESLOCAMENTO' ? 'km' : 'off';
-        const bCls = t.status_code==='EM_TMO' ? 'ok' : t.status_code==='EM_PARADA' ? 'warn' : t.status_code==='DESLOCAMENTO' ? 'sky' : 'off';
-        const age = snapshotTime(t.updated_at_ms).label;
-        return `<div class="tech ${cls}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-            <strong style="color:var(--yellow);font-size:15px">${esc(t.technician_name)}</strong>
-            <span class="badge ${bCls}">${esc(t.status_code)}</span>
-          </div>
-          <div class="muted" style="margin:4px 0 8px">📍 ${esc(t.branch_name||'Sem filial')} · Crachá: ${esc(t.technician_badge||'—')} ${t.auxiliary_name ? '· Aux: '+esc(t.auxiliary_name) : ''} · ${age}</div>
-          ${versionLine(t)}
-          <div style="font-size:13px;margin-bottom:8px">
-            <strong>OS:</strong> ${esc(t.active_os_id || '—')} · <strong>Atividade:</strong> ${esc(t.active_activity || '—')}
-            ${t.tmo_target_sec > 0 ? `<div style="color:var(--ok);margin-top:3px">⏱️ ${esc(t.active_tmo_code)}: ${hms(t.tmo_elapsed_sec)} / ${hms(t.tmo_target_sec)}</div>` : ''}
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:1px solid var(--border);padding-top:8px">
-            <span>TMO: <strong>${fmt(t.cycle_std_hours)}h</strong></span>
-            <span>Bruto: <strong>${brl(t.cycle_gross_brl)}</strong></span>
-            <span>Efic.: <strong style="color:${Number(t.cycle_efficiency_pct)>=100?'var(--ok)':'var(--warn)'}">${fmt(t.cycle_efficiency_pct)}%</strong></span>
-            ${isMaster && t.technician_badge ? `<button class="btn secondary sm" onclick="runAct(${act(openTechPanel, t.technician_badge)})">🔍 Painel</button>` : ''}
-          </div>
-        </div>`;
-      }).join('') : '<p class="muted">Nenhum técnico sincronizado nesta filial ainda.</p>';
+      renderFiliais(techs, isMaster);
 
       decorarTitulos();
       LAST_TECHS = techs;
+      if(!VERSAO_LIDA) techs.forEach(t=>{ const v=String(t.app_version||'').match(/(\d+\.\d+\.\d+)/); if(v) LATEST_APP_VERSION = maiorVersao(LATEST_APP_VERSION, v[1]); });
       LAST_LOGS = logs || [];
+      renderTechGrid();
+      renderAtencao();
       renderPilotLogs();
-      loadRoi();
-      loadVoiceHealth();
+      // Conta de 30 dias e saúde da voz são as consultas mais pesadas: só a cada 5 minutos.
+      if(Date.now()-PESADO_LIDO > 300000){ PESADO_LIDO = Date.now(); loadRoi(); loadVoiceHealth(); }
     }
+    let PESADO_LIDO = 0;
+
+    // Situação do técnico em palavras. Só usa o que o cartão dele já mostra: nada de ocupação ou ociosidade.
+    const idadeMin = t => { const r = snapshotTime(t.updated_at_ms).rank; return r ? Math.floor((Date.now()-r)/60000) : null; };
+    const idadeTxt = t => { const m = idadeMin(t); return m == null ? snapshotTime(t.updated_at_ms).label : m < 1 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.floor(m/60)} h` : `há ${Math.floor(m/1440)} dia(s)`; };
+    const SEM_SINAL_MIN = 60;
+    function problemas(t){
+      const p = [];
+      if(t.status_code === 'FECHADO') return p;
+      const m = idadeMin(t), passou = Number(t.tmo_elapsed_sec||0) - Number(t.tmo_target_sec||0);
+      if(!t.a11y_connected) p.push({peso:3, sinal:'🔌', txt:'O app perdeu o acesso ao SIMOVA'});
+      if(t.status_code === 'EM_PARADA') p.push({peso:2, sinal:'⛔', txt:'Parado: ' + (t.active_activity || 'motivo não informado')});
+      if(t.status_code === 'EM_TMO' && Number(t.tmo_target_sec) > 0 && passou > 0) p.push({peso:2, sinal:'⏱️', txt:`Passou ${hms(passou).slice(0,5)} do tempo padrão (${t.active_tmo_code || 'TMO'})`});
+      if(m != null && m >= SEM_SINAL_MIN) p.push({peso:1, sinal:'📡', txt:'Sem sincronizar ' + idadeTxt(t)});
+      return p;
+    }
+    const pesoTec = t => Math.max(0, ...problemas(t).map(p=>p.peso));
+    const FILTROS_TEC = {
+      todos:['Todos', ()=>true], ajuda:['Precisa de ajuda', t=>problemas(t).length>0], EM_TMO:['Produzindo', t=>t.status_code==='EM_TMO'],
+      EM_PARADA:['Parados', t=>t.status_code==='EM_PARADA'], DESLOCAMENTO:['Em deslocamento', t=>t.status_code==='DESLOCAMENTO'], FECHADO:['Fechados', t=>t.status_code==='FECHADO']};
+    function filtrarTec(f){ FILTRO_TEC = f; renderTechGrid(); }
+    function verTecnico(t){
+      FILTRO_TEC = 'todos'; document.getElementById('tech-busca').value = t.technician_name || t.technician_badge || '';
+      ABERTOS.add('tec-' + (t.technician_badge || t.device_id)); renderTechGrid(); irPara('equipe', 'sec-equipe');
+    }
+
+    function renderTechGrid(){
+      const techs = LAST_TECHS, isMaster = CURRENT_ROLE === 'MASTER';
+      document.getElementById('tech-chips').innerHTML = Object.entries(FILTROS_TEC).map(([k,[nome,fn]])=>{
+        const n = techs.filter(fn).length;
+        return n || k==='todos' || k===FILTRO_TEC ? `<button class="tab ${k===FILTRO_TEC?'active':''}" aria-pressed="${k===FILTRO_TEC}" onclick="filtrarTec('${k}')">${nome} ${n}</button>` : '';
+      }).join('');
+      const limpo = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      const q = limpo(document.getElementById('tech-busca').value.trim());
+      const ordem = {EM_PARADA:0, EM_TMO:1, DESLOCAMENTO:2, FECHADO:9};
+      const lista = techs.filter(FILTROS_TEC[FILTRO_TEC][1])
+        .filter(t => !q || [t.technician_name, t.technician_badge, t.active_os_id, t.branch_name].some(v => limpo(v).includes(q)))
+        .sort((a,b) => pesoTec(b)-pesoTec(a) || (ordem[a.status_code]??5)-(ordem[b.status_code]??5) || String(a.technician_name).localeCompare(String(b.technician_name)));
+      document.getElementById('tech-grid').innerHTML = lista.length ? lista.map(t => {
+        const cls = !t.a11y_connected ? 'alert' : t.status_code==='EM_TMO' ? '' : t.status_code==='EM_PARADA' ? 'stop' : t.status_code==='DESLOCAMENTO' ? 'km' : 'off';
+        const bCls = t.status_code==='EM_TMO' ? 'ok' : t.status_code==='EM_PARADA' ? 'warn' : t.status_code==='DESLOCAMENTO' ? 'sky' : 'off';
+        const alvo = Number(t.tmo_target_sec||0), feito = Number(t.tmo_elapsed_sec||0);
+        const avisos = problemas(t).filter(p => p.sinal !== '⛔');
+        return `<div class="tech ${cls}">
+          <div class="topo"><span class="nome">${esc(t.technician_name||'Técnico')}</span><span class="badge ${bCls}">${esc(SITUACAO[t.status_code]||t.status_code)}</span></div>
+          <div class="fazendo">${esc(t.active_activity || (t.status_code==='FECHADO' ? 'Fora de serviço' : 'Sem apontamento'))}</div>
+          <div class="linha"><span>${t.active_os_id ? 'OS ' + esc(t.active_os_id) : 'Sem OS'}</span><span>${esc(idadeTxt(t))}</span></div>
+          ${alvo > 0 ? `<div class="bar-bg"><div class="bar ${feito>alvo?'err':''}" style="width:${Math.min(100,Math.round(feito/alvo*100))}%"></div></div><div class="linha"><span>${esc(t.active_tmo_code)}</span><span>${hms(feito)} de ${hms(alvo)}</span></div>` : ''}
+          ${avisos.map(p=>`<div style="margin-top:8px;font-size:14px;font-weight:700;color:var(${p.peso===3?'--err':'--warn'})">${p.sinal} ${esc(p.txt)}</div>`).join('')}
+          <details ${det('tec-'+(t.technician_badge||t.device_id))}><summary>Ciclo, crachá e aparelho</summary>
+            <dl><dt>Horas TMO</dt><dd>${fmt(t.cycle_std_hours)}h</dd><dt>Já faturado</dt><dd>${contaNova(t) ? brl(t.cycle_gross_brl) : 'atualizar o app'}</dd>
+            <dt>Eficiência</dt><dd style="color:${Number(t.cycle_efficiency_pct)>=100?'var(--ok)':'var(--warn)'}">${fmt(t.cycle_efficiency_pct)}%</dd>
+            <dt>Filial</dt><dd>${esc(t.branch_name||'Sem filial')}</dd><dt>Crachá</dt><dd>${esc(t.technician_badge||'—')}</dd>
+            ${t.auxiliary_name ? `<dt>Auxiliar</dt><dd>${esc(t.auxiliary_name)}</dd>` : ''}</dl>
+            ${versionLine(t)}
+          </details>
+          ${isMaster && t.technician_badge ? `<button class="btn secondary" style="width:100%" onclick="runAct(${act(openTechPanel, t.technician_badge)})">🔍 Abrir painel do técnico</button>` : ''}
+        </div>`;
+      }).join('') : techs.length ? vazio('Ninguém neste filtro', 'Limpe a busca ou escolha "Todos".') : vazio('Nenhum técnico sincronizado', 'O técnico aparece aqui assim que o app dele sincronizar.');
+    }
+
+    // Fila do que olhar primeiro: gente, depois cliente, depois prazo. Um toque leva ao lugar certo.
+    let ATENCAO_TUDO = false;
+    function renderAtencao(){
+      const el = document.getElementById('atencao'), itens = [];
+      const por = (grave, sinal, titulo, txt, fn, ...args) => itens.push({grave, sinal, titulo, txt, id: act(fn, ...args)});
+      LAST_TECHS.filter(t=>problemas(t).length).sort((a,b)=>pesoTec(b)-pesoTec(a)).forEach(t=>{ const p = problemas(t);
+        por(p[0].peso, p[0].sinal, t.technician_name || t.technician_badge || 'Técnico', p.map(x=>x.txt).join(' · ') + (CURRENT_ROLE==='MASTER' && !filialEscolhida() && t.branch_name ? ' · ' + t.branch_name : ''), verTecnico, t); });
+      const qrs = (ENT_DATA.qr_requests||[]).filter(q=>q.status==='ABERTO'), crit = qrs.filter(q=>q.urgency==='CRITICA').length;
+      if(qrs.length) por(crit?3:2, '📱', `${qrs.length} pré-chamado(s) de cliente em aberto`, crit ? `${crit} crítico(s): ` + String(qrs.find(q=>q.urgency==='CRITICA').dtc_or_symptom||'').slice(0,90) : 'Ninguém atendeu ainda', irPara, 'clientes', 'sec-qr');
+      const ops = (ENT_DATA.opportunities||[]).filter(oppParada).length;
+      if(ops) por(2, '💰', `${ops} serviço(s) urgente(s) sem retorno`, 'Há mais de 48 h sem orçamento ou resposta', irPara, 'clientes', 'sec-funil');
+      const pend = CURRENT_ROLE==='MASTER' ? PENDENTES : 0;
+      if(pend) por(2, '🔑', `${pend} aparelho(s) esperando aprovação`, 'O técnico não sincroniza até aprovar', irPara, 'admin', 'device-mgmt-card');
+      const agora = new Date(), fecha = new Date(agora.getFullYear(), agora.getDate() > 15 ? agora.getMonth()+1 : agora.getMonth(), 15, 23, 59, 59), dias = Math.max(0, Math.ceil((fecha-agora)/86400000));
+      if(dias <= 5) por(2, '📆', dias===0 ? 'O ciclo fecha hoje' : `O ciclo fecha em ${dias} dia(s)`, 'Confira as OSs que ainda faltam faturar', irPara, 'resultado', 'sec-fechamento-15');
+      const rev = (ENT_DATA.fleet||[]).filter(revisaoPerto).length;
+      if(rev) por(1, '🚜', `${rev} máquina(s) perto da revisão`, 'Faltam 120 h ou menos', irPara, 'clientes', 'sec-frota');
+      itens.sort((a,b)=>b.grave-a.grave);
+      document.getElementById('n-atencao').textContent = itens.length || '';
+      const vis = ATENCAO_TUDO ? itens : itens.slice(0,5);
+      const parcial = ENT_STATE === 'erro' ? '<p class="muted" style="margin:4px 0 0">Pré-chamados, serviços e revisões não carregaram agora.</p>' : '';
+      el.innerHTML = (itens.length ? vis.map(i=>`<button class="item ${i.grave===3?'grave':i.grave===1?'info':''}" onclick="runAct(${i.id})"><span class="sinal" aria-hidden="true">${i.sinal}</span><span><b>${esc(i.titulo)}</b><span class="muted">${esc(i.txt)}</span></span></button>`).join('')
+        + (itens.length > 5 ? `<button class="btn secondary" onclick="ATENCAO_TUDO=!ATENCAO_TUDO;renderAtencao()">${ATENCAO_TUDO ? 'Mostrar menos' : `Ver mais ${itens.length-5}`}</button>` : '')
+        : !LAST_TECHS.length ? vazio('Nenhum técnico sincronizado', 'Assim que os apps sincronizarem, os avisos aparecem aqui.') : vazio('✅ Tudo em ordem', 'Ninguém precisa de ajuda agora.')) + parcial;
+    }
+
+    function renderFiliais(techs, isMaster){
+      const cx = document.getElementById('sec-filiais'), mostra = isMaster && !filialEscolhida() && techs.length > 0;
+      cx.classList.toggle('hidden', !mostra); if(!mostra) return;
+      const g = {}; techs.forEach(t => (g[t.branch_name||'Sem filial'] = g[t.branch_name||'Sem filial'] || []).push(t));
+      const n = (l,s) => l.filter(t=>t.status_code===s).length;
+      document.getElementById('filiais-table').innerHTML = `<table><thead><tr><th>Filial</th><th>Precisa de ajuda</th><th>Produzindo</th><th>Parados</th><th>Horas TMO</th><th>Faturamento est.</th><th>Ver</th></tr></thead><tbody>` +
+        Object.entries(g).sort((a,b)=>b[1].filter(t=>problemas(t).length).length - a[1].filter(t=>problemas(t).length).length || a[0].localeCompare(b[0])).map(([f,l])=>{
+          const aj = l.filter(t=>problemas(t).length).length, pa = n(l,'EM_PARADA');
+          return `<tr><td><strong>${esc(f)}</strong><div class="muted">${l.length} técnico(s)</div></td><td><strong style="color:var(${aj?'--err':'--ok'})">${aj}</strong></td><td>${n(l,'EM_TMO')}</td><td><span style="color:var(${pa?'--warn':'--text'})">${pa}</span></td>
+            <td>${fmt(l.reduce((s,t)=>s+Number(t.cycle_std_hours||0),0))}h</td><td>${brl(l.reduce((s,t)=>s+faturadoDe(t),0))}</td>
+            <td>${t0(l) ? `<button class="btn secondary" onclick="runAct(${act(escolherFilial, f)})">Ver filial</button>` : '—'}</td></tr>`; }).join('') + '</tbody></table>';
+    }
+    const t0 = l => !!l[0].branch_name && [...document.getElementById('branch-filter').options].some(o=>o.value===l[0].branch_name);
+    function escolherFilial(f){ document.getElementById('branch-filter').value = f; loadFleet(); window.scrollTo(0,0); }
 
     // v3.3.0 — Painel de Resultado (ROI) auditável: calculado no celular, minuto a minuto, regras conservadoras
     let ROI_DAYS = 30;
@@ -861,7 +1193,7 @@
         const t = r.totals || {}; const master = r.role === 'MASTER'; const a = r.assumptions || {};
         const days = Number(t.dias_com_dados || 0);
         if(!days){
-          box.innerHTML = `<div class="card"><h2>📈 Resultado</h2><p class="muted">Ainda sem dias registrados. Os celulares na versão 3.3.0+ enviam o histórico automaticamente na próxima sincronização.</p></div>`;
+          box.innerHTML = `<div class="card"><h2>📈 Resultado</h2>${vazio('Ainda sem dias registrados', 'Os celulares enviam o histórico na próxima sincronização.')}</div>`;
           box.style.display = 'block'; return;
         }
         const kpi = (label, value, cls) => `<div class="kpi ${cls||''}"><span>${label}</span><strong>${value}</strong></div>`;
@@ -889,28 +1221,36 @@
             <td style="text-align:right">${d.quick_fixes}</td></tr>`).join('');
         box.innerHTML = `<div class="card">
           <h2>📈 Resultado — últimos ${r.days} dias
-            <span><select onchange="ROI_DAYS=Number(this.value);loadRoi()" class="btn secondary sm">
+            <span><select onchange="ROI_DAYS=Number(this.value);loadRoi()" aria-label="Período do resultado">
               ${[7,14,30,60,90].map(n => `<option value="${n}" ${n===ROI_DAYS?'selected':''}>${n} dias</option>`).join('')}
             </select></span></h2>
           <div class="grid">${kpis}</div>
-          <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;font-size:13px;border-collapse:collapse">
+          <details ${det('roi-tec')} style="margin-top:12px"><summary>Por técnico</summary><table style="width:100%;border-collapse:collapse">
             <thead><tr style="text-align:left"><th>Crachá</th><th style="text-align:right">Dias</th><th style="text-align:right">Horas padrão</th>
             <th style="text-align:right">Faturamento</th><th style="text-align:right">Eficiência</th>
             ${master ? '<th style="text-align:right">Ocupação</th><th style="text-align:right">Sem apontamento</th><th style="text-align:right">R$ em risco</th>' : ''}
             <th style="text-align:right">Correções</th><th style="text-align:right">Comandos de voz</th></tr></thead>
-            <tbody>${rows}</tbody></table></div>
-          <details style="margin-top:10px"><summary class="muted">Dia a dia</summary>
-            <table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="text-align:left">
+            <tbody>${rows}</tbody></table></details>
+          <details ${det('roi-dias')} style="margin-top:10px"><summary>Dia a dia</summary>
+            <table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left">
             <th>Dia</th><th style="text-align:right">Técnicos</th><th style="text-align:right">Horas padrão</th><th style="text-align:right">Faturamento</th>
             ${master ? '<th style="text-align:right">Sem apontamento</th>' : ''}<th style="text-align:right">Correções</th></tr></thead><tbody>${daily}</tbody></table></details>
-          <p class="muted" style="font-size:11px;margin-top:10px">Como é calculado (auditável): horas padrão só de TMOs abertos ≥ ${a.valid_tmo_min_minutes || 6} min; TMO trocado em menos de ${a.quick_fix_max_minutes || 2} min conta como correção, nunca como faturamento; “sem apontamento” = trechos ≥ ${a.gap_min_minutes || 10} min da jornada sem TMO/parada/KM; valor-hora R$ ${fmt(a.hour_value_brl || 500, 0)}. Dados medidos no celular de cada técnico, minuto a minuto.${master ? '' : ' Jornada individual é privada do técnico.'}</p>
+          <details ${det('roi-como')}><summary>Como é calculado</summary><p class="muted" style="margin-top:0">Como é calculado (auditável): horas padrão só de TMOs abertos ≥ ${a.valid_tmo_min_minutes || 6} min; TMO trocado em menos de ${a.quick_fix_max_minutes || 2} min conta como correção, nunca como faturamento; “sem apontamento” = trechos ≥ ${a.gap_min_minutes || 10} min da jornada sem TMO/parada/KM; valor-hora R$ ${fmt(a.hour_value_brl || 500, 0)}. Dados medidos no celular de cada técnico, minuto a minuto.${master ? '' : ' Jornada individual é privada do técnico.'}</p></details>
         </div>`;
         box.style.display = 'block';
       } catch(e){ box.style.display = 'none'; }
     }
 
     // versão do app por técnico (vermelho = desatualizado, precisa instalar a última)
-    const LATEST_APP_VERSION = '3.3.0';
+    // A versão certa vem do mesmo arquivo que o app usa para se atualizar. Sem rede, vale a maior que algum técnico já tem.
+    let LATEST_APP_VERSION = '3.6.4', VERSAO_LIDA = false;
+    const maiorVersao = (a,b) => { const p=v=>String(v).split('.').map(Number), x=p(a), y=p(b); for(let i=0;i<3;i++) if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0)?a:b; return a; };
+    async function lerVersaoPublicada(){
+      try{
+        const j = await (await fetch('https://mastertecrv255-lab.github.io/assistente-os/latest.json', {cache:'no-store'})).json();
+        if(/^\d+\.\d+\.\d+$/.test(j.versionName||'')) { LATEST_APP_VERSION = j.versionName; VERSAO_LIDA = true; }
+      }catch(_){ }
+    }
     function versionLine(t){
       const raw = String(t.app_version || '');
       const m = raw.match(/v?(\d+)\.(\d+)\.(\d+)/);
@@ -919,7 +1259,7 @@
       const outdated = !cur || cur[0] < want[0] || (cur[0] === want[0] && (cur[1] < want[1] || (cur[1] === want[1] && cur[2] < want[2])));
       const label = cur ? 'v' + cur.join('.') : 'versão antiga (anterior à 3.2)';
       const model = t.device_model ? ' · ' + esc(String(t.device_model).split('·')[0].trim()) : '';
-      return `<div style="font-size:12px;margin:-4px 0 8px;color:${outdated ? 'var(--warn)' : 'var(--ok)'}">📱 ${esc(label)}${model}${outdated ? ' — ⚠️ peça para atualizar o Assistente OS' : ' ✅'}</div>`;
+      return `<div style="font-size:13px;margin:0 0 8px;color:${outdated ? 'var(--warn)' : 'var(--ok)'}">📱 ${esc(label)}${model}${outdated ? ' — ⚠️ peça para atualizar o Assistente OS' : ' ✅'}</div>`;
     }
 
     // v3.2.0 — Saúde da Voz (taxa de acerto real do reconhecimento por técnico, últimos 7 dias)
@@ -931,7 +1271,7 @@
         if(!r || !r.ok || !Array.isArray(r.technicians) || r.technicians.length === 0){ box.style.display = 'none'; return; }
         const rows = r.technicians.map(v => {
           const pct = Number(v.success_pct || 0);
-          const color = pct >= 90 ? 'var(--ok)' : pct >= 75 ? 'var(--warn)' : 'var(--danger, #ef4444)';
+          const color = pct >= 90 ? 'var(--ok)' : pct >= 75 ? 'var(--warn)' : 'var(--err)';
           return `<tr>
             <td>${esc(v.technician_badge || '—')}</td>
             <td style="text-align:right">${v.total}</td>
@@ -947,11 +1287,11 @@
           `<li><strong>${esc(p.technician_badge || '—')}</strong> · ${esc(p.outcome || '')} · “${esc(p.offline_text || p.transcript || p.alternatives || '(sem texto)')}”</li>`
         ).join('');
         box.innerHTML = `<div class="card">
-          <h3 style="margin:0 0 8px">🎙️ Saúde da Voz — últimos ${r.days} dias</h3>
-          <div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse">
+          <h2>🎙️ Saúde da Voz — últimos ${r.days} dias</h2>
+          <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">
             <thead><tr style="text-align:left"><th>Crachá</th><th style="text-align:right">Comandos</th><th style="text-align:right">Offline</th><th style="text-align:right">IA</th><th style="text-align:right">Não entendeu</th><th style="text-align:right">Acerto</th><th style="text-align:right">Tempo médio</th><th>App</th></tr></thead>
             <tbody>${rows}</tbody></table></div>
-          ${probs ? `<details style="margin-top:10px"><summary class="muted">Últimas falas com problema</summary><ul style="font-size:12px">${probs}</ul></details>` : ''}
+          ${probs ? `<details ${det('voz-falas')} style="margin-top:10px"><summary>Últimas falas com problema</summary><ul style="font-size:14px;padding-left:18px">${probs}</ul></details>` : ''}
         </div>`;
         box.style.display = 'block';
       } catch(e){ box.style.display = 'none'; }
@@ -990,10 +1330,10 @@
       const kpiEl = document.getElementById('log-kpis');
       if(kpiEl){
         kpiEl.innerHTML = `
-          <div class="kpi ${fatalCount>0?'err':'good'}"><span>Crashes Fatais</span><strong>${fatalCount}</strong></div>
-          <div class="kpi"><span>Eventos Voz / Offline</span><strong>${voiceCount}</strong></div>
-          <div class="kpi"><span>Diagnósticos Manuais</span><strong>${diagCount}</strong></div>
-          <div class="kpi"><span>Aparelhos Reportando</span><strong>${devices}</strong></div>`;
+          <div class="kpi ${fatalCount>0?'err':'good'}"><span>Travamentos graves</span><strong>${fatalCount}</strong></div>
+          <div class="kpi"><span>Voz / sem internet</span><strong>${voiceCount}</strong></div>
+          <div class="kpi"><span>Diagnósticos manuais</span><strong>${diagCount}</strong></div>
+          <div class="kpi"><span>Aparelhos avisando</span><strong>${devices}</strong></div>`;
       }
       const matchAdv = (l) => {
         if(!LOG_ADV_FILTERS) return true;
@@ -1049,7 +1389,7 @@
         brSel.innerHTML = '<option value="">Filial qualquer</option>' + bres.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
         brSel.dataset.pop = '1';
       }
-      document.getElementById('fleet-logs').innerHTML = list.length ? list.map(l => {
+      document.getElementById('fleet-logs').innerHTML = list.length ? list.slice(0, LOG_MAX).map(l => {
         const cat = classify(l);
         const parsed = parsePayload(l) || {};
         const dev = parsed.device ? parsed.device : '';
@@ -1058,7 +1398,7 @@
         const stack = parsed && parsed.stack ? parsed.stack : '';
         const crumbs = parsed && Array.isArray(parsed.breadcrumbs) ? parsed.breadcrumbs : [];
         const badgeCls = cat==='FATAL' ? 'err' : (cat==='DIAG' ? 'ok' : (cat==='VOICE' ? 'warn' : 'err'));
-        return `<div style="background:var(--card2);border:1px solid ${cat==='FATAL'?'var(--err)':'var(--border)'};border-radius:10px;padding:10px 12px;margin-bottom:8px">
+        return `<div style="background:var(--card2);border:1px solid ${cat==='FATAL'?'var(--err)':'var(--border)'};border-radius:16px;padding:12px;margin-bottom:8px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <div>
               <span class="badge ${badgeCls}">${esc(l.event_type)}</span>
@@ -1066,15 +1406,15 @@
               ${app ? `<span class="muted" style="margin-left:6px">${esc(app)}</span>` : ''}
               ${dev ? `<span class="muted" style="margin-left:6px">📱 ${esc(dev)}</span>` : ''}
             </div>
-            <span class="muted">${esc((l.event_ts||l.created_at||'').slice(0,19))}</span>
+            <span class="muted">${esc((l.event_ts||l.created_at||'').slice(0,19).replace('T',' '))}</span>
           </div>
-          ${exc ? `<div style="margin-top:6px;color:var(--err);font-size:12px;font-weight:700">${esc(exc)}</div>` : ''}
-          ${(stack || crumbs.length) ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--destaque);font-size:11.5px">🔎 Ver Stack Trace &amp; Trilha de Cliques (${crumbs.length} passos)</summary>
-            ${crumbs.length ? `<div style="font-family:monospace;font-size:11px;color:var(--ok);margin:6px 0;white-space:pre-wrap">${esc(crumbs.join('\n'))}</div>` : ''}
-            ${stack ? `<pre style="font-size:10.5px;color:var(--err);background:var(--card2);padding:8px;border-radius:8px;overflow-x:auto;white-space:pre-wrap">${esc(stack)}</pre>` : ''}
-          </details>` : `<div style="margin-top:4px;font-family:monospace;font-size:11px;color:var(--muted);word-break:break-all">${esc((typeof l.payload_json === 'string' ? l.payload_json : (l.payload_json ? JSON.stringify(l.payload_json) : '')).slice(0,260))}</div>`}
+          ${exc ? `<div style="margin-top:6px;color:var(--err);font-size:14px;font-weight:700">${esc(exc)}</div>` : ''}
+          ${(stack || crumbs.length) ? `<details ${det('log-'+(l.id||[l.technician_badge,l.event_ts,l.event_type].join('-')))}><summary>Ver detalhes técnicos (${crumbs.length} passos)</summary>
+            ${crumbs.length ? `<div style="font-family:monospace;font-size:12.5px;color:var(--ok);margin:6px 0;white-space:pre-wrap">${esc(crumbs.join('\n'))}</div>` : ''}
+            ${stack ? `<pre style="font-size:12.5px;color:var(--err);background:var(--card2);padding:8px;border-radius:8px;overflow-x:auto;white-space:pre-wrap">${esc(stack)}</pre>` : ''}
+          </details>` : `<div style="margin-top:4px;font-family:monospace;font-size:12.5px;color:var(--muted);word-break:break-all">${esc((typeof l.payload_json === 'string' ? l.payload_json : (l.payload_json ? JSON.stringify(l.payload_json) : '')).slice(0,260))}</div>`}
         </div>`;
-      }).join('') : '<p class="muted">✅ Nenhum evento encontrado neste filtro!</p>';
+      }).join('') + (list.length > LOG_MAX ? `<button class="btn secondary" style="width:100%" onclick="LOG_MAX+=40;renderPilotLogs()">Mostrar mais (${list.length-LOG_MAX})</button>` : '') : vazio('✅ Nenhum evento neste filtro', 'Troque o filtro para ver outros registros.');
       const cov = document.getElementById('log-coverage');
       if(cov && CURRENT_ROLE === 'MASTER'){
         const f = LOG_ADV_FILTERS;
@@ -1113,9 +1453,9 @@
 
     function renderManagedBranches(list){
       document.getElementById('branch-list').innerHTML = list.length ? list.map(b => `
-        <span class="badge ok" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;font-size:12px">
+        <span class="badge ok" style="display:inline-flex;align-items:center;gap:8px;padding:3px 3px 3px 12px;font-size:14px">
           📍 ${esc(b.name)}
-          <button class="btn danger sm" style="padding:2px 7px;font-size:10px" onclick="runAct(${act(deleteBranch, b.id, b.name)})">✕</button>
+          <button class="btn danger sm" style="border-radius:999px" aria-label="Remover filial ${esc(b.name)}" onclick="runAct(${act(deleteBranch, b.id, b.name)})">✕</button>
         </span>`).join('') : '<span class="muted">Rode o SQL de filiais (supabase_branches_v3.sql) para gerenciar filiais dinâmicas aqui.</span>';
     }
 
@@ -1156,14 +1496,14 @@
               <td>📍 ${esc(c.branch_name)}</td>
               <td style="font-family:monospace;color:var(--destaque)">${esc(c.access_code)}</td>
               <td><span class="badge ${c.active?'ok':'err'}">${c.active?'Ativo':'Bloqueado'}</span></td>
-              <td style="display:flex;gap:6px;flex-wrap:wrap">
+              <td><div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button class="btn secondary sm" onclick="runAct(${act(copyInvite, c.name, c.branch_name, c.access_code)})">📋 Convite</button>
                 <button class="btn secondary sm" onclick="runAct(${act(toggleCoord, c.id, c.name, c.branch_name, c.access_code, !c.active)})">${c.active?'Pausar':'Ativar'}</button>
                 <button class="btn danger sm" onclick="runAct(${act(deleteCoord, c.id, c.name)})">Excluir</button>
-              </td>
+              </div></td>
             </tr>`).join('')}
           </tbody>
-        </table>` : '<p class="muted">Nenhum coordenador cadastrado ainda. Adicione o primeiro acima!</p>';
+        </table>` : vazio('Nenhum coordenador ainda', 'Cadastre o primeiro acima.');
     }
 
     function copyInvite(name, branch, code){
@@ -1210,6 +1550,7 @@
         }
         const list = Array.isArray(r.devices) ? r.devices : [];
         const pendingCount = list.filter(d => !d.approved).length;
+        PENDENTES = pendingCount; renderAtencao();
         if(pendingBadge){
           pendingBadge.textContent = `${pendingCount} pendente(s)`;
           pendingBadge.classList.toggle('hidden', pendingCount === 0);
@@ -1224,7 +1565,7 @@
       const tbl = document.getElementById('device-table');
       if(!tbl) return;
       if(!devices.length){
-        tbl.innerHTML = '<p class="muted">Nenhum aparelho registrado ainda.</p>';
+        tbl.innerHTML = vazio('Nenhum aparelho ainda', 'O aparelho aparece aqui no primeiro acesso do técnico.');
         return;
       }
       const sorted = [...devices].sort((a,b) => Number(!!a.approved) - Number(!!b.approved));
@@ -1246,16 +1587,16 @@
               const label = esc(d.name || d.badge || d.device_id);
               return `<tr style="${rowStyle}">
                 <td style="font-family:monospace"><strong>${esc(d.badge || '—')}</strong></td>
-                <td><strong>${esc(d.name || 'Sem nome')}</strong><div class="muted" style="font-size:10.5px;font-family:monospace">${devId}</div></td>
+                <td><strong>${esc(d.name || 'Sem nome')}</strong><div class="muted" style="font-size:12.5px;font-family:monospace">${devId}</div></td>
                 <td>${esc(d.model || '—')}</td>
                 <td>${esc(d.app_version || '—')}</td>
                 <td class="muted">${esc(seen)}</td>
                 <td>${statusHtml}</td>
-                <td style="display:flex;gap:6px;flex-wrap:wrap">
+                <td><div style="display:flex;gap:8px;flex-wrap:wrap">
                   ${isPending ? `<button class="btn sm" onclick="runAct(${act(setDeviceApproval, d.device_id, d.name || d.badge || d.device_id, true, false)})">Aprovar</button>` : ''}
                   ${!isPending ? `<button class="btn danger sm" onclick="runAct(${act(setDeviceApproval, d.device_id, d.name || d.badge || d.device_id, false, false)})">Revogar</button>` : ''}
                   <button class="btn secondary sm" onclick="runAct(${act(setDeviceApproval, d.device_id, d.name || d.badge || d.device_id, true, true)})">Redefinir token</button>
-                </td>
+                </div></td>
               </tr>`;
             }).join('')}
           </tbody>
@@ -1296,8 +1637,11 @@
       setMsg('sec-msg', '✅ Código Mestre alterado com sucesso! Guarde sua nova senha.', false);
     }
 
-    if(ACCESS_CODE) loadFleet();
-    setInterval(()=>{ if(ACCESS_CODE) loadFleet(); }, 60000);
+    if(ACCESS_CODE) loadFleet(true);
+    lerVersaoPublicada().then(()=>{ if(LAST_OK) renderTechGrid(); });
+    // Aba escondida não consulta a nuvem: ao voltar, atualiza na hora se passou de 1 minuto.
+    setInterval(()=>{ if(ACCESS_CODE && !document.hidden) loadFleet(); }, 60000);
+    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && ACCESS_CODE && Date.now()-LAST_OK > 60000) loadFleet(); });
   </script>
 </body>
 </html>

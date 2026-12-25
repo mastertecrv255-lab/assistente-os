@@ -144,25 +144,109 @@
       /* abas NO ALTO no celular (nunca fixas embaixo: ficavam atrás da barra do Android) */
       .tabs{position:sticky;top:0;z-index:20;flex-wrap:nowrap;overflow-x:auto;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
       .tabs .tab{flex:0 0 auto}}
+    /* v4.1 responsivo único (celular 360px e PC): tabela larga rola de lado dentro do cartão, texto longo quebra */
+    .card,.os-card,.kpi,.muted,td,th{overflow-wrap:anywhere}
+    .card h2 > span:last-child:not(.ttl){flex-wrap:wrap}
+    @media(max-width:680px){
+      table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+      th,td{white-space:nowrap;overflow-wrap:normal}
+      .card h2{font-size:15px} .card h2 select,.card h2 .btn{flex:1 1 auto}
+      .timer-digits{font-size:26px} .hero .ring svg{max-width:110px}
+      .milestones{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    /* ===== v5 — leitura rápida: letra maior, toque de 44 px, foco visível, contraste AA, tabela vira cartão no celular =====
+       Bloco igual nos três painéis (coordenação, web do técnico e painel do celular). */
+    :root{--azul-txt:#38bdf8;--perigo:#c62828}
+    html[data-theme=light]{--ok:#116932;--warn:#8f4400;--err:#b71c1c;--muted:#4d5c52;--azul-txt:#075985}
+    @media (prefers-color-scheme: light){html:not([data-theme]){--ok:#116932;--warn:#8f4400;--err:#b71c1c;--muted:#4d5c52;--azul-txt:#075985}}
+    body{font-size:15px;line-height:1.45}
+    .hbtn,.tab,.btn,.btn.sm,select,input:not([type=checkbox]),summary{min-height:44px}
+    .hbtn,.tab,.btn,.btn.sm{min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+    select,input,textarea{font-size:16px;max-width:100%;min-width:0}
+    ::placeholder{color:var(--muted);opacity:1}
+    .btn,.tab.active{background:linear-gradient(135deg,#367c2b,#25611c);color:#fff}
+    .btn.secondary{background:var(--card2);color:var(--destaque)}
+    .btn.danger{background:linear-gradient(135deg,#c62828,#a31515);color:#fff}
+    .btn.danger.sm{background:transparent;border:1.5px solid var(--err);color:var(--err);box-shadow:none}
+    .btn[aria-busy=true]{opacity:.65;cursor:progress}
+    a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--destaque);outline-offset:2px}
+    header :focus-visible{outline-color:var(--amarelo)}
+    .badge.sky,.pill-mini.free,.pill-mini.audit{color:var(--azul-txt);border-color:var(--azul-txt)}
+    .badge,.pill-mini{font-size:12.5px} .badge{border-width:1.5px}
+    .muted{font-size:14px}
+    .kpi span{font-size:12.5px;text-transform:none;letter-spacing:0} .kpi span .badge{display:inline-block}
+    .kpi .muted,.os-meta,.ms-item .muted{font-size:12.5px}
+    .therm-lbl{font-size:12px} .therm-lbl b{font-size:12px}
+    .kpi strong.txt{font-size:16px}
+    .ring .rl{font-size:13.5px} .ring .rs{font-size:12.5px}
+    .card h2 > span:first-child{flex-wrap:nowrap!important} .badge,.pill-mini{overflow-wrap:normal}
+    .card h2{font-size:18px} .card{box-shadow:0 6px 18px rgba(0,0,0,.14)}
+    table{font-size:14px} th{font-size:12.5px;text-transform:none;letter-spacing:0}
+    .hdr-acts{display:inline-flex;gap:8px;align-items:center}
+    header .badge:empty{display:none}
+    .vazio{display:grid;gap:4px;justify-items:center;text-align:center;padding:22px 14px;border:1.5px dashed var(--border-hi);border-radius:16px;color:var(--muted);font-size:14px}
+    .vazio b{color:var(--text);font-size:15.5px}
+    .aviso{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--warn);border-radius:16px;padding:10px 14px;background:var(--card);color:var(--text);font-size:14px}
+    /* detalhe com um toque */
+    details > summary{list-style:none;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--destaque);cursor:pointer}
+    details > summary::-webkit-details-marker{display:none}
+    details > summary::after{content:"";margin-left:auto;flex:0 0 auto;width:9px;height:9px;margin-right:6px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform .18s}
+    details[open] > summary::after{transform:rotate(225deg)}
+    details.card > summary h2{margin:0;flex:1 1 auto;color:var(--text)}
+    details.card[open] > summary{margin-bottom:12px}
+    .panel.active{animation:entra .18s ease-out}
+    @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+    @media(max-width:680px){
+      header{padding:10px 12px 12px;border-radius:0 0 22px 22px}
+      .hdr-inner{gap:8px;flex-wrap:wrap}
+      .status-row{display:contents}
+      .brand{flex:1 1 130px;min-width:0;order:1;gap:9px} .hdr-acts{order:2;gap:6px} header .tech{order:3;padding:6px 10px} header .badge{order:4;padding:4px 10px;font-size:12.5px}
+      .brand img{width:42px!important;height:42px!important;border-radius:12px!important}
+      .brand h1{font-size:17px;line-height:1.15} .h1x{display:block;font-size:13px;font-weight:700;letter-spacing:0} .h1sep,.brand .sub,.so-pc,header .badge.so-pc{display:none}
+      .hbtn{padding:0 10px;font-size:14px} .avatar{width:36px;height:36px;font-size:14px}
+      .tab{font-size:14px;padding:0 14px}
+      .card{padding:14px} .card h2{font-size:16.5px} .card h2 .ttl,.card h2 > span{min-width:0}
+      .kpi{padding:11px 12px} .card h2 select{flex:1 1 200px} tr:hover td{background:none}
+      .grid:not(.livre) > .kpi:last-child:nth-child(odd){grid-column:1/-1}
+      /* tabela -> cartões: cada linha é um cartão, cada célula leva o nome da coluna */
+      table.cartoes,table.cartoes tbody{display:block;overflow:visible}
+      table.cartoes thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      table.cartoes tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:12px;margin:0 0 10px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(180deg,var(--card2),var(--card))}
+      table.cartoes td{display:block;padding:0;border:0;white-space:normal;overflow-wrap:anywhere;text-align:left!important}
+      table.cartoes td[data-rot]::before{content:attr(data-rot);display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
+      table.cartoes td.larga{grid-column:1/-1} table.cartoes td.titulo{font-size:15.5px;padding-right:44px} table.cartoes td.titulo::before{display:none}
+      table.cartoes.muitas tr{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} table.cartoes.muitas td{font-size:13.5px} table.cartoes.muitas:not(.compos) td.titulo{grid-column:1/3;padding-right:0}
+      table.cartoes td.pos{position:absolute;top:12px;right:12px;color:var(--muted)} table.cartoes td.pos::before{display:none}
+    }
+    @media(max-width:520px){.kpi strong{font-size:17.5px}}
+    .os-nums{display:grid;grid-template-columns:1.15fr .8fr 1.1fr;gap:8px;margin:8px 0 2px;font-size:13px;color:var(--muted)} .os-nums b{display:block;font-size:15px;color:var(--text)}
+    #kpis .kpi:first-child{grid-column:1/-1} @media(max-width:520px){#kpis .kpi:last-child{grid-column:1/-1}} #kpis .kpi:first-child strong{font-size:20px!important}
+    .login-row label{margin-bottom:-6px}
+    @media(max-width:680px){.hdr-inner::after{content:"";order:3;flex-basis:100%;height:0;margin-top:-8px}}
+    @media(max-width:680px){.login-row label{margin:0 0 -6px} .login-row label[for=inp-badge]{order:1} #inp-badge{order:2} .login-row label[for=inp-pin]{order:3} #inp-pin{order:4} #btn-entrar{order:5}}
+    .os-nums{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px} .os-nums b{white-space:nowrap}
   </style>
 </head>
 <body>
-  <div>
-  </div>
   <header>
     <div class="hdr-inner">
       <div class="brand">
         <img src="../logo.png" width="46" height="46" alt="Assistente OS" style="border-radius:12px;display:block">
         <div>
-          <h1>Assistente <b>OS</b> · Meu Painel Privado</h1>
+          <h1>Assistente <b>OS</b><span class="h1x"><span class="h1sep"> · </span>Meu Painel Privado</span></h1>
           <div class="sub">Rendimento, OSs, jornada e salário · protegido por crachá + PIN</div>
         </div>
       </div>
       <div class="status-row">
         <span id="tech-badge-hdr" class="badge">🔒 Entre com crachá e PIN</span>
         <span id="sync-info" class="badge" style="border-color:rgba(255,255,255,.25)"></span>
-        <button class="hbtn" onclick="toggleTheme()" id="theme-btn">Tema</button>
-        <a class="hbtn" href="../">Baixar o app</a>
+        <span class="hdr-acts">
+          <button class="hbtn" onclick="toggleTheme()" id="theme-btn">Tema</button>
+          <button class="hbtn com-dados" style="display:none" onclick="connectAndLoad()" aria-label="Atualizar" title="Atualizar"><span aria-hidden="true">↻</span><span class="so-pc">Atualizar</span></button>
+          <button class="hbtn com-dados" style="display:none" onclick="logout()">Sair</button>
+          <a class="hbtn sem-dados" href="../">Baixar o app</a>
+        </span>
       </div>
     </div>
   </header>
@@ -170,71 +254,69 @@
     <div class="card" id="login-card">
       <h2>Entrar no meu painel</h2>
       <div class="login-row">
-        <input id="inp-badge" placeholder="Seu Crachá / Produtivo (ex: 000656)" autocomplete="username" />
-        <input id="inp-pin" placeholder="Seu PIN Pessoal (6 dígitos — veja no app)" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter') connectAndLoad()" />
-        <button class="btn" onclick="connectAndLoad()">🔓 Acessar</button>
+        <label class="muted" for="inp-badge">Crachá / produtivo</label><label class="muted" for="inp-pin">PIN pessoal (6 dígitos, está no app)</label><span class="so-pc"></span>
+        <input id="inp-badge" inputmode="numeric" placeholder="Ex: 000000" autocomplete="username" />
+        <input id="inp-pin" inputmode="numeric" placeholder="PIN" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter') connectAndLoad()" />
+        <button id="btn-entrar" class="btn" onclick="connectAndLoad()">Entrar</button>
       </div>
-      <div id="status-box"></div>
+      <div id="status-box" role="status"></div>
     </div>
+    <div id="aviso-conexao" class="aviso" role="status" style="display:none"><span></span><button class="btn secondary" onclick="connectAndLoad()">Tentar de novo</button></div>
 
     <div id="content" style="display:none;grid-template-columns:minmax(0,1fr);gap:14px">
-      <div class="tabs">
-        <button class="tab active" data-tab="overview" onclick="switchTab('overview',this)">Rendimento e OSs</button>
-        <button class="tab" data-tab="workdays" onclick="switchTab('workdays',this)">Minha Jornada (privado)</button>
-        <button class="tab" data-tab="salary" onclick="switchTab('salary',this)">Salário Líquido</button>
+      <div class="tabs" role="navigation" aria-label="Seções do painel">
+        <button class="tab active" aria-current="page" data-tab="overview" onclick="switchTab('overview',this)">Rendimento e OSs</button>
+        <button class="tab" data-tab="workdays" onclick="switchTab('workdays',this)">Jornada</button>
+        <button class="tab" data-tab="salary" onclick="switchTab('salary',this)">Salário</button>
       </div>
 
       <section id="tab-overview" class="panel active">
         <div class="card">
-          <h2><span>🎯 Meu ciclo em números</span><span id="hero-sub" class="muted"></span></h2>
-          <div id="hero-rings" class="hero"></div>
-        </div>
-        <div class="card">
-          <h2>
-            <span id="tech-title">📊 Meu Rendimento (PCS FY27)</span>
-            <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <select id="cycle-filter" style="width:auto" onchange="renderOverviewAndOrders()">
-                <option value="all">📅 Todos os ciclos</option>
-              </select>
-              <button class="btn secondary" onclick="exportRemoteCsv()">📊 Excel (CSV)</button>
-              <button class="btn secondary" onclick="connectAndLoad()">↻ Atualizar</button>
-              <button class="btn secondary" onclick="logout()">🚪 Sair</button>
-            </span>
+          <h2><span>Quanto vou receber</span>
+            <select id="cycle-filter" aria-label="Ciclo" style="width:auto;max-width:100%" onchange="renderOverviewAndOrders()"><option value="all">Todos os ciclos</option></select>
           </h2>
-          <div id="kpis" class="grid"></div>
-          <div id="tier-box" style="margin-top:12px"></div>
+          <div id="receber"></div>
         </div>
         <div class="card">
-          <h2>📈 Padrão x real por ciclo (21→20)</h2>
-          <div id="cycle-chart"></div>
+          <h2><span>Meu ciclo</span><span id="hero-sub" class="muted"></span></h2>
+          <div id="hero-rings" class="hero"></div>
+          <div id="agora" class="muted" style="margin-top:8px"></div>
         </div>
+        <details class="card" data-k="faixas">
+          <summary><h2>Metas e faixas</h2></summary>
+          <div id="tier-box"></div>
+        </details>
         <div class="card">
-          <h2>📋 Minhas Ordens de Serviço &amp; TMOs</h2>
+          <h2><span>Minhas OSs</span><button class="btn secondary" onclick="exportRemoteCsv()">Baixar planilha</button></h2>
           <div id="orders"></div>
+        </div>
+        <div class="card">
+          <h2>Comparar ciclos</h2>
+          <div id="cycle-chart"></div>
         </div>
       </section>
 
       <section id="tab-workdays" class="panel">
         <div class="card">
           <h2>
-            <span>🕒 Registro Privado de Jornada &amp; Horas Trabalhadas</span>
+            <span>🕒 Minha jornada</span>
             <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <select id="wd-period" style="width:auto" onchange="renderRemoteWorkdays()">
+              <select id="wd-period" aria-label="Período" style="width:auto" onchange="renderRemoteWorkdays()">
                 <option value="today">📅 Hoje</option>
                 <option value="week" selected>📆 Últimos 7 dias (Semana)</option>
                 <option value="month">🗓️ Este Mês</option>
-                <option value="cycle">📊 Ciclo Atual (21→20)</option>
+                <option value="cycle">Ciclo atual</option>
                 <option value="all">📚 Todos os Dias</option>
               </select>
-              <select id="wd-contract" style="width:auto" onchange="renderRemoteWorkdays()">
+              <select id="wd-contract" aria-label="Base semanal" style="width:auto" onchange="renderRemoteWorkdays()">
                 <option value="44" selected>Base 44h/sem</option>
                 <option value="40">Base 40h/sem</option>
                 <option value="48">Base 48h/sem</option>
               </select>
-              <button class="btn" onclick="printRemoteWorkdays()">🖨️ Imprimir / PDF Resumido</button>
+              <button class="btn" onclick="printRemoteWorkdays()">🖨️ Imprimir / PDF</button>
             </span>
           </h2>
-          <div class="muted" style="margin-bottom:12px">🔒 <strong>Exclusivo seu (invisível para coordenadores):</strong> registra a hora exata que você inicia e finaliza o Boletim no SIMOVA para respaldo das suas horas reais trabalhadas.</div>
+          <details data-k="priv-jornada"><summary>🔒 Só você vê estas horas</summary><div class="muted" style="margin-bottom:12px"><strong>Exclusivo seu (invisível para coordenadores):</strong> registra a hora exata que você inicia e finaliza o Boletim no SIMOVA para respaldo das suas horas reais trabalhadas.</div></details>
           <div id="wd-kpis" class="grid" style="margin-bottom:12px"></div>
           <div id="wd-chart" style="margin-bottom:12px"></div>
           <div id="wd-table" style="overflow-x:auto"></div>
@@ -244,21 +326,21 @@
       <section id="tab-salary" class="panel">
         <div class="card">
           <h2>
-            <span>🧾 Simulador Exato de Salário Líquido (Folha Agrosul · INSS/IRRF 2026)</span>
+            <span>🧾 Salário líquido</span>
             <button class="btn secondary" onclick="pullRemoteCycleComm()">⚡ Puxar Comissão do Ciclo</button>
           </h2>
-          <p class="muted" style="margin-top:0">🔒 <strong>100% Privado:</strong> fórmula exata do Controle OS V2.2 (INSS/IRRF 2026, Plano de Saúde por faixa do bruto R$ 175,57 / 215,47 / 239,41 / 279,31, Odontológico R$ 21,79, VA/VR e Seguro). Digite a comissão lançada na folha ou puxe do ciclo!</p>
+          <details data-k="priv-salario"><summary>🔒 Só você vê. Como é calculado</summary><p class="muted" style="margin-top:0"><strong>100% Privado:</strong> fórmula exata do Controle OS V2.2 (INSS/IRRF 2026, Plano de Saúde por faixa do bruto R$ 175,57 / 215,47 / 239,41 / 279,31, Odontológico R$ 21,79, VA/VR e Seguro). Digite a comissão lançada na folha ou puxe do ciclo!</p></details>
           <div class="grid" style="margin-bottom:14px">
-            <div><label class="muted">Salário em Carteira (R$)</label><input id="sal-base" type="number" step="0.01" min="0" value="2743" oninput="renderRemoteSalary()" /></div>
-            <div><label class="muted">Comissão Lançada na Folha (R$)</label><input id="sal-comm" type="number" step="0.01" min="0" value="0" oninput="renderRemoteSalary()" /></div>
-            <div><label class="muted">Dependentes IRRF</label><input id="sal-deps" type="number" min="0" max="10" value="0" oninput="renderRemoteSalary()" /></div>
-            <div><label class="muted">Pensão Alimentícia (R$)</label><input id="sal-pensao" type="number" step="0.01" min="0" value="0" oninput="renderRemoteSalary()" /></div>
-            <div><label class="muted">Plano de Saúde (pessoas)</label><input id="sal-plano-p" type="number" min="0" max="10" value="1" oninput="renderRemoteSalary()" /></div>
-            <div><label class="muted">Odontológico (pessoas × R$ 21,79)</label><input id="sal-odonto-p" type="number" min="0" max="10" value="0" oninput="renderRemoteSalary()" /></div>
-            <div><label class="muted">VA / VR (R$)</label><input id="sal-vr" type="number" step="0.01" min="0" value="45" oninput="renderRemoteSalary()" /></div>
-            <div><label class="muted">Seguro de Vida (R$)</label><input id="sal-seguro" type="number" step="0.01" min="0" value="4" oninput="renderRemoteSalary()" /></div>
-            <div><label class="muted">Desc. Refeição Extra (R$)</label><input id="sal-ref" type="number" step="0.01" min="0" value="0" oninput="renderRemoteSalary()" /></div>
-            <div><label class="muted">Outros Descontos (R$)</label><input id="sal-extra" type="number" step="0.01" min="0" value="0" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted" for="sal-base">Salário em Carteira (R$)</label><input id="sal-base" type="number" step="0.01" min="0" value="2743" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted" for="sal-comm">Comissão Lançada na Folha (R$)</label><input id="sal-comm" type="number" step="0.01" min="0" value="0" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted" for="sal-deps">Dependentes IRRF</label><input id="sal-deps" type="number" min="0" max="10" value="0" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted" for="sal-pensao">Pensão Alimentícia (R$)</label><input id="sal-pensao" type="number" step="0.01" min="0" value="0" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted" for="sal-plano-p">Plano de Saúde (pessoas)</label><input id="sal-plano-p" type="number" min="0" max="10" value="1" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted" for="sal-odonto-p">Odontológico (pessoas × R$ 21,79)</label><input id="sal-odonto-p" type="number" min="0" max="10" value="0" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted" for="sal-vr">VA / VR (R$)</label><input id="sal-vr" type="number" step="0.01" min="0" value="45" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted" for="sal-seguro">Seguro de Vida (R$)</label><input id="sal-seguro" type="number" step="0.01" min="0" value="4" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted" for="sal-ref">Desc. Refeição Extra (R$)</label><input id="sal-ref" type="number" step="0.01" min="0" value="0" oninput="renderRemoteSalary()" /></div>
+            <div><label class="muted" for="sal-extra">Outros Descontos (R$)</label><input id="sal-extra" type="number" step="0.01" min="0" value="0" oninput="renderRemoteSalary()" /></div>
           </div>
           <div id="sal-kpis" class="grid"></div>
           <div id="sal-bar"></div>
@@ -282,7 +364,7 @@
     }
 
     function applyTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; if(m==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',m);
-      const b=document.getElementById('theme-btn'); if(b) b.textContent = m==='auto'?'Tema: auto':(m==='light'?'Tema: claro':'Tema: escuro'); }
+      const b=document.getElementById('theme-btn'); if(b) { const n = m==='auto'?'Tema: auto':(m==='light'?'Tema: claro':'Tema: escuro'); b.innerHTML = `<span aria-hidden="true">${m==='auto'?'🌓':(m==='light'?'☀️':'🌙')}</span><span class="so-pc">${n}</span>`; b.setAttribute('aria-label', n + '. Tocar para trocar'); b.title = n; } }
     function toggleTheme(){ const m=localStorage.getItem('simova_theme')||'auto'; localStorage.setItem('simova_theme', m==='auto'?'light':(m==='light'?'dark':'auto')); applyTheme(); }
     applyTheme();
     // ===== v4: gráficos e anéis em SVG (sem biblioteca, sem internet) =====
@@ -370,7 +452,7 @@
       });
     }
     // títulos criados depois (ROI, voz...) também ganham a bolha
-    new MutationObserver(()=>decorarTitulos()).observe(document.documentElement, {childList:true, subtree:true});
+    new MutationObserver(()=>{ decorarTitulos(); rotularTabelas(); }).observe(document.documentElement, {childList:true, subtree:true});
 
     const fmt = (n,d=1) => Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
     const brl = n => 'R$ ' + Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -379,16 +461,67 @@
     const fmtBrDate = iso => { if(!iso) return '—'; const p=iso.split('-'); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:iso; };
     const weekdayPt = iso => { const n=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']; const d=new Date(iso+'T12:00:00'); return isNaN(d)?'':n[d.getDay()]; };
 
+    // ===== v5: detalhe com um toque e tabela que vira cartão no celular =====
+    // A tela se redesenha sozinha; o que a pessoa abriu continua aberto (guardado só na memória).
+    const ABERTOS = new Set();
+    const det = k => `data-k="${esc(k)}"${ABERTOS.has(String(k)) ? ' open' : ''}`;
+    document.addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if(!k) return; if(e.target.open) ABERTOS.add(k); else ABERTOS.delete(k); }, true);
+    // Redesenha sem perder o foco de quem usa teclado ou leitor de tela
+    function mantendoFoco(desenhar){
+      const a = document.activeElement, k = a && a.tagName === 'SUMMARY' && a.parentElement.dataset.k;
+      desenhar();
+      if(k){ const d = [...document.querySelectorAll('details[data-k]')].find(x => x.dataset.k === k); if(d) d.querySelector('summary').focus({preventScroll:true}); }
+    }
+    const vazio = (titulo, texto) => `<div class="vazio"><b>${esc(titulo)}</b>${esc(texto)}</div>`;
+    function rotularTabelas(){
+      document.querySelectorAll('table:not(.cartoes)').forEach(t=>{
+        const cab = [...t.querySelectorAll('thead th')].map(h=>h.textContent.trim()); if(!cab.length) return;
+        t.querySelectorAll('tbody tr').forEach(tr=>{
+          let titulo = false;
+          [...tr.cells].forEach((td,i)=>{
+            const txt = td.textContent.trim();
+            if(td.colSpan > 1){ td.className += ' larga'; return; }
+            if(!titulo && /^\d+º$/.test(txt)){ td.classList.add('pos'); t.classList.add('compos'); return; }
+            if(cab[i]) td.dataset.rot = cab[i];
+            if(!titulo){ td.classList.add('titulo','larga'); titulo = true; }
+            else if(txt.length > 26 || td.querySelector('button,select') || (txt.length > 8 && /\s/.test(txt) && td.querySelector('.badge,.pill-mini'))) td.classList.add('larga');
+          });
+        });
+        t.classList.add('cartoes'); if(cab.length > 6) t.classList.add('muitas');
+      });
+    }
+    const rotuloDia = s => ({FINALIZADO:'Finalizado', EM_ANDAMENTO:'Em aberto'})[s] || s;
+
     function switchTab(id, btn){
       document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t=>{ t.classList.remove('active'); t.removeAttribute('aria-current'); });
       document.getElementById('tab-'+id).classList.add('active');
-      btn.classList.add('active');
+      btn.classList.add('active'); btn.setAttribute('aria-current','page');
+      btn.scrollIntoView({block:'nearest', inline:'center'});
+      const topo = btn.parentElement.closest('nav,.tabs'); if(topo && topo.getBoundingClientRect().top <= 0) window.scrollTo(0, topo.offsetTop - 1);
     }
 
     const params = new URLSearchParams(location.search);
+    // Auditoria 17/12/2026: modo Admin Mestre (aberto pelo botão "🔍 Painel" do coordenador) — o código mestre
+    // NUNCA vem pela URL. Vem só da memória da aba (sessionStorage copiado pelo window.open) ou por postMessage
+    // da página do coordenador (mesma origem). Usa a RPC separada admin_get_snapshot (get_my_snapshot não aceita
+    // mais o código mestre como PIN).
+    const ADMIN_MODE = params.get('admin') === '1';
+    function adminCode(){ return sessionStorage.getItem('os_coord_code') || ''; }
+    if(ADMIN_MODE){
+      window.addEventListener('message', (e) => {
+        if(e.origin !== location.origin || e.source !== window.opener || !e.data || e.data.type !== 'simova-admin-code') return;
+        if(typeof e.data.code === 'string' && e.data.code){
+          sessionStorage.setItem('os_coord_code', e.data.code);
+          connectAndLoad();
+        }
+      });
+      const pinInp = document.getElementById('inp-pin');
+      pinInp.placeholder = 'Admin Mestre: PIN não é necessário';
+      pinInp.disabled = true;
+    }
     document.getElementById('inp-badge').value = params.get('badge') || sessionStorage.getItem('os_badge') || '';
-    document.getElementById('inp-pin').value = params.get('pin') || sessionStorage.getItem('os_pin') || '';
+    document.getElementById('inp-pin').value = ADMIN_MODE ? '' : (params.get('pin') || sessionStorage.getItem('os_pin') || '');
     if(params.get('pin') && history.replaceState){
       history.replaceState({}, document.title, location.pathname + (params.get('badge') ? '?badge=' + encodeURIComponent(params.get('badge')) : '') + location.hash);
     }
@@ -397,12 +530,15 @@
       document.getElementById('status-box').innerHTML = `<div class="${isErr?'err-box':'ok-box'}">${esc(msg)}</div>`;
     }
 
+    function comDados(sim){ document.querySelectorAll('.com-dados').forEach(e=>e.style.display = sim?'':'none'); document.querySelectorAll('.sem-dados').forEach(e=>e.style.display = sim?'none':''); }
+
     function logout(){
-      sessionStorage.removeItem('os_badge');
+      sessionStorage.removeItem('os_badge'); if(ADMIN_MODE) sessionStorage.removeItem('os_coord_code');
       sessionStorage.removeItem('os_pin');
       document.getElementById('inp-pin').value = '';
       document.getElementById('content').style.display = 'none';
-      document.getElementById('login-card').style.display = '';
+      document.getElementById('login-card').style.display = ''; document.getElementById('aviso-conexao').style.display = 'none'; comDados(false);
+      document.getElementById('sync-info').textContent = ''; LAST_SNAP = null;
       document.getElementById('status-box').innerHTML = '';
       document.getElementById('tech-badge-hdr').className = 'badge';
       document.getElementById('tech-badge-hdr').textContent = '🔒 Entre com crachá e PIN';
@@ -415,14 +551,30 @@
       const cycles = Array.from(new Set(all.map(o=>o.payroll_cycle).filter(Boolean))).sort().reverse();
       const cur = (LAST_SNAP && LAST_SNAP.current_payroll_cycle) || '';
       if(cur && !cycles.includes(cur)) cycles.unshift(cur);
-      sel.innerHTML = `<option value="all">📅 Todos os ciclos (${all.length} OSs)</option>` +
-        cycles.map(c=>`<option value="${esc(c)}">📆 Ciclo ${esc(c)} (21→20)${c===cur?' · Atual':''}</option>`).join('');
+      sel.innerHTML = `<option value="all">Todos os ciclos</option>` +
+        cycles.map(c=>`<option value="${esc(c)}">${esc(nomeCiclo(c))}${c===cur?' (atual)':''}</option>`).join('');
       const want = sel.dataset.init ? prev : (cur || 'all'); sel.dataset.init = '1';
       sel.value = [...sel.options].some(o=>o.value===want) ? want : 'all';
     }
 
+    // "2027-01" é o mês em que fecha: vai de 16/12 a 15/01.
+    function nomeCiclo(c){
+      const p = String(c||'').split('-').map(Number);
+      if(p.length !== 2 || !p[0] || !p[1]) return c || '—';
+      const d = n => String(n).padStart(2,'0'), ini = p[1] === 1 ? 12 : p[1]-1;
+      return `16/${d(ini)} a 15/${d(p[1])}`;
+    }
+    // Até a 3.6.3 "is_billed" queria dizer "saiu do SIMOVA". Só vale quando vem com a data que o técnico marcou.
+    const faturada = o => typeof o.is_billed === 'boolean' && 'billed_at' in o && 'is_out' in o ? o.is_billed : String(o.effective_status||o.status||'').trim().toLowerCase() === 'faturada';
+    const cicloAtual = () => { const c=(document.getElementById('cycle-filter')||{}).value; return !c || c === (LAST_SNAP||{}).current_payroll_cycle; };
+    // Mesma conta do app: líquido da faixa em que o total cai.
+    function comissao(horas){
+      const alto = /sênior|senior|master|especialista/i.test(((LAST_SNAP||{}).commission||{}).level_label||''), bruto = horas*500;
+      const faixa = bruto>=64000 ? (alto?16:15) : bruto>=55000 ? (alto?15:14) : bruto>=45000 ? 13 : 12;
+      return { bruto, faixa, liquido: bruto*faixa/100*(1-0.1425) };
+    }
     function filteredOrders(){
-      const all = (LAST_SNAP && LAST_SNAP.orders) || [];
+      const all = ((LAST_SNAP && LAST_SNAP.orders) || []).filter(o=>!o.is_out);
       const cyc = (document.getElementById('cycle-filter')||{}).value || 'all';
       return cyc==='all' ? all : all.filter(o=>o.payroll_cycle===cyc);
     }
@@ -437,53 +589,65 @@
       if(!LAST_SNAP) return;
       const s = LAST_SNAP;
       const orders = filteredOrders();
-      const std = orders.reduce((a,o)=>a+Number(o.standard_hours||0),0);
-      const real = orders.reduce((a,o)=>a+Number(o.actual_tmo_hours||0),0);
-      const gross = std * 500;
-      const rate = gross>=64000 ? 15 : gross>=55000 ? 14 : gross>=45000 ? 13 : 12;
-      const net = gross * (rate/100) * (1-0.1425);
-      const eff = real>0.01 && std>0 ? Math.min((std/real)*100,350) : 0;
-
-      document.getElementById('kpis').innerHTML = `
-        <div class="kpi"><span>Apontamento Atual</span><strong style="font-size:15px">${esc(s.active_activity||'Aguardando')}</strong></div>
-        <div class="kpi good"><span>Horas TMO</span><strong>${fmt(std)}h</strong></div>
-        <div class="kpi"><span>Horas Reais</span><strong>${fmt(real)}h</strong></div>
-        <div class="kpi ${eff>=100?'good':'warn'}"><span>Eficiência (Meta 100%)</span><strong>${fmt(eff)}%</strong></div>
-        <div class="kpi good"><span>Bruto Mão de Obra</span><strong>${brl(gross)}</strong></div>
-        <div class="kpi good"><span>Comissão Est. (${rate}% FY27)</span><strong>${brl(net)}</strong></div>`;
+      const usa = cicloAtual() && orders.some(o=>'cycle_standard_hours' in o), base = usa ? (s.orders||[]).filter(o=>!o.is_out) : orders;
+      const antigo = {measured_standard_hours:'standard_hours', measured_actual_hours:'actual_tmo_hours'};
+      const soma = (l,k) => l.reduce((a,o)=>a+Number((o[k] ?? o[antigo[k]])||0),0);
+      const std = soma(base, usa?'cycle_standard_hours':'standard_hours'), real = soma(base, usa?'cycle_actual_hours':'actual_tmo_hours');
+      const mP = soma(base, usa?'cycle_measured_standard_hours':'measured_standard_hours'), mR = soma(base, usa?'cycle_measured_actual_hours':'measured_actual_hours');
+      const eff = mR>0.01 ? Math.min(mP/mR*100,350) : 0;
+      const pagas = orders.filter(faturada), falta = orders.filter(o=>!faturada(o)), hPagas = soma(pagas,'standard_hours'), hFalta = soma(falta,'standard_hours');
+      const certo = comissao(hPagas), tudo = comissao(hPagas+hFalta), todos = (document.getElementById('cycle-filter')||{}).value === 'all';
+      // A faixa é de cada folha: dois meses somados não sobem de faixa.
+      const porFolha = l => { const g={}; l.forEach(o=>{ const k=o.payroll_cycle||''; g[k]=(g[k]||0)+Number(o.standard_hours||0); }); return Object.values(g).reduce((t,h)=>t+comissao(h).liquido,0); };
+      certo.liquido = porFolha(pagas); tudo.liquido = porFolha(orders);
+      const gross = certo.bruto, rate = certo.faixa;
+      const antigas = usa ? falta.reduce((a,o)=>a+Math.max(0,Number(o.standard_hours||0)-Number(o.cycle_standard_hours||0)),0) : 0;
+      document.getElementById('receber').innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px">
+          <div><span class="muted">Já faturado · ${todos ? 'todas as folhas' : 'folha de ' + esc((!cicloAtual() && pagas[0] && pagas[0].payout_month) || s.cycle_payout_month || 'mês seguinte')}</span>
+            <strong style="display:block;font-size:34px;line-height:1.15;color:var(--ok)">${brl(certo.liquido)}</strong>
+            <span class="muted">${pagas.length} OS${pagas.length===1?'':'s'} · ${fmt(hPagas)} h · bruto ${brl(certo.bruto)}${todos ? '' : ` · faixa ${certo.faixa}%`}</span></div>
+          ${hFalta>0 ? `<div><span class="muted">Se faturar tudo o que já apontei</span>
+            <strong style="display:block;font-size:26px;line-height:1.3">${brl(tudo.liquido)}</strong>
+            <span class="muted">${(n=>n+(n===1?' OS':' OSs'))(falta.filter(o=>Number(o.standard_hours||0)>0).length)} sem faturar · ${fmt(hFalta)} h · bruto total ${brl(tudo.bruto)}${todos ? '' : ` · faixa ${tudo.faixa}%`}</span></div>` : ''}
+        </div>
+        ${!pagas.length && hFalta>0 ? `<p style="margin:12px 0 0;padding:12px;border-radius:14px;background:rgba(34,197,94,.12);font-weight:600">Quer ver aqui quanto vai receber? No app, abra Desempenho e toque em Marcar OS faturada. O valor aparece em seguida.</p>` : ''}
+        ${antigas>=0.1 ? `<p class="muted" style="margin:12px 0 0;color:var(--warn)">${fmt(antigas)} h são de antes de ${esc(String(s.cycle_period_label||'').slice(0,5))}. Se já faturou, marque com a data certa. Se foi cancelada ou passou para outro técnico, tire da conta.</p>` : ''}`;
+      document.getElementById('agora').textContent = 'Agora: ' + (s.active_activity||'nada apontado');
 
       const hojeD = new Date(); const hojeIso = `${hojeD.getFullYear()}-${String(hojeD.getMonth()+1).padStart(2,'0')}-${String(hojeD.getDate()).padStart(2,'0')}`;
       const jHoje = ((LAST_SNAP.workdays||[]).filter(w=>w.date_iso===hojeIso).reduce((t,w)=>t+Number(w.net_hours||0),0));
       const hJ = Math.floor(jHoje), mJ = Math.round((jHoje-hJ)*60);
       document.getElementById('hero-rings').innerHTML =
-        anelHtml(eff/120, '#f59e0b', '#22c55e', fmt(eff,0)+'%', 'meta 100%', 'Eficiência', eff>=100?'<span style="color:var(--ok)">acima da meta</span>':'abaixo da meta') +
-        anelHtml(real>0 ? std/Math.max(std,real) : 0, '#06b6d4', '#6cc24a', fmt(std,1)+'h', 'de '+fmt(real,1)+'h reais', 'Horas padrão (TMO)', brl(gross)+' bruto') +
+        anelHtml(eff/120, '#f59e0b', '#22c55e', eff ? fmt(eff,0)+'%' : '—', 'meta 100%', 'Eficiência', !eff ? 'sem tempo medido' : eff>=100?'<span style="color:var(--ok)">acima da meta</span>':'abaixo da meta') +
+        anelHtml(real>0 ? std/Math.max(std,real) : 0, '#06b6d4', '#6cc24a', fmt(std,1)+'h', 'de '+fmt(real,1)+'h reais', 'Horas de TMO', '') +
         anelHtml(jHoje/8, '#8b5cf6', '#6cc24a', (hJ?hJ+'h ':'')+String(mJ).padStart(2,'0')+'m', 'de 8 h', 'Jornada hoje', '');
       const cf = (document.getElementById('cycle-filter')||{}).value || 'all';
-      document.getElementById('hero-sub').textContent = cf==='all' ? 'todos os ciclos' : 'ciclo ' + cf;
+      document.getElementById('hero-sub').textContent = cf==='all' ? 'todos os ciclos' : nomeCiclo(cf);
       const showTherm = localStorage.getItem('simova_remote_therm') !== '0';
       const nextTarget = gross < 45000 ? 45000 : gross < 55000 ? 55000 : gross < 64000 ? 64000 : null;
-      const nextRate = gross < 45000 ? 13 : gross < 55000 ? 14 : gross < 64000 ? 15 : null;
+      const topo = comissao(200).faixa, meio = comissao(110).faixa;
+      const nextRate = gross < 45000 ? 13 : gross < 55000 ? meio : gross < 64000 ? topo : null;
       const pct = Math.min(100, Math.round((gross / 64000) * 100));
-      const marcos = [[45000,13],[55000,14],[64000,15]];
-      document.getElementById('tier-box').innerHTML = showTherm ? `
+      const marcos = [[45000,13],[55000,meio],[64000,topo]];
+      document.getElementById('tier-box').innerHTML = todos ? '' : showTherm ? `
         <div class="therm">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <strong style="font-size:13.5px">🎯 Termômetro de faixa PCS FY27 — você está em <span style="color:var(--destaque)">${rate}%</span> (${pct}% do topo de R$ 64 mil)</strong>
-            <button class="btn secondary" style="padding:5px 10px;font-size:11.5px" onclick="toggleTherm()">Ocultar</button>
+            <button class="btn secondary" onclick="toggleTherm()">Ocultar</button>
           </div>
           <div class="therm-track"><div class="therm-fill" style="width:${pct}%"></div>
             ${marcos.map(([g,r])=>`<div class="therm-mark" style="left:${(g/64000*100).toFixed(1)}%"></div>`).join('')}
           </div>
-          <div style="position:relative;height:14px;margin-top:-30px;margin-bottom:16px">${marcos.map(([g,r])=>`<span class="therm-lbl" style="left:${Math.min(97,(g/64000*100)).toFixed(1)}%"><b>${r}%</b><span class="lbl-money"> · ${brl(g).replace(',00','')}</span></span>`).join('')}</div>
+          <div style="position:relative;height:14px;margin-top:-30px;margin-bottom:26px">${marcos.map(([g,r])=>`<span class="therm-lbl" style="left:${Math.min(97,(g/64000*100)).toFixed(1)}%"><b>${r}%</b><span class="lbl-money"> · ${brl(g).replace(',00','')}</span></span>`).join('')}</div>
           <div class="muted">${nextTarget ? `Faltam <strong>${fmt((nextTarget-gross)/500)}h de TMO</strong> (${brl(nextTarget-gross)}) para subir para <strong>${nextRate}%</strong>.` : '🏆 Faixa máxima de faturamento atingida!'}</div>
-        </div>` : `<button class="btn secondary" style="padding:6px 12px;font-size:12px" onclick="toggleTherm()">🎯 Mostrar termômetro de faixa PCS FY27</button>`;
+        </div>` : `<button class="btn secondary" onclick="toggleTherm()">🎯 Mostrar termômetro de faixa PCS FY27</button>`;
 
       const byCyc = {};
-      ((LAST_SNAP && LAST_SNAP.orders) || []).forEach(o=>{ const k=o.payroll_cycle||'Sem data'; byCyc[k]=byCyc[k]||{std:0,real:0}; byCyc[k].std+=Number(o.standard_hours||0); byCyc[k].real+=Number(o.actual_tmo_hours||0); });
+      ((LAST_SNAP && LAST_SNAP.orders) || []).filter(o=>!o.is_out).forEach(o=>{ const k=o.payroll_cycle||'Sem data', u=k===LAST_SNAP.current_payroll_cycle&&'cycle_standard_hours' in o; byCyc[k]=byCyc[k]||{std:0,real:0}; byCyc[k].std+=Number((u?o.cycle_standard_hours:o.standard_hours)||0); byCyc[k].real+=Number((u?o.cycle_actual_hours:o.actual_tmo_hours)||0); });
       const cyc = Object.entries(byCyc).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
-      document.getElementById('cycle-chart').innerHTML = cyc.length ? graficoBarras(cyc.map(([k,v])=>({rotulo:k, valores:[v.std, v.real]})),
-        [{nome:'Horas padrão (TMO)', cor:'#6cc24a'},{nome:'Horas reais', cor:'#06b6d4'}], {sufixo:'h', titulo:'Padrão x real por ciclo'}) : '<p class="muted">Sem ciclos ainda.</p>';
+      document.getElementById('cycle-chart').innerHTML = cyc.length ? graficoBarras(cyc.map(([k,v])=>({rotulo:nomeCiclo(k), valores:[v.std, v.real]})),
+        [{nome:'Horas padrão (TMO)', cor:'#6cc24a'},{nome:'Horas reais', cor:'#06b6d4'}], {sufixo:'h', titulo:'Padrão x real por ciclo'}) : vazio('Sem ciclos ainda', 'O comparativo aparece com a primeira OS.');
 
       document.getElementById('orders').innerHTML = orders.length ? orders.map(o => {
         const tmos = o.tmos || [];
@@ -491,24 +655,21 @@
         return `<div class="os-card">
           <div class="os-head">
             <div class="os-title">OS ${esc(o.os_id)} — ${esc(o.client_name||'Cliente não lido')}</div>
-            <span class="badge ${o.status==='finalizada'?'ok':'warn'}">${o.status==='finalizada'?'✅ Finalizada':'🔧 Em andamento'}</span>
+            <span class="badge ${faturada(o)||o.status==='finalizada'?'ok':'warn'}">${faturada(o)?'Faturada':o.status==='finalizada'?'Saiu do SIMOVA':'Em andamento'}</span>
           </div>
           ${(()=>{ const e = Number(o.actual_tmo_hours||0)>0.01 ? Math.min(150, Number(o.standard_hours||0)/Number(o.actual_tmo_hours)*100) : 0; return e ? `<div class="muted" style="display:flex;justify-content:space-between"><span>Eficiência da OS</span><strong style="color:${e>=100?'var(--ok)':'var(--warn)'}">${fmt(e)}%</strong></div><div class="os-eff"><div style="width:${Math.min(100,e)}%;background:${e>=100?'var(--ok)':'var(--warn)'}"></div></div>` : ''; })()}
-          <div class="muted" style="margin-top:6px">🚜 ${esc(o.machine_series||'—')} · Ciclo: <strong>${esc(o.payroll_cycle||'—')}</strong> · Padrão: <strong>${fmt(o.standard_hours)}h</strong> · Real: <strong>${fmt(o.actual_tmo_hours)}h</strong> · Bruto: <strong style="color:var(--ok)">${brl(osVal)}</strong></div>
-          ${tmos.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Código</th><th>TMO / Serviço</th><th>Padrão</th><th>Real</th><th>Valor</th></tr></thead><tbody>
+          <div class="os-nums"><span>Padrão / real<b>${fmt(o.standard_hours)} / ${fmt(o.actual_tmo_hours)}h</b></span><span>Bruto<b style="color:var(--ok)">${brl(osVal)}</b></span><span>Ciclo<b>${esc(nomeCiclo(o.payroll_cycle))}</b></span></div>
+          <div class="muted">🚜 ${esc(o.machine_series||'—')}</div>
+          ${tmos.length ? `<details ${det('os-'+o.os_id)}><summary>Ver ${tmos.length} serviço(s)</summary><table><thead><tr><th>Código</th><th>TMO / Serviço</th><th>Padrão</th><th>Real</th><th>Valor</th></tr></thead><tbody>
             ${tmos.map(t=>`<tr><td><strong>${esc(t.cdg)}</strong></td><td>${esc(t.d)}</td><td>${fmt(t.hd)}h</td><td>${fmt(t.actual_h)}h</td><td>${brl(Number(t.std_value_brl||t.hd*500))}</td></tr>`).join('')}
-          </tbody></table></div>` : ''}
+          </tbody></table></details>` : ''}
         </div>`;
-      }).join('') : '<p class="muted">Nenhuma OS neste filtro ainda.</p>';
+      }).join('') : vazio('Nenhuma OS neste ciclo', 'Escolha outro ciclo no filtro acima.');
     }
 
     const roundMoney = v => Math.round((Number(v||0) + Number.EPSILON) * 100) / 100;
     function pullRemoteCycleComm(){
-      const orders = filteredOrders();
-      const std = orders.reduce((a,o)=>a+Number(o.standard_hours||0),0);
-      const grossMo = std * 500;
-      const rate = grossMo>=64000?15:grossMo>=55000?14:grossMo>=45000?13:12;
-      const comm = roundMoney(grossMo * (rate/100) * (1-0.1425));
+      const comm = roundMoney(comissao(filteredOrders().filter(faturada).reduce((a,o)=>a+Number(o.standard_hours||0),0)).liquido);
       const el = document.getElementById('sal-comm');
       if(el){ el.value = comm.toFixed(2); renderRemoteSalary(); }
     }
@@ -624,9 +785,9 @@
         ${list.map(w=>{
           const net = Number(w.net_hours||0), extra = Math.max(0, net - dailyBase);
           const endTxt = w.ended_at>0 ? fmtHm(w.ended_at) : (w.status==='EM_ANDAMENTO'?'Em aberto':fmtHm(w.last_activity_at)+' (est.)');
-          return `<tr><td><strong>${esc(fmtBrDate(w.date_iso))}</strong></td><td>${esc(weekdayPt(w.date_iso))}</td><td><strong>${esc(fmtHm(w.started_at))}</strong></td><td><strong>${esc(endTxt)}</strong></td><td>${Number(w.meal_minutes||0)} min</td><td><strong style="color:var(--ok)">${fmt(net,2)}h</strong></td><td><strong style="color:${extra>0.1?'var(--warn)':'var(--muted)'}">${extra>0.01?'+'+fmt(extra,2)+'h':'0,00h'}</strong></td><td><span class="badge ${w.status==='FINALIZADO'?'ok':'warn'}">${esc(w.status)}</span></td></tr>`;
+          return `<tr><td><strong>${esc(fmtBrDate(w.date_iso))}</strong></td><td>${esc(weekdayPt(w.date_iso))}</td><td><strong>${esc(fmtHm(w.started_at))}</strong></td><td><strong>${esc(endTxt)}</strong></td><td>${Number(w.meal_minutes||0)} min</td><td><strong style="color:var(--ok)">${fmt(net,2)}h</strong></td><td><strong style="color:${extra>0.1?'var(--warn)':'var(--muted)'}">${extra>0.01?'+'+fmt(extra,2)+'h':'0,00h'}</strong></td><td><span class="badge ${w.status==='FINALIZADO'?'ok':'warn'}">${esc(rotuloDia(w.status))}</span></td></tr>`;
         }).join('')}
-        </tbody></table>` : '<p class="muted">Nenhum dia registrado neste período ainda. Assim que o Boletim for iniciado no SIMOVA, os horários aparecem aqui!</p>';
+        </tbody></table>` : vazio('Nenhum dia neste período', 'Ao iniciar o Boletim no SIMOVA, os horários aparecem aqui.');
     }
 
     function printRemoteWorkdays(){
@@ -666,38 +827,55 @@
     }
 
     async function connectAndLoad(){
+      try{ await carregarPainel(); } finally { document.getElementById('btn-entrar').removeAttribute('aria-busy'); }
+    }
+    async function carregarPainel(){
       const badge = document.getElementById('inp-badge').value.trim();
       const pin = document.getElementById('inp-pin').value.trim();
-      if(!badge || !pin){
+      if(ADMIN_MODE){
+        if(!badge){ showStatus('Informe o crachá do técnico.', true); return; }
+        if(!adminCode()){
+          if(window.opener){
+            showStatus('⏳ Pedindo o acesso ao painel do coordenador...', false);
+            window.opener.postMessage({ type: 'simova-need-admin-code' }, location.origin);
+          } else {
+            showStatus('🔒 Abra este painel pelo botão "🔍 Painel" da tela do Coordenador (Admin Mestre).', true);
+          }
+          return;
+        }
+      } else if(!badge || !pin){
         showStatus('Informe seu Crachá e seu PIN pessoal de 6 dígitos (disponível no app em "Painel no PC").', true);
         return;
       }
       showStatus('⏳ Validando seu acesso privado...', false);
+      const aviso = document.getElementById('aviso-conexao'), btEntrar = document.getElementById('btn-entrar'); btEntrar.setAttribute('aria-busy','true');
       try{
-        const res = await fetch(`${SB_URL}/rest/v1/rpc/get_my_snapshot`, {
+        const res = await fetch(`${SB_URL}/rest/v1/rpc/${ADMIN_MODE ? 'admin_get_snapshot' : 'get_my_snapshot'}`, {
           method: 'POST',
           headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_badge: badge, p_pin: pin }),
+          body: JSON.stringify(ADMIN_MODE ? { p_master_code: adminCode(), p_badge: badge } : { p_badge: badge, p_pin: pin }),
         });
         if(!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if(!data || !data.ok){
-          document.getElementById('content').style.display = 'none';
+          if(LAST_SNAP) logout(); else document.getElementById('content').style.display = 'none';
           showStatus('🔒 ' + ((data && data.error) || 'Crachá ou PIN inválido.'), true);
           return;
         }
-        sessionStorage.setItem('os_badge', badge);
-        sessionStorage.setItem('os_pin', pin);
+        if(!ADMIN_MODE){
+          sessionStorage.setItem('os_badge', badge);
+          sessionStorage.setItem('os_pin', pin);
+        }
         const s = data.snapshot_json || {};
         LAST_SNAP = s;
         const age = snapshotTime(data.updated_at_ms).label;
         showStatus(`✅ Acesso liberado! Última sincronização ${age} (${s.technician||data.technician_name}).`, false);
         document.getElementById('sync-info').textContent = `Sincronizado ${age}`;
         document.getElementById('content').style.display = 'grid';
-        document.getElementById('login-card').style.display = 'none';
+        document.getElementById('login-card').style.display = 'none'; aviso.style.display = 'none'; comDados(true);
         document.getElementById('tech-badge-hdr').className = 'badge ok';
         document.getElementById('tech-badge-hdr').textContent = (s.technician || data.technician_name || 'Técnico');
-        document.getElementById('tech-title').textContent = `📊 ${s.technician || data.technician_name} · ${s.branch || ''}`; delete document.getElementById('tech-title').parentElement.dataset.deco;
+        document.getElementById('tech-badge-hdr').title = `${s.technician || data.technician_name} · ${s.branch || ''}`;
         populateCycles();
         renderOverviewAndOrders();
         renderRemoteWorkdays();
@@ -706,11 +884,12 @@
         const alvo = {jornada:'workdays', salario:'salary', rendimento:'overview'}[(location.hash||'').replace('#','')];
         const bt = alvo && document.querySelector('.tab[data-tab="'+alvo+'"]'); if(bt) switchTab(alvo, bt);
       }catch(e){
+        if(LAST_SNAP && document.getElementById('content').style.display !== 'none'){ aviso.style.display = 'flex'; aviso.firstElementChild.textContent = 'Sem conexão. Mostrando os últimos números.'; }
         showStatus('❌ Erro ao conectar na nuvem: ' + e.message, true);
       }
     }
 
-    if(document.getElementById('inp-badge').value && document.getElementById('inp-pin').value){
+    if(document.getElementById('inp-badge').value && (ADMIN_MODE || document.getElementById('inp-pin').value)){
       connectAndLoad();
     }
   </script>
