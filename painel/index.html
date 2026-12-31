@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Assistente OS — Meu Painel Privado</title>
+  <link rel="icon" type="image/png" href="../logo.png" />
+  <link rel="apple-touch-icon" href="../logo.png" />
+  <meta name="theme-color" content="#123a22" />
   <style>
     /* v4 — mesma linguagem visual da tela principal do app (rodada 2). Sem CDN, sem fonte externa: funciona offline. */
     :root{--verde:#367c2b;--verde-esc:#1f4d1a;--verde-cl:#6cc24a;--amarelo:#ffde00;--vermelho:#d32f2f;--azul:#1565c0;--laranja:#f59e0b;
@@ -65,6 +68,37 @@
     #app-results summary{cursor:pointer;font-weight:700;line-height:1.6}
     #app-results p{white-space:pre-wrap}
     #app-results textarea{width:100%;background:var(--card2);color:inherit;padding:10px;resize:vertical;border:1px solid var(--border);border-radius:10px}
+    .search-mic-row{display:flex;gap:8px;align-items:center;margin-top:6px}
+    .search-mic-row input{flex:1 1 auto}
+    .btn-mic{flex:0 0 auto;min-width:48px;min-height:44px;border-radius:12px;border:1px solid var(--border-hi);background:linear-gradient(135deg,#367c2b,#25611c);color:#fff;font-weight:800;cursor:pointer;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+    .btn-mic.rec{background:linear-gradient(135deg,#ef5350,#c62828);border-color:#ff8a80;animation:pulso 1s ease-in-out infinite}
+    .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+    .chip{background:var(--card2);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:34px}
+    .chip.on{background:linear-gradient(135deg,#367c2b,#25611c);color:#fff;border-color:transparent}
+    .tmo-hit{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+    .tmo-hit.match{border-color:var(--verde-cl);box-shadow:0 0 0 1px rgba(108,194,74,.2)}
+    .tmo-code{display:inline-block;padding:3px 9px;border-radius:8px;background:rgba(108,194,74,.16);color:var(--destaque);font-weight:900;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+    .tmo-val{font-weight:900;color:var(--ok);font-size:15px}
+    .app-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+    @media(max-width:780px){.app-split{grid-template-columns:1fr}}
+    .field-grp{display:grid;gap:4px;margin-bottom:10px}
+    .field-grp label{font-size:12.5px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .chk-sys{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+    .chk-sys-hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+    .st-btns{display:flex;gap:6px;flex-wrap:wrap}
+    .st-btn{border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer}
+    .st-btn.ok.on{background:#15803d;color:#fff;border-color:#4ade80}
+    .st-btn.warn.on{background:#b45309;color:#fff;border-color:#fbbf24}
+    .st-btn.crit.on{background:#b91c1c;color:#fff;border-color:#f87171}
+    .label-card{background:#fff;color:#111;border:2px solid #1f4d1a;border-radius:16px;padding:18px;max-width:440px}
+    .label-card h3{margin:0;color:#1f4d1a;font-size:18px}
+    .label-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:13px}
+    .label-grid div{border-bottom:1px solid #d7e2d3;padding-bottom:4px}
+    .label-grid span{display:block;font-size:11px;color:#4a554d;text-transform:uppercase;font-weight:700}
+    .pin-wrap{position:relative;display:flex;align-items:center}
+    .pin-wrap input{padding-right:46px}
+    .pin-eye{position:absolute;right:6px;background:transparent;border:0;color:var(--muted);cursor:pointer;min-width:36px;min-height:36px;border-radius:8px;font-size:17px;display:inline-flex;align-items:center;justify-content:center}
+    .pin-eye:hover{color:var(--text);background:rgba(255,255,255,.08)}
     /* ---------- cartões de vidro ---------- */
     .card{background:linear-gradient(180deg,var(--card),var(--card-end));border:1px solid var(--border);border-radius:22px;padding:18px;box-shadow:var(--shadow);position:relative}
     .card h2{margin:0 0 14px;font-size:16.5px;color:var(--text);font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;letter-spacing:-.1px}
@@ -264,11 +298,19 @@
   </header>
   <div class="wrap page">
     <div class="card" id="login-card">
-      <h2>Entrar no meu painel</h2>
+      <h2 style="gap:12px">
+        <span class="ttl">
+          <img src="../logo.png" width="38" height="38" alt="Assistente OS" style="border-radius:10px;border:1px solid var(--amarelo)">
+          <span>Entrar no meu painel</span>
+        </span>
+      </h2>
       <div class="login-row">
-        <label class="muted" for="inp-badge">Crachá / produtivo</label><label class="muted" for="inp-pin">PIN pessoal (6 dígitos, está no app)</label><span class="so-pc"></span>
+        <label class="muted" for="inp-badge">Crachá / produtivo</label><label class="muted" for="inp-pin">PIN pessoal (6 dígitos · topo de Ajustes no app)</label><span class="so-pc"></span>
         <input id="inp-badge" inputmode="numeric" placeholder="Ex: 000000" autocomplete="username" />
-        <input id="inp-pin" inputmode="numeric" placeholder="PIN" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter') connectAndLoad()" />
+        <div class="pin-wrap">
+          <input id="inp-pin" inputmode="numeric" placeholder="PIN" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter') connectAndLoad()" />
+          <button type="button" class="pin-eye" id="pin-eye-btn" onclick="toggleLoginPin()" aria-label="Mostrar ou ocultar PIN" title="Mostrar ou ocultar PIN">👁️</button>
+        </div>
         <button id="btn-entrar" class="btn" onclick="connectAndLoad()">Entrar</button>
       </div>
       <div id="status-box" role="status"></div>
@@ -285,26 +327,35 @@
 
       <section id="tab-apps" class="panel">
         <div class="card">
-          <h2>Ferramentas do técnico</h2>
-          <p class="muted">Consulte a última sincronização de todos os ciclos. Para editar uma OS ou fazer um apontamento, use o celular.</p>
+          <h2><span>🧰 Aplicativos e Ferramentas do Técnico</span><span class="badge ok">Completo no PC</span></h2>
+          <p class="muted">Todas as ferramentas do aplicativo disponíveis na tela grande, com microfone do computador, catálogo completo de 2.600 TMOs, gerador DTAC, checklist, etiqueta e conferência de comissão.</p>
           <div class="app-grid" id="app-grid">
-            <button class="btn secondary" data-app="os" onclick="selectApp('os')">Minhas OSs<small>Relatórios e serviços</small></button>
-            <button class="btn secondary" data-app="tmo" onclick="selectApp('tmo')">Buscar TMO<small>Histórico de horas e valores</small></button>
-            <button class="btn secondary" data-app="dtac" onclick="selectApp('dtac')">Garantia e DTAC<small>Casos registrados nas OSs</small></button>
-            <button class="btn secondary" data-app="summary" onclick="selectApp('summary')">Resumo WhatsApp<small>Revisar e copiar por OS</small></button>
-            <button class="btn secondary" onclick="openPanel('overview')">Rendimento<small>Comissão e eficiência</small></button>
-            <button class="btn secondary" onclick="openPanel('workdays')">Minha jornada<small>Horas e impressão</small></button>
-            <button class="btn secondary" onclick="openPanel('salary')">Salário líquido<small>Simular a folha</small></button>
-            <button class="btn secondary" onclick="downloadPersonalCopy()">Baixar dados<small>Arquivo JSON para consulta</small></button>
+            <button class="btn secondary" data-app="tmo" onclick="selectApp('tmo')">🔍 Buscar TMO<small>Catálogo 2.600 TMOs + voz + R$</small></button>
+            <button class="btn secondary" data-app="dtac" onclick="selectApp('dtac')">🛡️ Garantia e DTAC<small>Todas as OSs + 4 modalidades</small></button>
+            <button class="btn secondary" data-app="os" onclick="selectApp('os')">📋 Minhas OSs<small>Relatórios, serviços e PDF</small></button>
+            <button class="btn secondary" data-app="checklist" onclick="selectApp('checklist')">✅ Checklist IA<small>Inspeção técnica + impressão</small></button>
+            <button class="btn secondary" data-app="label" onclick="selectApp('label')">🏷️ Etiqueta Revisão<small>Gerar e imprimir com QR</small></button>
+            <button class="btn secondary" data-app="commission" onclick="selectApp('commission')">📑 Folha Dia 15<small>Conferir comissão x OSs</small></button>
+            <button class="btn secondary" data-app="raiox" onclick="selectApp('raiox')">🩺 Raio-X Máquinas<small>Histórico por chassi/cliente</small></button>
+            <button class="btn secondary" data-app="summary" onclick="selectApp('summary')">💬 Resumo WhatsApp<small>Copiar ou abrir no WhatsApp</small></button>
+            <button class="btn secondary" onclick="openPanel('overview')">📊 Rendimento<small>Comissão e eficiência</small></button>
+            <button class="btn secondary" onclick="openPanel('workdays')">🕒 Minha jornada<small>Horas e impressão</small></button>
+            <button class="btn secondary" onclick="openPanel('salary')">💰 Salário líquido<small>Simular a folha</small></button>
+            <button class="btn secondary" data-app="backup" onclick="selectApp('backup')">📦 Backup / JSON<small>Baixar ou abrir arquivo</small></button>
           </div>
-          <p class="muted">No celular ficam o catálogo completo, chat Deere, Raio-X, checklist com fotos, etiqueta de revisão e restauração do backup.</p>
         </div>
-        <div class="card">
-          <label for="app-query" id="app-label">Minhas OSs</label>
-          <input type="search" id="app-query" placeholder="OS, cliente, equipamento, chassi ou serviço" autocomplete="off" oninput="renderApps()">
-          <p class="muted" id="app-count" role="status"></p>
+        <div class="card" id="app-workspace">
+          <div id="app-search-wrap">
+            <label for="app-query" id="app-label" style="font-weight:900;font-size:16px">🔍 Buscar TMO — Catálogo Completo</label>
+            <div class="search-mic-row">
+              <input type="search" id="app-query" placeholder="Ex: sensor da turbina motor 8400, ou código TR8_100" autocomplete="off" oninput="renderApps()">
+              <button type="button" class="btn-mic" id="app-mic-btn" onclick="startWebVoice('app-query', ()=>renderApps())" title="Falar no microfone do computador">🎙️ <span class="so-pc">Falar</span></button>
+            </div>
+            <div id="app-toolbar"></div>
+            <p class="muted" id="app-count" role="status"></p>
+          </div>
           <div id="app-results"></div>
-          <button id="app-more" class="btn secondary" style="display:none" onclick="renderApps(appLimit+30)">Mostrar mais</button>
+          <button id="app-more" class="btn secondary" style="display:none;margin-top:10px" onclick="renderApps(appLimit+40)">Mostrar mais</button>
         </div>
       </section>
 
@@ -537,6 +588,7 @@
       btn.classList.add('active'); btn.setAttribute('aria-current','page');
       btn.scrollIntoView({block:'nearest', inline:'center'});
       const topo = btn.parentElement.closest('nav,.tabs'); if(topo && topo.getBoundingClientRect().top <= 0) window.scrollTo(0, topo.offsetTop - 1);
+      if(id === 'apps' && typeof selectApp === 'function') selectApp(activeApp || 'tmo');
     }
 
     const params = new URLSearchParams(location.search);
@@ -570,37 +622,608 @@
 
     function comDados(sim){ document.querySelectorAll('.com-dados').forEach(e=>e.style.display = sim?'':'none'); document.querySelectorAll('.sem-dados').forEach(e=>e.style.display = sim?'none':''); }
 
-    // Aplicativos pessoais. Somente o retrato autorizado já recebido pelo painel.
+    // Toggle olhinho no campo PIN do login
+    function toggleLoginPin(){
+      const inp = document.getElementById('inp-pin');
+      const btn = document.getElementById('pin-eye-btn');
+      if(!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if(btn) btn.textContent = show ? '🙈' : '👁️';
+    }
+
+    // Ditado por voz no navegador do PC (Web Speech API pt-BR)
+    let ACTIVE_REC = null;
+    function startWebVoice(targetId, onUpdate, append=false, btnEl=null){
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(!SR){ toast('Seu navegador não suporta ditado por voz. Use Chrome ou Edge no PC.'); return; }
+      if(ACTIVE_REC){ try{ ACTIVE_REC.stop(); }catch{} ACTIVE_REC = null; return; }
+      const btn = btnEl || document.getElementById('app-mic-btn');
+      const rec = new SR();
+      rec.lang = 'pt-BR';
+      rec.interimResults = true;
+      rec.continuous = false;
+      ACTIVE_REC = rec;
+      if(btn) btn.classList.add('rec');
+      toast('🎙️ Ouvindo... fale no microfone do computador');
+      const field = document.getElementById(targetId);
+      const base = append && field ? (field.value.trim() ? field.value.trim() + ' ' : '') : '';
+      rec.onresult = ev => {
+        let txt = '';
+        for(let i=0;i<ev.results.length;i++) txt += ev.results[i][0].transcript;
+        if(field){ field.value = base + txt.trim(); if(onUpdate) onUpdate(field.value); }
+      };
+      rec.onerror = ev => {
+        toast(ev.error==='not-allowed' ? 'Permita o microfone no navegador (cadeado na barra de endereço).' : 'Não consegui ouvir: '+ev.error);
+      };
+      rec.onend = () => {
+        ACTIVE_REC = null;
+        if(btn) btn.classList.remove('rec');
+      };
+      try{ rec.start(); }catch(e){ ACTIVE_REC=null; if(btn) btn.classList.remove('rec'); toast('Erro ao iniciar microfone.'); }
+    }
+
+    // Catálogo completo de 2.600 TMOs (mesma base do app Android)
+    let TMO_CAT = null, TMO_CAT_LOADING = false, TMO_GROUP = 'TODOS', TMO_ONLY_HOURS = false, TMO_SOURCE = 'catalog';
+    const TMO_GROUPS = [
+      ['TODOS','Todos'],['T8','TR 8000'],['T7','TR 7000'],['T6','TR 6000'],['T5','TR 5000'],['T9','TR 9000'],
+      ['PV','Pulverizador'],['SS','Colheit. S'],['PB','Plant. DB'],['PL','Plant. 2100'],['CF','Algodoeira'],['SI','Sol. Integr.']
+    ];
+    const TMO_GROUP_LABELS = {
+      T5:'TR 5000 (T5)',T6:'TR 6000 (T6)',T7:'TR 7000 (T7)',T8:'TR 8000 (T8)',T9:'TR 9000 (T9)',
+      PV:'Pulverizador (PV)',PB:'Plantadeira DB (PB)',PL:'Plantadeira 2100 (PL)',SS:'Colheitadeira S (SS)',
+      SR:'Plataforma Draper (SR)',SC:'Colheitadeira STS (SC)',FG:'Forrageira (FG)',CF:'Algodoeira Fardo (CF)',
+      CC:'Algodoeira Cesto (CC)',DR:'DryBox (DR)',SI:'Soluções Integradas (SI)'
+    };
+    const TMO_GROUP_PATTERNS = [
+      [['t8','serie 8','trator 8','8r','8320','8335','8370','8400','tr 8000','tr8000','trator 8000','serie 8000','8000'],'T8'],
+      [['t7','serie 7','trator 7','7j','7m','7r','7200','7210','7230','tr 7000','tr7000','trator 7000','serie 7000','7000'],'T7'],
+      [['t6','serie 6','trator 6','6j','6m','6r','6125','6150','6170','6190','tr 6000','tr6000','trator 6000','serie 6000','6000'],'T6'],
+      [['t5','serie 5','trator 5','5e','5m','tr 5000','tr5000','trator 5000','serie 5000','5000'],'T5'],
+      [['t9','serie 9','trator 9','9r','tr 9000','tr9000','trator 9000','serie 9000','9000'],'T9'],
+      [['pv','pulverizador','m4030','m4040','4730','4630'],'PV'],
+      [['drybox','dry box'],'DR'],
+      [['plantadeira db','pl db','db'],'PB'],
+      [['2100','pl 2100','plantadeira'],'PL'],
+      [['serie s','colheitadeira','s660','s670','s680','s770','s780','s790'],'SS'],
+      [['draper'],'SR'],[['caracol','sts'],'SC'],[['forrageira','7380'],'FG'],
+      [['algodoeira','fardo'],'CF'],[['cesto'],'CC'],
+      [['solucoes integradas','starfire','piloto automatico','ams'],'SI']
+    ];
+    const TMO_FILLERS = new Set(['quero','saber','tem','existe','algum','alguma','tmo','para','pra','com','trocar','troca','substituir','substituicao','reparo','reparar','consertar','fazer','apontar','cobrar','quanto','valor','preco','horas','hora','tempo','ver','buscar','procurar','comparar','servico','peca','pecas','esse','essa','este','esta','sobre','qual','quais','pode','posso','do','da','de','no','na','dos','das','em','um','uma']);
+    const TMO_EQUIP_RE = /\b(?:trator(?:es)?|pulverizador(?:es)?|colheitadeira(?:s)?|plantadeira(?:s)?|forrageira(?:s)?|algodoeira(?:s)?|maquina(?:s)?|equipamento(?:s)?|serie|tr\s*[5-9]000|tr[5-9]000|[5-9]000|8400|8370|8335|8320|7230|7210|7200|6190|6170|6150|6125|m4030|m4040|4730|4630|s790|s780|s770|s680|s670|s660|7380|2100|8r|7r|7j|7m|6r|6j|6m|5e|5m|9r|t5|t6|t7|t8|t9|pv|pb|pl|ss|sr|sc|fg|cf|cc|dr|si)\b/g;
+
+    async function ensureTmoCatalog(){
+      if(TMO_CAT || TMO_CAT_LOADING) return;
+      TMO_CAT_LOADING = true;
+      try{
+        const r = await fetch('./tmo-catalog.json');
+        if(r.ok){
+          const d = await r.json();
+          TMO_CAT = (d.items||[]).map(x=>({
+            g:x[0], c:x[1], t:x[2], sub:x[3], hd:x[4], open:!!x[5],
+            norm: appText(x[1]+' '+x[2]+' '+x[3]),
+            cCompact: appText(x[1]).replace(/[^a-z0-9]/g,'')
+          }));
+        }
+      }catch(e){}
+      TMO_CAT_LOADING = false;
+      if(activeApp==='tmo') renderApps();
+    }
+
+    function detectTmoGroup(normQ){
+      const pad = ' '+normQ+' ';
+      for(const [pats, code] of TMO_GROUP_PATTERNS){
+        for(const p of pats) if(pad.includes(' '+p+' ')) return code;
+      }
+      return null;
+    }
+
+    function searchFullTmoCatalog(rawQuery){
+      if(!TMO_CAT) return { hits:[], other:[], detected:null, loading:TMO_CAT_LOADING };
+      const norm = appText(rawQuery).trim();
+      const explicit = TMO_GROUP !== 'TODOS' ? TMO_GROUP : null;
+      const detected = explicit || detectTmoGroup(norm);
+      const qCompact = norm.replace(/[^a-z0-9]/g,'');
+      const stripped = norm.replace(TMO_EQUIP_RE, ' ').replace(/\s+/g,' ').trim();
+      const terms = stripped.split(/\s+/).filter(w=>w.length>=2 && !TMO_FILLERS.has(w));
+      const equipOnly = terms.length===0 && detected && qCompact.length<=8;
+      if(!norm && !explicit){
+        const sample = TMO_CAT.filter(x=>!TMO_ONLY_HOURS || (x.hd!=null && x.hd>0)).slice(0,40);
+        return { hits:sample, other:[], detected:null, loading:false, emptyPrompt:true };
+      }
+      const inEq=[], inOther=[];
+      for(const it of TMO_CAT){
+        if(explicit && it.g !== explicit) continue;
+        if(TMO_ONLY_HOURS && !(it.hd!=null && it.hd>0)) continue;
+        let sc = 0;
+        if(equipOnly){
+          sc = it.g===detected ? 1 : 0;
+        } else {
+          if(qCompact.length>=3 && it.cCompact.includes(qCompact)) sc += 25;
+          if(terms.length){
+            let matched = 0;
+            for(const w of terms){
+              const stem = w.length>4 ? w.slice(0,-1) : w;
+              if(it.norm.includes(w)) { sc += 5; matched++; }
+              else if(stem.length>=3 && it.norm.includes(stem)) { sc += 3; matched++; }
+            }
+            if(matched===0 && sc===0) continue;
+            if(matched===terms.length) sc += 8;
+          } else if(sc===0 && !detected) continue;
+          else if(sc===0 && detected && it.g===detected) sc = 1;
+        }
+        if(sc<=0) continue;
+        if(detected && it.g===detected) inEq.push({it, sc});
+        else inOther.push({it, sc});
+      }
+      const cmp = (a,b)=> b.sc-a.sc || ((b.it.hd||0)-(a.it.hd||0));
+      inEq.sort(cmp); inOther.sort(cmp);
+      return { hits:inEq.map(x=>x.it), other:inOther.map(x=>x.it), detected, loading:false };
+    }
+
+    // Aplicativos pessoais completos no PC
     const appEl = id => document.getElementById('app-'+id);
-    const appNames = {os:'Minhas OSs',tmo:'Buscar TMO nas minhas OSs',dtac:'Garantia e DTAC',summary:'Resumo WhatsApp'};
-    let activeApp='os', appLimit=30;
+    const appNames = {
+      tmo:'🔍 Buscar TMO — Catálogo Completo (2.600 TMOs)',
+      dtac:'🛡️ Garantia e DTAC — Gerador Oficial de Casos',
+      os:'📋 Minhas OSs & Relatório Técnico',
+      checklist:'✅ Checklist IA de Inspeção Técnica',
+      label:'🏷️ Etiqueta de Revisão (com QR Code)',
+      commission:'📑 Conferir Folha de Comissão (Dia 15)',
+      raiox:'🩺 Raio-X das Máquinas & Histórico',
+      summary:'💬 Resumo WhatsApp por OS',
+      backup:'📦 Backup e Restauração JSON'
+    };
+    const appPlaceholders = {
+      tmo:'Ex: sensor da turbina motor 8400, ou código TR8_100 (use o microfone 🎙️)',
+      os:'Buscar por nº OS, cliente, máquina, chassi, reclamação ou TMO...',
+      raiox:'Filtrar por máquina, chassi ou cliente...',
+      summary:'Filtrar OS para gerar resumo WhatsApp...'
+    };
+    let activeApp='tmo', appLimit=40;
     const appText = s => String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const cleanSolution = s => String(s||'').replace(/^\s*(?:\[CONFERIR NEGATIVA\]\s*)+/i,'');
     const appHours = h => h==null ? '—' : fmt(h,2)+' h';
+    const validOrders = () => (Array.isArray(LAST_SNAP?.orders) ? LAST_SNAP.orders : []).filter(o=>o && !o.soft_deleted && !o.is_out);
+
     function openPanel(id){
       const button=document.querySelector('.tab[data-tab="'+id+'"]');
       if(button){ switchTab(id,button); button.focus({preventScroll:true}); }
     }
     function clearApps(){
-      appEl('query').value='';
-      appEl('results').replaceChildren();
-      appEl('count').textContent='';
-      appEl('more').style.display='none';
+      if(appEl('query')) appEl('query').value='';
+      if(appEl('toolbar')) appEl('toolbar').innerHTML='';
+      if(appEl('results')) appEl('results').replaceChildren();
+      if(appEl('count')) appEl('count').textContent='';
+      if(appEl('more')) appEl('more').style.display='none';
     }
     function selectApp(mode){
       clearApps();
       activeApp=mode;
       appEl('grid').querySelectorAll('[data-app]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.app===mode)));
-      appEl('label').textContent=appNames[mode];
+      const showSearch = ['tmo','os','raiox','summary'].includes(mode);
+      appEl('search-wrap').style.display = showSearch ? '' : 'none';
+      if(showSearch){
+        appEl('label').textContent = appNames[mode] || mode;
+        appEl('query').placeholder = appPlaceholders[mode] || 'Pesquisar...';
+      }
+      if(mode==='tmo') ensureTmoCatalog();
       renderApps();
+      appEl('workspace').scrollIntoView({behavior:'smooth', block:'nearest'});
     }
+
+    function copyTextSimple(txt, msg='Copiado!'){
+      navigator.clipboard.writeText(txt).then(()=>toast('✅ '+msg)).catch(()=>toast('Selecione e copie com Ctrl+C'));
+    }
+
+    function renderTmoToolbar(){
+      const tb = appEl('toolbar');
+      if(!tb) return;
+      tb.innerHTML = `
+        <div class="chip-row">
+          <button class="chip ${TMO_SOURCE==='catalog'?'on':''}" onclick="TMO_SOURCE='catalog';renderApps()">📚 Catálogo Completo (${TMO_CAT?TMO_CAT.length:'...'})</button>
+          <button class="chip ${TMO_SOURCE==='mine'?'on':''}" onclick="TMO_SOURCE='mine';renderApps()">🧰 TMOs das minhas OSs</button>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:13px;cursor:pointer">
+            <input type="checkbox" ${TMO_ONLY_HOURS?'checked':''} onchange="TMO_ONLY_HOURS=this.checked;renderApps()" style="width:auto;min-height:auto"> Só com horas/R$
+          </label>
+        </div>
+        ${TMO_SOURCE==='catalog' ? `<div class="chip-row">${TMO_GROUPS.map(([c,l])=>`<button class="chip ${TMO_GROUP===c?'on':''}" onclick="TMO_GROUP='${c}';renderApps()">${esc(l)}</button>`).join('')}</div>` : ''}
+      `;
+    }
+
+    function tmoCardHtml(it, isMatch){
+      const eq = TMO_GROUP_LABELS[it.g] || it.g || 'Geral';
+      const hrs = it.open ? 'Hora aberta' : (it.hd!=null ? fmt(it.hd,2)+' h' : 'Sem tempo cadastrado');
+      const val = (!it.open && it.hd!=null && it.hd>0) ? brl(it.hd * 500) : '';
+      return `<div class="tmo-hit ${isMatch?'match':''}">
+        <div style="flex:1 1 260px">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px">
+            <span class="tmo-code">${esc(it.c)}</span>
+            <span class="badge">${esc(eq)}</span>
+            ${it.sub?`<span class="muted" style="font-size:12px">${esc(it.sub)}</span>`:''}
+          </div>
+          <div style="font-weight:700">${esc(it.t)}</div>
+        </div>
+        <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <div><strong>${esc(hrs)}</strong> ${val?`<span class="tmo-val">· ${esc(val)}</span>`:''}</div>
+          <button class="btn secondary sm" onclick="copyTextSimple('${esc(it.c)} — ${esc(it.t)}','Código ${esc(it.c)} copiado!')">Copiar código</button>
+        </div>
+      </div>`;
+    }
+
+    // ---- GARANTIA E DTAC COMPLETO (todas as OSs + 4 modalidades oficiais John Deere) ----
+    let DTAC_OS_ID = '', DTAC_MOD = 'SOMENTE_RELATORIO';
+    function renderDtacApp(){
+      const orders = validOrders();
+      const sorted = [...orders].sort((a,b)=>{
+        const ga = (a.dtac_number || appText(a.effective_type||a.os_type).includes('garantia')) ? 0 : 1;
+        const gb = (b.dtac_number || appText(b.effective_type||b.os_type).includes('garantia')) ? 0 : 1;
+        return ga - gb || String(b.os_id).localeCompare(String(a.os_id));
+      });
+      if(!DTAC_OS_ID && sorted.length) DTAC_OS_ID = String(sorted[0].os_id);
+      const sel = sorted.find(o=>String(o.os_id)===String(DTAC_OS_ID)) || null;
+      const saved = (()=>{ try{ return JSON.parse(localStorage.getItem('dtac_draft_'+(DTAC_OS_ID||'manual'))||'null'); }catch{ return null; } })();
+      const vDtac = saved?.dtac ?? (sel?.dtac_number || '');
+      const vChassi = saved?.chassi ?? (sel?.serial_number || '');
+      const vMaq = saved?.maq ?? ([sel?.machine_family, sel?.machine_series].filter(Boolean).join(' ') || '');
+      const vCliente = saved?.cliente ?? ([sel?.client_name, sel?.property_name].filter(Boolean).join(' · ') || '');
+      const vHorim = saved?.horim ?? '';
+      const vPeca = saved?.peca ?? '';
+      const vRec = saved?.rec ?? (sel?.reclamacao || '');
+      const vCausa = saved?.causa ?? (sel?.causa_falha || '');
+      const vSol = saved?.sol ?? cleanSolution(sel?.solucao || '');
+      const garCount = sorted.filter(o=>o.dtac_number || appText(o.effective_type||o.os_type).includes('garantia')).length;
+
+      appEl('results').innerHTML = `
+        <h2 style="margin-top:0"><span>🛡️ Garantia e DTAC — Gerador Oficial</span><span class="badge ${garCount?'ok':'warn'}">${garCount} garantia · ${sorted.length} OSs totais</span></h2>
+        <p class="muted">Selecione qualquer uma das suas OSs (garantia ou normal) ou digite uma OS manual. Escolha a modalidade John Deere e use o 🎙️ microfone do PC para ditar os campos.</p>
+        <div class="app-split">
+          <div>
+            <div class="field-grp">
+              <label for="dtac-os-sel">Ordem de Serviço (todas as sincronizadas)</label>
+              <select id="dtac-os-sel" onchange="DTAC_OS_ID=this.value;renderDtacApp()">
+                <option value="__manual__">➕ Digitar OS manual...</option>
+                ${sorted.map(o=>{
+                  const isG = o.dtac_number || appText(o.effective_type||o.os_type).includes('garantia');
+                  const lbl = (isG?'🛡️ ':'')+'OS '+o.os_id+(o.client_name?' · '+o.client_name:'')+(o.machine_series?' · '+o.machine_series:'')+(o.dtac_number?' [DTAC '+o.dtac_number+']':'');
+                  return `<option value="${esc(o.os_id)}" ${String(o.os_id)===String(DTAC_OS_ID)?'selected':''}>${esc(lbl)}</option>`;
+                }).join('')}
+              </select>
+            </div>
+            ${DTAC_OS_ID==='__manual__' ? `<div class="field-grp"><label for="dtac-os-man">Número da OS manual</label><input id="dtac-os-man" placeholder="Ex: 42997" oninput="updateDtacPreview()"></div>` : ''}
+            <div class="field-grp">
+              <label>Modalidade Oficial DTAC</label>
+              <div class="chip-row" style="margin:2px 0">
+                ${[
+                  ['SOMENTE_RELATORIO','📄 Somente Relatório'],
+                  ['CASO_NORMAL','🔧 Caso Normal'],
+                  ['PARADA_OFICINA','⚠️ Máquina Parada — Oficina'],
+                  ['PARADA_CAMPO','🚨 Máquina Parada — Campo']
+                ].map(([k,l])=>`<button type="button" class="chip ${DTAC_MOD===k?'on':''}" onclick="DTAC_MOD='${k}';renderDtacApp()">${l}</button>`).join('')}
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="field-grp"><label for="dtac-num">Nº DTAC (se já aberto)</label><input id="dtac-num" value="${esc(vDtac)}" placeholder="Ex: 123456" oninput="updateDtacPreview()"></div>
+              <div class="field-grp"><label for="dtac-horim">Horímetro (h)</label><input id="dtac-horim" value="${esc(vHorim)}" placeholder="Ex: 1.420 h" oninput="updateDtacPreview()"></div>
+              <div class="field-grp"><label for="dtac-chassi">Chassi / Série (PIN)</label><input id="dtac-chassi" value="${esc(vChassi)}" placeholder="17 dígitos" oninput="updateDtacPreview()"></div>
+              <div class="field-grp"><label for="dtac-peca">Cód. Peça Falhada ${DTAC_MOD==='SOMENTE_RELATORIO'?'(obrigatório)':''}</label><input id="dtac-peca" value="${esc(vPeca)}" placeholder="Ex: RE546906" oninput="updateDtacPreview()"></div>
+            </div>
+            <div class="field-grp"><label for="dtac-maq">Máquina / Cliente</label><input id="dtac-maq" value="${esc([vMaq,vCliente].filter(Boolean).join(' — '))}" oninput="updateDtacPreview()"></div>
+            <div class="field-grp">
+              <label for="dtac-rec"><span>Reclamação / Sintoma</span><button type="button" class="btn secondary sm" onclick="startWebVoice('dtac-rec',()=>updateDtacPreview(),true,this)">🎙️ Ditar</button></label>
+              <textarea id="dtac-rec" rows="3" oninput="updateDtacPreview()">${esc(vRec)}</textarea>
+            </div>
+            <div class="field-grp">
+              <label for="dtac-causa"><span>Causa / Diagnóstico e Testes</span><button type="button" class="btn secondary sm" onclick="startWebVoice('dtac-causa',()=>updateDtacPreview(),true,this)">🎙️ Ditar</button></label>
+              <textarea id="dtac-causa" rows="4" oninput="updateDtacPreview()">${esc(vCausa)}</textarea>
+            </div>
+            ${DTAC_MOD==='SOMENTE_RELATORIO' ? `<div class="field-grp">
+              <label for="dtac-sol"><span>Solução / Correção Executada</span><button type="button" class="btn secondary sm" onclick="startWebVoice('dtac-sol',()=>updateDtacPreview(),true,this)">🎙️ Ditar</button></label>
+              <textarea id="dtac-sol" rows="4" oninput="updateDtacPreview()">${esc(vSol)}</textarea>
+            </div>` : ''}
+          </div>
+          <div>
+            <div class="field-grp">
+              <label>Texto Pronto no Padrão Fábrica (DTAC)</label>
+              <textarea id="dtac-out" rows="16" readonly style="font-family:ui-monospace,Consolas,monospace;font-size:13px"></textarea>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+              <button type="button" class="btn" onclick="copyTextSimple(document.getElementById('dtac-out').value,'Caso DTAC copiado!')">📋 Copiar Caso DTAC</button>
+              <button type="button" class="btn secondary" onclick="saveDtacDraft()">💾 Salvar rascunho</button>
+            </div>
+            <div class="chk-sys">
+              <strong>📸 Checklist de Evidências de Garantia</strong>
+              <div style="display:grid;gap:6px;margin-top:8px;font-size:13.5px">
+                ${['Foto da plaqueta de chassi (PIN) legível','Foto do horímetro no painel','Fotos nítidas da peça falhada montada e desmontada','Código da peça falhada anotado','Print / log de códigos de falha (Service Advisor)'].map(item=>`<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="width:auto;min-height:auto"> ${item}</label>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      updateDtacPreview();
+    }
+
+    function updateDtacPreview(){
+      const out = document.getElementById('dtac-out'); if(!out) return;
+      const osId = DTAC_OS_ID==='__manual__' ? (document.getElementById('dtac-os-man')?.value||'').trim() : DTAC_OS_ID;
+      const dtac = (document.getElementById('dtac-num')?.value||'').trim();
+      const horim = (document.getElementById('dtac-horim')?.value||'').trim();
+      const chassi = (document.getElementById('dtac-chassi')?.value||'').trim();
+      const peca = (document.getElementById('dtac-peca')?.value||'').trim();
+      const maq = (document.getElementById('dtac-maq')?.value||'').trim();
+      const rec = (document.getElementById('dtac-rec')?.value||'').trim();
+      const causa = (document.getElementById('dtac-causa')?.value||'').trim();
+      const sol = (document.getElementById('dtac-sol')?.value||'').trim();
+      const modLabels = {SOMENTE_RELATORIO:'SOMENTE RELATÓRIO',CASO_NORMAL:'CASO NORMAL',PARADA_OFICINA:'MÁQUINA PARADA — OFICINA (URGENTE)',PARADA_CAMPO:'MÁQUINA PARADA — CAMPO (URGÊNCIA MÁXIMA)'};
+      const lines = [
+        `[${modLabels[DTAC_MOD]}]`,
+        osId ? `OS: ${osId}${dtac?' | DTAC: '+dtac:''}` : (dtac ? `DTAC: ${dtac}` : ''),
+        maq ? `Equipamento/Cliente: ${maq}` : '',
+        (chassi||horim) ? `PIN/Chassi: ${chassi||'—'} | Horímetro: ${horim||'—'}` : '',
+        peca ? `Peça Falhada (Cód.): ${peca}` : '',
+        '',
+        'RECLAMAÇÃO DO CLIENTE:',
+        rec || '(Descreva o sintoma relatado)',
+        '',
+        DTAC_MOD==='SOMENTE_RELATORIO' ? 'CAUSA DA FALHA:' : 'DIAGNÓSTICO E TESTES REALIZADOS:',
+        causa || '(Descreva as medições, códigos de falha e diagnóstico)',
+      ];
+      if(DTAC_MOD==='SOMENTE_RELATORIO'){
+        lines.push('', 'SOLUÇÃO DO PROBLEMA:', sol || '(Descreva os reparos e peças substituídas)');
+        if(peca) lines.push('', `Código da peça causadora da falha: ${peca}`);
+      } else {
+        lines.push('', 'SOLICITAÇÃO AO SUPORTE FÁBRICA:', 'Solicito orientação técnica / aprovação para prosseguimento do reparo.');
+      }
+      out.value = lines.filter((l,i)=> l!=='' || (i>0 && lines[i-1]!=='')).join('\n');
+    }
+
+    function saveDtacDraft(){
+      const key = 'dtac_draft_'+(DTAC_OS_ID||'manual');
+      const data = {
+        dtac:document.getElementById('dtac-num')?.value||'',
+        horim:document.getElementById('dtac-horim')?.value||'',
+        chassi:document.getElementById('dtac-chassi')?.value||'',
+        peca:document.getElementById('dtac-peca')?.value||'',
+        maq:document.getElementById('dtac-maq')?.value||'',
+        rec:document.getElementById('dtac-rec')?.value||'',
+        causa:document.getElementById('dtac-causa')?.value||'',
+        sol:document.getElementById('dtac-sol')?.value||''
+      };
+      try{ localStorage.setItem(key, JSON.stringify(data)); toast('✅ Rascunho DTAC salvo no computador!'); }catch{}
+    }
+
+    // ---- CHECKLIST IA DE INSPEÇÃO NO PC ----
+    const CHK_SYSTEMS = [
+      'Motor e Arrefecimento','Hidráulica e Transmissão','Elétrica e Eletrônica (Códigos/Sensores)',
+      'Cabine, Painel e Climatização','Estrutura, Freios, Direção e Rodado','Implemento / Barras / Plataforma'
+    ];
+    let CHK_STATE = CHK_SYSTEMS.map(n=>({name:n, status:'OK', note:''}));
+    function renderChecklistApp(){
+      const orders = validOrders();
+      appEl('results').innerHTML = `
+        <h2 style="margin-top:0"><span>✅ Checklist de Inspeção Técnica</span><button class="btn sm" onclick="printChecklist()">🖨️ Imprimir / PDF</button></h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+          <div class="field-grp"><label for="chk-os">OS / Máquina</label>
+            <select id="chk-os" onchange="fillChecklistFromOs(this.value)">
+              <option value="">(Avulso)</option>
+              ${orders.map(o=>`<option value="${esc(o.os_id)}">OS ${esc(o.os_id)} · ${esc(o.client_name||'')} · ${esc(o.machine_series||'')}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field-grp"><label for="chk-maq">Cliente / Equipamento</label><input id="chk-maq" placeholder="Fazenda / Modelo / Chassi"></div>
+          <div class="field-grp"><label for="chk-hor">Horímetro</label><input id="chk-hor" placeholder="Ex: 2.350 h"></div>
+        </div>
+        ${CHK_STATE.map((s,i)=>`
+          <div class="chk-sys">
+            <div class="chk-sys-hdr">
+              <strong>${i+1}. ${esc(s.name)}</strong>
+              <div class="st-btns">
+                ${[['OK','✅ OK','ok'],['ATENÇÃO','⚠️ Atenção','warn'],['CRÍTICO','🔴 Crítico','crit']].map(([v,l,cls])=>`<button type="button" class="st-btn ${cls} ${s.status===v?'on':''}" onclick="CHK_STATE[${i}].status='${v}';renderChecklistApp()">${l}</button>`).join('')}
+              </div>
+            </div>
+            <div class="search-mic-row" style="margin-top:4px">
+              <input id="chk-n-${i}" value="${esc(s.note)}" placeholder="Observação técnica deste subsistema..." oninput="CHK_STATE[${i}].note=this.value">
+              <button type="button" class="btn-mic" style="min-height:40px;padding:0 10px" onclick="startWebVoice('chk-n-${i}',v=>{CHK_STATE[${i}].note=v},true,this)">🎙️</button>
+            </div>
+          </div>
+        `).join('')}
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+          <button class="btn" onclick="copyChecklistSummary()">📋 Copiar Resumo para WhatsApp</button>
+          <button class="btn secondary" onclick="printChecklist()">🖨️ Imprimir / Salvar PDF</button>
+        </div>
+      `;
+    }
+    function fillChecklistFromOs(osId){
+      const o = validOrders().find(x=>String(x.os_id)===String(osId));
+      if(!o) return;
+      const el = document.getElementById('chk-maq');
+      if(el) el.value = [o.client_name, o.machine_series, o.serial_number].filter(Boolean).join(' · ');
+    }
+    function buildChecklistText(){
+      const osId = document.getElementById('chk-os')?.value || '';
+      const maq = document.getElementById('chk-maq')?.value || '';
+      const hor = document.getElementById('chk-hor')?.value || '';
+      const lines = ['*CHECKLIST DE INSPEÇÃO TÉCNICA — ASSISTENTE OS*'];
+      if(osId) lines.push('OS: '+osId);
+      if(maq) lines.push('Equipamento/Cliente: '+maq);
+      if(hor) lines.push('Horímetro: '+hor);
+      lines.push('');
+      CHK_STATE.forEach(s=>{
+        const ic = s.status==='OK'?'✅':(s.status==='ATENÇÃO'?'⚠️':'🔴');
+        lines.push(`${ic} *${s.name}*: ${s.status}${s.note?' — '+s.note:''}`);
+      });
+      return lines.join('\n');
+    }
+    function copyChecklistSummary(){ copyTextSimple(buildChecklistText(),'Checklist copiado para WhatsApp!'); }
+    function printChecklist(){
+      const w = window.open('','_blank','width=820,height=900');
+      if(!w){ toast('Libere pop-ups para imprimir.'); return; }
+      const txt = esc(buildChecklistText()).replace(/\n/g,'<br>');
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Checklist Técnico</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:24px;color:#111}h2{color:#1f4d1a;border-bottom:2px solid #367c2b;padding-bottom:8px}</style></head><body><h2>Assistente OS — Checklist de Inspeção</h2><p style="line-height:1.7">${txt}</p><script>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
+    // ---- ETIQUETA DE REVISÃO ----
+    function renderLabelApp(){
+      const orders = validOrders();
+      const tech = LAST_SNAP?.technician_name || LAST_SNAP?.badge || '';
+      const today = new Date().toLocaleDateString('pt-BR');
+      appEl('results').innerHTML = `
+        <h2 style="margin-top:0"><span>🏷️ Etiqueta de Revisão</span><button class="btn sm" onclick="printLabelCard()">🖨️ Imprimir Etiqueta</button></h2>
+        <div class="app-split">
+          <div>
+            <div class="field-grp"><label for="lbl-os">Puxar de uma OS</label>
+              <select id="lbl-os" onchange="fillLabelFromOs(this.value)">
+                <option value="">(Preencher manual)</option>
+                ${orders.map(o=>`<option value="${esc(o.os_id)}">OS ${esc(o.os_id)} · ${esc(o.client_name||'')} · ${esc(o.machine_series||'')}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field-grp"><label for="lbl-cli">Cliente / Fazenda</label><input id="lbl-cli" placeholder="Nome do cliente" oninput="updateLabelCard()"></div>
+            <div class="field-grp"><label for="lbl-maq">Máquina / Modelo</label><input id="lbl-maq" placeholder="Ex: Trator 8400R" oninput="updateLabelCard()"></div>
+            <div class="field-grp"><label for="lbl-pin">Chassi (PIN)</label><input id="lbl-pin" placeholder="17 dígitos" oninput="updateLabelCard()"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="field-grp"><label for="lbl-h1">Horímetro Atual</label><input id="lbl-h1" placeholder="Ex: 1.500 h" oninput="updateLabelCard()"></div>
+              <div class="field-grp"><label for="lbl-h2">Próxima Revisão</label><input id="lbl-h2" placeholder="Ex: 2.000 h" oninput="updateLabelCard()"></div>
+              <div class="field-grp"><label for="lbl-dt">Data</label><input id="lbl-dt" value="${esc(today)}" oninput="updateLabelCard()"></div>
+              <div class="field-grp"><label for="lbl-tec">Técnico</label><input id="lbl-tec" value="${esc(tech)}" oninput="updateLabelCard()"></div>
+            </div>
+          </div>
+          <div>
+            <div id="label-preview-box" class="label-card"></div>
+          </div>
+        </div>
+      `;
+      updateLabelCard();
+    }
+    function fillLabelFromOs(osId){
+      const o = validOrders().find(x=>String(x.os_id)===String(osId));
+      if(!o) return;
+      document.getElementById('lbl-cli').value = [o.client_name,o.property_name].filter(Boolean).join(' — ');
+      document.getElementById('lbl-maq').value = [o.machine_family,o.machine_series].filter(Boolean).join(' ');
+      document.getElementById('lbl-pin').value = o.serial_number || '';
+      updateLabelCard();
+    }
+    function updateLabelCard(){
+      const box = document.getElementById('label-preview-box'); if(!box) return;
+      const g = id => (document.getElementById(id)?.value||'').trim() || '—';
+      box.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;border-bottom:2px solid #367c2b;padding-bottom:8px">
+          <img src="../logo.png" width="44" height="44" style="border-radius:10px" alt="Assistente OS">
+          <div><h3>ETIQUETA DE REVISÃO</h3><div style="font-size:12px;color:#4a554d">Assistente OS · Controle Preventivo</div></div>
+        </div>
+        <div class="label-grid">
+          <div style="grid-column:1/-1"><span>Cliente</span><strong>${esc(g('lbl-cli'))}</strong></div>
+          <div><span>Máquina</span><strong>${esc(g('lbl-maq'))}</strong></div>
+          <div><span>Chassi (PIN)</span><strong>${esc(g('lbl-pin'))}</strong></div>
+          <div><span>Horímetro Atual</span><strong>${esc(g('lbl-h1'))}</strong></div>
+          <div><span>Próxima Revisão</span><strong style="color:#1f4d1a">${esc(g('lbl-h2'))}</strong></div>
+          <div><span>Data</span><strong>${esc(g('lbl-dt'))}</strong></div>
+          <div><span>Técnico</span><strong>${esc(g('lbl-tec'))}</strong></div>
+        </div>
+        <div style="margin-top:10px;font-size:11.5px;color:#4a554d;text-align:center">Consulta online: <strong>assistenteos.com.br/revisao/</strong></div>
+      `;
+    }
+    function printLabelCard(){
+      const html = document.getElementById('label-preview-box')?.outerHTML || '';
+      const w = window.open('','_blank','width=520,height=480');
+      if(!w){ toast('Libere pop-ups para imprimir.'); return; }
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Etiqueta de Revisão</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:20px}.label-card{border:2px solid #1f4d1a;border-radius:14px;padding:16px;max-width:420px}.label-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:13px}.label-grid span{display:block;font-size:10px;color:#555;text-transform:uppercase}</style></head><body>${html}<script>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
+    // ---- CONFERIR FOLHA DE COMISSÃO (DIA 15) ----
+    function renderCommissionApp(){
+      appEl('results').innerHTML = `
+        <h2 style="margin-top:0">📑 Conferir Folha de Comissão (Dia 15)</h2>
+        <p class="muted">Cole abaixo o texto da folha de comissão recebida após o dia 15 (copiado do PDF/planilha). O painel cruza automaticamente com as suas OSs sincronizadas.</p>
+        <textarea id="comm-paste" rows="6" placeholder="Ex:&#10;OS 42899 - R$ 2.500,00&#10;OS 42910 - R$ 1.850,00"></textarea>
+        <div style="margin-top:8px"><button class="btn" onclick="runCommissionAudit()">🔍 Cruzar Folha x Minhas OSs</button></div>
+        <div id="comm-out" style="margin-top:14px"></div>
+      `;
+    }
+    function runCommissionAudit(){
+      const raw = document.getElementById('comm-paste')?.value || '';
+      const out = document.getElementById('comm-out'); if(!out) return;
+      const lines = raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+      const sheetMap = new Map();
+      for(const ln of lines){
+        const osM = ln.match(/\b(\d{4,7})\b/);
+        if(!osM) continue;
+        const valM = ln.match(/R?\$?\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})/);
+        const val = valM ? parseFloat(valM[1].replace(/\./g,'').replace(',','.')) : null;
+        sheetMap.set(osM[1], {os:osM[1], val, raw:ln});
+      }
+      if(!sheetMap.size){ out.innerHTML='<div class="err-box">Nenhuma OS encontrada no texto colado.</div>'; return; }
+      const myMap = new Map(validOrders().map(o=>[String(o.os_id).replace(/^0+/,''), o]));
+      let ok=[], onlySheet=[], totalSheet=0;
+      for(const [os, item] of sheetMap){
+        if(item.val) totalSheet += item.val;
+        const clean = os.replace(/^0+/,'');
+        if(myMap.has(clean)) ok.push({item, o:myMap.get(clean)});
+        else onlySheet.push(item);
+      }
+      out.innerHTML = `
+        <div class="grid" style="margin-bottom:12px">
+          <div class="kpi good"><span>OSs na Folha</span><strong>${sheetMap.size}</strong></div>
+          <div class="kpi good"><span>Conferidas no App ✅</span><strong>${ok.length}</strong></div>
+          <div class="kpi ${onlySheet.length?'warn':''}"><span>Só na Folha ⚠️</span><strong>${onlySheet.length}</strong></div>
+          <div class="kpi"><span>Total Lido na Folha</span><strong>${brl(totalSheet)}</strong></div>
+        </div>
+        <table><thead><tr><th>OS</th><th>Status</th><th>Cliente</th><th>Valor Folha</th><th>Valor Bruto App</th></tr></thead><tbody>
+          ${ok.map(({item,o})=>`<tr><td><strong>${esc(item.os)}</strong></td><td><span class="badge ok">✅ Conferida</span></td><td>${esc(o.client_name||'—')}</td><td>${item.val!=null?brl(item.val):'—'}</td><td>${brl(Number(o.gross_value_brl||(o.standard_hours||0)*500))}</td></tr>`).join('')}
+          ${onlySheet.map(item=>`<tr><td><strong>${esc(item.os)}</strong></td><td><span class="badge warn">⚠️ Só na folha</span></td><td>—</td><td>${item.val!=null?brl(item.val):'—'}</td><td>—</td></tr>`).join('')}
+        </tbody></table>
+      `;
+    }
+
+    // ---- BACKUP / RESTAURAR JSON ----
+    function renderBackupApp(){
+      appEl('results').innerHTML = `
+        <h2 style="margin-top:0">📦 Backup e Consulta Offline (JSON)</h2>
+        <p class="muted">Baixe uma cópia completa das suas OSs e jornada, ou carregue um arquivo de backup JSON do celular para consultar aqui na tela grande.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <button class="btn" onclick="downloadPersonalCopy()">⬇️ Baixar meu Backup JSON</button>
+          <label class="btn secondary" style="cursor:pointer">📂 Abrir arquivo JSON para consulta<input type="file" accept=".json" style="display:none" onchange="loadBackupJsonFile(this)"></label>
+        </div>
+      `;
+    }
+    function loadBackupJsonFile(input){
+      const f = input.files && input.files[0]; if(!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        try{
+          const d = JSON.parse(String(fr.result||''));
+          if(!Array.isArray(d.orders)) throw new Error('Formato sem lista de OSs');
+          LAST_SNAP = Object.assign({}, LAST_SNAP||{}, d);
+          populateCycles(); renderOverviewAndOrders(); renderRemoteWorkdays();
+          toast('✅ Backup carregado ('+d.orders.length+' OSs)!');
+        }catch(e){ toast('❌ Arquivo JSON inválido: '+e.message); }
+      };
+      fr.readAsText(f);
+    }
+
+    function printSingleOs(osId){
+      const o = validOrders().find(x=>String(x.os_id)===String(osId)); if(!o) return;
+      const tasks = (Array.isArray(o.tmos)?o.tmos:[]).filter(Boolean);
+      const w = window.open('','_blank','width=820,height=900');
+      if(!w){ toast('Libere pop-ups para imprimir.'); return; }
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>OS ${esc(o.os_id)}</title><style>body{font-family:Segoe UI,Arial,sans-serif;padding:24px;color:#111}h2{color:#1f4d1a;border-bottom:2px solid #367c2b;padding-bottom:6px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;font-size:13px}p{white-space:pre-wrap}</style></head><body>
+        <h2>OS ${esc(o.os_id)} — ${esc(o.client_name||'')}</h2>
+        <p><strong>Máquina:</strong> ${esc([o.machine_family,o.machine_series].filter(Boolean).join(' ')||'—')} | <strong>Chassi:</strong> ${esc(o.serial_number||'—')} | <strong>Status:</strong> ${esc(o.effective_status||o.status||'—')}</p>
+        <h3>Reclamação</h3><p>${esc(o.reclamacao||'Não informado')}</p>
+        <h3>Causa da Falha</h3><p>${esc(o.causa_falha||'Não informado')}</p>
+        <h3>Solução do Problema</h3><p>${esc(cleanSolution(o.solucao)||'Não informado')}</p>
+        ${tasks.length?`<h3>Serviços / TMOs</h3><table><thead><tr><th>Código</th><th>Descrição</th><th>Padrão</th><th>Real</th></tr></thead><tbody>${tasks.map(t=>`<tr><td>${esc(t.cdg)}</td><td>${esc(t.d)}</td><td>${appHours(t.hd)}</td><td>${appHours(t.actual_h)}</td></tr>`).join('')}</tbody></table>`:''}
+        <script>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
     function appRows(snapshot,mode,query){
-      const terms=appText(query).trim().split(/\s+/);
+      const terms=appText(query).trim().split(/\s+/).filter(Boolean);
       const matches=text=>{const normal=appText(text); return terms.every(t=>normal.includes(t));};
       const rows=[];
       for(const o of Array.isArray(snapshot?.orders)?snapshot.orders:[]){
         if (!o || o.soft_deleted || o.is_out) continue;
-        if (mode==='dtac' && !String(o.dtac_number||'').trim() && !appText(o.effective_type||o.os_type).includes('garantia')) continue;
         const info=[o.os_id,o.client_name,o.property_name,o.machine_family,o.machine_series,o.serial_number,o.dtac_number].join(' ');
         const services=(Array.isArray(o.tmos)?o.tmos:[]).filter(Boolean);
         const label=t=>[t.g,t.cdg,t.d].join(' ');
@@ -621,27 +1244,86 @@
         return '<details><summary>'+esc(service(t))+' · '+esc(ref)+' · Real '+appHours(t.actual_h)+price+'</summary><p>'+esc(title)+'</p></details>';
       }
       if(mode==='summary'){
-        const txt=['OS '+o.os_id,o.machine_series,...fields.filter(([,v])=>v).map(([k,v])=>k+': '+v),...tasks.map(a=>'• '+service(a))].filter(Boolean).join('\n');
-        return '<details><summary>'+esc(title)+'</summary><textarea aria-label="Resumo para revisar" rows="6">'+esc(txt)+'</textarea><button class="btn secondary" onclick="copySummary(this)">Copiar resumo</button> <span role="status"></span></details>';
+        const txt=['*OS '+o.os_id+'*',o.client_name,o.machine_series,...fields.filter(([,v])=>v).map(([k,v])=>'*'+k+':* '+v),...tasks.map(a=>'• '+service(a))].filter(Boolean).join('\n');
+        return '<details><summary>'+esc(title)+'</summary><textarea aria-label="Resumo para revisar" rows="6">'+esc(txt)+'</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn secondary sm" onclick="copySummary(this)">📋 Copiar resumo</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">💬 Abrir no WhatsApp Web</a><span role="status"></span></div></details>';
       }
       const metadata=[o.effective_status||o.status,o.property_name,o.serial_number,o.dtac_number?'DTAC '+o.dtac_number:''].filter(Boolean).join(' · ');
-      return '<details><summary>'+esc(title)+(mode==='dtac' && o.dtac_number?' · DTAC '+esc(o.dtac_number):'')+'</summary><p class="muted">'+esc(metadata)+'</p>'+
+      return '<details><summary>'+esc(title)+'</summary><p class="muted">'+esc(metadata)+'</p>'+
         fields.map(([k,v])=>'<p><strong>'+k+'</strong><br>'+esc(v||'Não informado')+'</p>').join('')+
-        tasks.map(a=>'<p>'+esc(service(a))+' · '+appHours(a.actual_h)+'</p>').join('')+'</details>';
+        tasks.map(a=>'<p><strong>'+esc(a.cdg)+'</strong> '+esc(a.d)+' · Padrão '+appHours(a.hd)+' · Real '+appHours(a.actual_h)+'</p>').join('')+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn secondary sm" onclick="printSingleOs(\''+esc(o.os_id)+'\')">🖨️ Imprimir / PDF</button><button class="btn secondary sm" onclick="DTAC_OS_ID=\''+esc(o.os_id)+'\';selectApp(\'dtac\')">🛡️ Abrir no DTAC</button></div></details>';
     }
-    function renderApps(limit=30){
-      if(!LAST_SNAP){ clearApps();return; }
+    function renderRaioXApp(){
+      const q = appText(appEl('query').value).trim();
+      const map = new Map();
+      for(const o of validOrders()){
+        const key = (o.serial_number||'').trim() || [o.client_name,o.machine_series].filter(Boolean).join(' · ') || ('OS '+o.os_id);
+        if(q && !appText(key+' '+o.client_name+' '+o.machine_family+' '+o.machine_series+' '+o.os_id).includes(q)) continue;
+        if(!map.has(key)) map.set(key, {key, client:o.client_name||'', machine:[o.machine_family,o.machine_series].filter(Boolean).join(' '), pin:o.serial_number||'', orders:[], std:0});
+        const g = map.get(key); g.orders.push(o); g.std += Number(o.standard_hours||0);
+      }
+      const list = Array.from(map.values()).sort((a,b)=>b.orders.length-a.orders.length || b.std-a.std);
+      appEl('count').textContent = list.length ? list.length+' máquina(s) / ativos no seu histórico' : 'Nenhuma máquina encontrada.';
+      appEl('results').innerHTML = list.slice(0, appLimit).map(m=>`
+        <details>
+          <summary>🚜 ${esc(m.machine||m.key)} ${m.client?'· '+esc(m.client):''} <span class="badge ok">${m.orders.length} OS(s)</span> <span class="badge">${fmt(m.std,1)}h TMO</span></summary>
+          ${m.pin?`<p class="muted">Chassi/PIN: <strong>${esc(m.pin)}</strong></p>`:''}
+          ${m.orders.map(o=>`<p><strong>OS ${esc(o.os_id)}</strong> (${esc(o.effective_status||o.status||'')}) — ${esc(o.reclamacao||'Sem reclamação registrada')}</p>`).join('')}
+        </details>
+      `).join('');
+      appEl('more').style.display = list.length>appLimit ? '' : 'none';
+    }
+    function renderApps(limit=40){
+      if(!LAST_SNAP){ clearApps(); return; }
       appLimit=limit;
+      if(activeApp==='dtac'){ renderDtacApp(); return; }
+      if(activeApp==='checklist'){ renderChecklistApp(); return; }
+      if(activeApp==='label'){ renderLabelApp(); return; }
+      if(activeApp==='commission'){ renderCommissionApp(); return; }
+      if(activeApp==='backup'){ renderBackupApp(); return; }
+      if(activeApp==='raiox'){ renderRaioXApp(); return; }
+      if(activeApp==='tmo'){
+        renderTmoToolbar();
+        if(TMO_SOURCE==='catalog'){
+          const res = searchFullTmoCatalog(appEl('query').value);
+          if(res.loading){ appEl('count').textContent='Carregando catálogo completo de 2.600 TMOs...'; return; }
+          if(!TMO_CAT){ appEl('count').textContent='Catálogo offline não carregado — tente atualizar a página.'; return; }
+          const all = [...res.hits, ...res.other];
+          const priced = all.filter(x=>!x.open && x.hd>0);
+          const minH = priced.length ? Math.min(...priced.map(x=>x.hd)) : null;
+          const maxH = priced.length ? Math.max(...priced.map(x=>x.hd)) : null;
+          const rangeTxt = (minH!=null && maxH!=null) ? ` · Faixa: ${fmt(minH,2)}h–${fmt(maxH,2)}h (${brl(minH*500)} a ${brl(maxH*500)})` : '';
+          appEl('count').textContent = res.emptyPrompt
+            ? `Catálogo completo pronto: ${TMO_CAT.length} TMOs (base R$ 500/h). Digite ou clique em 🎙️ Falar.`
+            : `${all.length} TMO(s) encontrados${res.detected?' · Equipamento: '+(TMO_GROUP_LABELS[res.detected]||res.detected):''}${rangeTxt}`;
+          let html = '';
+          if(res.detected && res.hits.length){
+            html += `<p class="muted" style="font-weight:800;color:var(--destaque)">🎯 No equipamento pedido (${esc(TMO_GROUP_LABELS[res.detected]||res.detected)}) — ${res.hits.length}</p>`;
+            html += res.hits.slice(0, limit).map(x=>tmoCardHtml(x, true)).join('');
+          }
+          const rem = Math.max(0, limit - (res.detected ? res.hits.length : 0));
+          const others = res.detected ? res.other : all;
+          if(others.length && rem>0){
+            if(res.detected) html += `<p class="muted" style="font-weight:800;margin-top:14px">🔄 Comparativo em outros equipamentos — ${others.length}</p>`;
+            html += others.slice(0, rem).map(x=>tmoCardHtml(x, false)).join('');
+          }
+          appEl('results').innerHTML = html || '<div class="vazio"><b>Nenhum TMO encontrado</b>Tente menos palavras ou clique em 🎙️ Falar.</div>';
+          appEl('more').style.display = all.length > limit ? '' : 'none';
+          return;
+        }
+      }
       const rows=appRows(LAST_SNAP,activeApp,appEl('query').value);
       appEl('count').textContent=rows.length?'Exibindo '+Math.min(limit,rows.length)+' de '+rows.length+' registros':'Nenhum registro sincronizado para esta consulta.';
       appEl('results').innerHTML=rows.slice(0,limit).map(row=>appEntry(row,activeApp)).join('');
       appEl('more').style.display=rows.length>limit?'':'none';
     }
     async function copySummary(btn){
-      const field=btn.previousElementSibling, status=btn.nextElementSibling;
-      if(!LAST_SNAP)return;
-      try {await navigator.clipboard.writeText(field.value);status.textContent='Resumo copiado.';}
-      catch { field.focus();field.select();status.textContent='Copie o texto selecionado.'; }
+      const card = btn.closest('details');
+      const field = card && card.querySelector('textarea');
+      const status = btn.parentElement && btn.parentElement.querySelector('[role=status]');
+      if(!LAST_SNAP || !field) return;
+      try {await navigator.clipboard.writeText(field.value); if(status) status.textContent='✅ Copiado!'; toast('✅ Resumo copiado!');}
+      catch { field.focus();field.select(); if(status) status.textContent='Copie o texto selecionado.'; }
     }
     function downloadPersonalCopy(){
       if(!LAST_SNAP)return;
