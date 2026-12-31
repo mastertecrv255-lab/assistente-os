@@ -801,7 +801,9 @@
 
     const roundMoney = v => Math.round((Number(v||0) + Number.EPSILON) * 100) / 100;
     function pullRemoteCycleComm(){
-      const comm = roundMoney(comissao(filteredOrders().filter(faturada).reduce((a,o)=>a+Number(o.standard_hours||0),0)).liquido);
+      // Onda 2: calcula por folha de comissão (porFolha) para não inflar faixa quando "Todos os ciclos" está selecionado.
+      const pagas = filteredOrders().filter(faturada);
+      const comm = roundMoney(typeof porFolha === 'function' ? porFolha(pagas).liquido : comissao(pagas.reduce((a,o)=>a+Number(o.standard_hours||0),0)).liquido);
       const el = document.getElementById('sal-comm');
       if(el){ el.value = comm.toFixed(2); renderRemoteSalary(); }
     }

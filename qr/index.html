@@ -64,6 +64,7 @@
   <script>
     const SB_URL = 'https://yphwlsjgdkgjrnctrcyh.supabase.co';
     const SB_KEY = 'sb_publishable_Y3BgzyamZ2TKQbyigAAV9g_pBWEv9W6';
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const p = new URLSearchParams(location.search);
     document.getElementById('f-branch').value = p.get('filial') || 'LV - Roda Velha';
     document.getElementById('f-model').value = p.get('modelo') || '';
@@ -109,14 +110,14 @@
           document.getElementById('form-card').innerHTML = `
             <div class="ok-box">
               <div style="font-size:28px;margin-bottom:6px">✅</div>
-              <strong>Pré-Chamado #${j.request_id} Recebido pela Loja!</strong><br/><br/>
-              Nossa equipe da filial <strong>${payload.branch_name}</strong> já recebeu os dados da máquina (${payload.machine_model || payload.serial_number || 'equipamento'}) e entrará em contato pelo seu WhatsApp.
+              <strong>Pré-Chamado #${esc(j.request_id)} Recebido pela Loja!</strong><br/><br/>
+              Nossa equipe da filial <strong>${esc(payload.branch_name)}</strong> já recebeu os dados da máquina (${esc(payload.machine_model || payload.serial_number || 'equipamento')}) e entrará em contato pelo seu WhatsApp.
             </div>`;
         } else {
-          document.getElementById('msg-box').innerHTML = `<div class="err-box">⚠️ ${(j&&j.error)||'Erro ao enviar.'}</div>`;
+          document.getElementById('msg-box').innerHTML = `<div class="err-box">⚠️ ${esc((j&&j.error)||'Erro ao enviar.')}</div>`;
         }
       }catch(e){
-        document.getElementById('msg-box').innerHTML = `<div class="err-box">❌ Erro de conexão: ${e.message}</div>`;
+        document.getElementById('msg-box').innerHTML = `<div class="err-box">❌ Erro de conexão: ${esc(e.message)}</div>`;
       }
     }
   </script>
