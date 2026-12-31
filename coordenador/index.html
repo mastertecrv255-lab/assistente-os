@@ -1338,28 +1338,28 @@
       const matchAdv = (l) => {
         if(!LOG_ADV_FILTERS) return true;
         const f = LOG_ADV_FILTERS;
-        if(f.technician && String(l.technician_badge||'') !== f.technician) return false;
+        if(f.technician && String(l.technician_badge||l.device_id||'') !== f.technician) return false;
         const parsed = parsePayload(l);
         if(f.version){
           // versão do evento (payload.app) tem prioridade; senão, versão do aparelho do técnico
           const app = (parsed && parsed.app ? String(parsed.app) : '');
           const dev = app || String((techBy(l.technician_badge)||{}).app_version || '');
-          if(dev && !dev.includes(f.version)) return false;
+          if(dev !== f.version) return false;
         }
         if(f.branch){
           // filial do evento tem prioridade; quando faltar, a filial do técnico
           const br = (parsed && parsed.branch ? String(parsed.branch) : '');
           const brOwner = br || String((techBy(l.technician_badge)||{}).branch_name || '');
-          if(brOwner && !brOwner.toLowerCase().includes(f.branch.toLowerCase())) return false;
+          if(brOwner.toLowerCase() !== f.branch.toLowerCase()) return false;
         }
-        // datas ausentes: só compara quem tem data (um evento sem data não é excluído por filtro de período)
-        if(f.dateFrom){
-          const d = String(l.event_ts || l.created_at || '').slice(0,10);
-          if(d && d < f.dateFrom) return false;
-        }
-        if(f.dateTo){
-          const d = String(l.event_ts || l.created_at || '').slice(0,10);
-          if(d && d > f.dateTo) return false;
+        if(f.dateFrom || f.dateTo){
+          const raw=String(l.event_ts || l.created_at || '');
+          const stamp=new Date(raw);
+          if(!Number.isFinite(stamp.getTime())) return false;
+          const d=/(Z|[+-]\d\d:?\d\d)$/i.test(raw)
+            ? new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(stamp)
+            : raw.slice(0,10);
+          if((f.dateFrom && d<f.dateFrom) || (f.dateTo && d>f.dateTo)) return false;
         }
         return true;
       };
@@ -1368,26 +1368,29 @@
       const techSel = document.getElementById('log-technician-filter');
       const verSel = document.getElementById('log-version-filter');
       const brSel = document.getElementById('log-branch-filter');
-      if(techSel && !techSel.dataset.pop){
+      if(techSel){
+        const selected=techSel.value;
         const techs = [...new Set(LAST_LOGS.map(l => l.technician_badge || l.device_id).filter(Boolean))].sort();
         techSel.innerHTML = '<option value="">Técnico qualquer</option>' + techs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
-        techSel.dataset.pop = '1';
+        techSel.value = selected;
       }
-      if(verSel && !verSel.dataset.pop){
+      if(verSel){
+        const selected=verSel.value;
         const vers = [...new Set(LAST_LOGS.map(l => {
           const p = parsePayload(l);
           return (p && p.app ? String(p.app) : '') || String((techBy(l.technician_badge)||{}).app_version || '');
         }).filter(Boolean))].sort();
         verSel.innerHTML = '<option value="">Versão qualquer</option>' + vers.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-        verSel.dataset.pop = '1';
+        verSel.value = selected;
       }
-      if(brSel && !brSel.dataset.pop){
+      if(brSel){
+        const selected=brSel.value;
         const bres = [...new Set(LAST_LOGS.map(l => {
           const p = parsePayload(l);
           return (p && p.branch ? String(p.branch) : '') || String((techBy(l.technician_badge)||{}).branch_name || '');
         }).filter(Boolean))].sort();
         brSel.innerHTML = '<option value="">Filial qualquer</option>' + bres.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
-        brSel.dataset.pop = '1';
+        brSel.value = selected;
       }
       document.getElementById('fleet-logs').innerHTML = list.length ? list.slice(0, LOG_MAX).map(l => {
         const cat = classify(l);

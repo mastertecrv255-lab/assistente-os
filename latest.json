@@ -1,11 +1,11 @@
 {
-    "changelog":  "App bem menor: atualizacao de 96 para 27 MB. Agora ele baixa sozinho e lembra voce de instalar. Etiqueta de revisao le o manual inteiro da maquina sozinha. Em Desempenho, pergunte ao faturamento pelo WhatsApp quais OSs ja sairam. Endereco novo: assistenteos.com.br. Atualize por cima, sem desinstalar.",
+    "changelog":  "Motor de Voz Limpo (Gravacao Unica + Groq Whisper Turbo ~0.6s / Gemini Audio), correcoes TMO/AMS e assinatura, John Deere 30s + Destravar Login, Conferir Folha de Comissao (Dia 15), Resumo do Dia, Card OSs sem relatorio, Microfones Service Center e Desativar alerta 07:25 so hoje.",
     "apkUrl":  "https://assistenteos.com.br/assistente-os.apk",
-    "publishedAt":  "2026-12-25T20:16:03-03:00",
-    "sha256":  "94ee798b51c1d4f6ffef569ae998e016545872e993c50c8d07d5545bc9940f22",
+    "publishedAt":  "2026-12-31T07:55:19-03:00",
+    "sha256":  "7a258d7751471d5e264bc553269d1e9b8e531831c2fe3d5c67fdfb9a6c4b72e2",
     "channel":  "prod",
-    "bytes":  27019474,
-    "versionName":  "3.6.5",
-    "versionCode":  50,
+    "bytes":  27087531,
+    "versionName":  "3.6.6",
+    "versionCode":  51,
     "minVersionCode":  0
 }

@@ -53,6 +53,18 @@
     .panel{display:none;gap:16px}
     .panel.active{display:grid;grid-template-columns:minmax(0,1fr)}
     .panel > *{min-width:0}
+    .app-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    @media(max-width:58rem){.app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:21rem){.app-grid{grid-template-columns:minmax(0,1fr)}}
+    .app-grid button.btn{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;gap:6px;text-align:left;padding:clamp(10px,2vw,16px);white-space:normal;overflow-wrap:anywhere;font-size:1rem;line-height:1.35;scroll-margin-top:5rem}
+    .app-grid small{font-size:.875rem;font-weight:500;line-height:1.4;color:var(--text)}
+    .app-grid button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--destaque);text-decoration:underline;text-underline-offset:.16em}
+    .app-grid button:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+
+    #app-results details{border-top:1px solid var(--border);padding:12px 0;overflow-wrap:anywhere}
+    #app-results summary{cursor:pointer;font-weight:700;line-height:1.6}
+    #app-results p{white-space:pre-wrap}
+    #app-results textarea{width:100%;background:var(--card2);color:inherit;padding:10px;resize:vertical;border:1px solid var(--border);border-radius:10px}
     /* ---------- cartões de vidro ---------- */
     .card{background:linear-gradient(180deg,var(--card),var(--card-end));border:1px solid var(--border);border-radius:22px;padding:18px;box-shadow:var(--shadow);position:relative}
     .card h2{margin:0 0 14px;font-size:16.5px;color:var(--text);font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;letter-spacing:-.1px}
@@ -268,7 +280,33 @@
         <button class="tab active" aria-current="page" data-tab="overview" onclick="switchTab('overview',this)">Rendimento e OSs</button>
         <button class="tab" data-tab="workdays" onclick="switchTab('workdays',this)">Jornada</button>
         <button class="tab" data-tab="salary" onclick="switchTab('salary',this)">Salário</button>
+        <button class="tab" data-tab="apps" onclick="switchTab('apps',this)">Aplicativos</button>
       </div>
+
+      <section id="tab-apps" class="panel">
+        <div class="card">
+          <h2>Ferramentas do técnico</h2>
+          <p class="muted">Consulte a última sincronização de todos os ciclos. Para editar uma OS ou fazer um apontamento, use o celular.</p>
+          <div class="app-grid" id="app-grid">
+            <button class="btn secondary" data-app="os" onclick="selectApp('os')">Minhas OSs<small>Relatórios e serviços</small></button>
+            <button class="btn secondary" data-app="tmo" onclick="selectApp('tmo')">Buscar TMO<small>Histórico de horas e valores</small></button>
+            <button class="btn secondary" data-app="dtac" onclick="selectApp('dtac')">Garantia e DTAC<small>Casos registrados nas OSs</small></button>
+            <button class="btn secondary" data-app="summary" onclick="selectApp('summary')">Resumo WhatsApp<small>Revisar e copiar por OS</small></button>
+            <button class="btn secondary" onclick="openPanel('overview')">Rendimento<small>Comissão e eficiência</small></button>
+            <button class="btn secondary" onclick="openPanel('workdays')">Minha jornada<small>Horas e impressão</small></button>
+            <button class="btn secondary" onclick="openPanel('salary')">Salário líquido<small>Simular a folha</small></button>
+            <button class="btn secondary" onclick="downloadPersonalCopy()">Baixar dados<small>Arquivo JSON para consulta</small></button>
+          </div>
+          <p class="muted">No celular ficam o catálogo completo, chat Deere, Raio-X, checklist com fotos, etiqueta de revisão e restauração do backup.</p>
+        </div>
+        <div class="card">
+          <label for="app-query" id="app-label">Minhas OSs</label>
+          <input type="search" id="app-query" placeholder="OS, cliente, equipamento, chassi ou serviço" autocomplete="off" oninput="renderApps()">
+          <p class="muted" id="app-count" role="status"></p>
+          <div id="app-results"></div>
+          <button id="app-more" class="btn secondary" style="display:none" onclick="renderApps(appLimit+30)">Mostrar mais</button>
+        </div>
+      </section>
 
       <section id="tab-overview" class="panel active">
         <div class="card">
@@ -532,7 +570,101 @@
 
     function comDados(sim){ document.querySelectorAll('.com-dados').forEach(e=>e.style.display = sim?'':'none'); document.querySelectorAll('.sem-dados').forEach(e=>e.style.display = sim?'none':''); }
 
+    // Aplicativos pessoais. Somente o retrato autorizado já recebido pelo painel.
+    const appEl = id => document.getElementById('app-'+id);
+    const appNames = {os:'Minhas OSs',tmo:'Buscar TMO nas minhas OSs',dtac:'Garantia e DTAC',summary:'Resumo WhatsApp'};
+    let activeApp='os', appLimit=30;
+    const appText = s => String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const cleanSolution = s => String(s||'').replace(/^\s*(?:\[CONFERIR NEGATIVA\]\s*)+/i,'');
+    const appHours = h => h==null ? '—' : fmt(h,2)+' h';
+    function openPanel(id){
+      const button=document.querySelector('.tab[data-tab="'+id+'"]');
+      if(button){ switchTab(id,button); button.focus({preventScroll:true}); }
+    }
+    function clearApps(){
+      appEl('query').value='';
+      appEl('results').replaceChildren();
+      appEl('count').textContent='';
+      appEl('more').style.display='none';
+    }
+    function selectApp(mode){
+      clearApps();
+      activeApp=mode;
+      appEl('grid').querySelectorAll('[data-app]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.app===mode)));
+      appEl('label').textContent=appNames[mode];
+      renderApps();
+    }
+    function appRows(snapshot,mode,query){
+      const terms=appText(query).trim().split(/\s+/);
+      const matches=text=>{const normal=appText(text); return terms.every(t=>normal.includes(t));};
+      const rows=[];
+      for(const o of Array.isArray(snapshot?.orders)?snapshot.orders:[]){
+        if (!o || o.soft_deleted || o.is_out) continue;
+        if (mode==='dtac' && !String(o.dtac_number||'').trim() && !appText(o.effective_type||o.os_type).includes('garantia')) continue;
+        const info=[o.os_id,o.client_name,o.property_name,o.machine_family,o.machine_series,o.serial_number,o.dtac_number].join(' ');
+        const services=(Array.isArray(o.tmos)?o.tmos:[]).filter(Boolean);
+        const label=t=>[t.g,t.cdg,t.d].join(' ');
+        if(mode==='tmo'){
+          for(const t of services)if(matches(info+' '+label(t))) rows.push({o,t});
+        } else if(matches([info,o.reclamacao,o.causa_falha,o.solucao,...services.map(label)].join(' '))) rows.push({o});
+      }
+      return rows;
+    }
+    function appEntry({o,t},mode){
+      const title=['OS '+o.os_id, o.client_name, o.machine_series].filter(Boolean).join(' · ');
+      const fields=[['Reclamação',o.reclamacao],['Causa',o.causa_falha],['Solução',cleanSolution(o.solucao)]];
+      const tasks=(Array.isArray(o.tmos)?o.tmos:[]).filter(Boolean);
+      const service=a=>[a.g,a.cdg,a.d].filter(Boolean).join(' ');
+      if(t){
+        const ref=t.exempt_label || 'Padrão '+appHours(t.hd);
+        const price=t.std_value_brl==null?'': ' · '+brl(t.std_value_brl);
+        return '<details><summary>'+esc(service(t))+' · '+esc(ref)+' · Real '+appHours(t.actual_h)+price+'</summary><p>'+esc(title)+'</p></details>';
+      }
+      if(mode==='summary'){
+        const txt=['OS '+o.os_id,o.machine_series,...fields.filter(([,v])=>v).map(([k,v])=>k+': '+v),...tasks.map(a=>'• '+service(a))].filter(Boolean).join('\n');
+        return '<details><summary>'+esc(title)+'</summary><textarea aria-label="Resumo para revisar" rows="6">'+esc(txt)+'</textarea><button class="btn secondary" onclick="copySummary(this)">Copiar resumo</button> <span role="status"></span></details>';
+      }
+      const metadata=[o.effective_status||o.status,o.property_name,o.serial_number,o.dtac_number?'DTAC '+o.dtac_number:''].filter(Boolean).join(' · ');
+      return '<details><summary>'+esc(title)+(mode==='dtac' && o.dtac_number?' · DTAC '+esc(o.dtac_number):'')+'</summary><p class="muted">'+esc(metadata)+'</p>'+
+        fields.map(([k,v])=>'<p><strong>'+k+'</strong><br>'+esc(v||'Não informado')+'</p>').join('')+
+        tasks.map(a=>'<p>'+esc(service(a))+' · '+appHours(a.actual_h)+'</p>').join('')+'</details>';
+    }
+    function renderApps(limit=30){
+      if(!LAST_SNAP){ clearApps();return; }
+      appLimit=limit;
+      const rows=appRows(LAST_SNAP,activeApp,appEl('query').value);
+      appEl('count').textContent=rows.length?'Exibindo '+Math.min(limit,rows.length)+' de '+rows.length+' registros':'Nenhum registro sincronizado para esta consulta.';
+      appEl('results').innerHTML=rows.slice(0,limit).map(row=>appEntry(row,activeApp)).join('');
+      appEl('more').style.display=rows.length>limit?'':'none';
+    }
+    async function copySummary(btn){
+      const field=btn.previousElementSibling, status=btn.nextElementSibling;
+      if(!LAST_SNAP)return;
+      try {await navigator.clipboard.writeText(field.value);status.textContent='Resumo copiado.';}
+      catch { field.focus();field.select();status.textContent='Copie o texto selecionado.'; }
+    }
+    function downloadPersonalCopy(){
+      if(!LAST_SNAP)return;
+      const {orders,workdays,exported_at,current_payroll_cycle}=LAST_SNAP;
+      const data={exported_at,current_payroll_cycle,orders:(orders||[]).filter(o=>o&&!o.soft_deleted&&!o.is_out),workdays};
+      const link=document.createElement('a');
+      link.download='painel-os-jornada.json';
+      link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+    }
+
+    let accessRevision = 0;
     function logout(){
+      accessRevision++;
+      for(const id of ['receber','hero-sub','hero-rings','agora','tier-box','orders','cycle-chart','wd-kpis','wd-chart','wd-table','sal-kpis','sal-bar','sal-note','cycle-filter']){
+        document.getElementById(id).innerHTML='';
+      }
+      document.getElementById('inp-badge').value='';
+      document.getElementById('tech-badge-hdr').title='';
+      document.querySelectorAll('#tab-salary input, #tab-workdays input').forEach(el=>el.value=el.defaultValue);
+
+      clearApps();
       sessionStorage.removeItem('os_badge'); if(ADMIN_MODE) sessionStorage.removeItem('os_coord_code');
       sessionStorage.removeItem('os_pin');
       document.getElementById('inp-pin').value = '';
@@ -830,6 +962,7 @@
       try{ await carregarPainel(); } finally { document.getElementById('btn-entrar').removeAttribute('aria-busy'); }
     }
     async function carregarPainel(){
+      const mine = ++accessRevision;
       const badge = document.getElementById('inp-badge').value.trim();
       const pin = document.getElementById('inp-pin').value.trim();
       if(ADMIN_MODE){
@@ -857,6 +990,7 @@
         });
         if(!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+        if(mine !== accessRevision) return;
         if(!data || !data.ok){
           if(LAST_SNAP) logout(); else document.getElementById('content').style.display = 'none';
           showStatus('🔒 ' + ((data && data.error) || 'Crachá ou PIN inválido.'), true);
@@ -868,6 +1002,7 @@
         }
         const s = data.snapshot_json || {};
         LAST_SNAP = s;
+        selectApp('os');
         const age = snapshotTime(data.updated_at_ms).label;
         showStatus(`✅ Acesso liberado! Última sincronização ${age} (${s.technician||data.technician_name}).`, false);
         document.getElementById('sync-info').textContent = `Sincronizado ${age}`;
@@ -881,7 +1016,7 @@
         renderRemoteWorkdays();
         renderRemoteSalary();
         decorarTitulos();
-        const alvo = {jornada:'workdays', salario:'salary', rendimento:'overview'}[(location.hash||'').replace('#','')];
+        const alvo = {jornada:'workdays', salario:'salary', rendimento:'overview', aplicativos:'apps'}[(location.hash||'').replace('#','')];
         const bt = alvo && document.querySelector('.tab[data-tab="'+alvo+'"]'); if(bt) switchTab(alvo, bt);
       }catch(e){
         if(LAST_SNAP && document.getElementById('content').style.display !== 'none'){ aviso.style.display = 'flex'; aviso.firstElementChild.textContent = 'Sem conexão. Mostrando os últimos números.'; }
