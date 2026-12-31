@@ -1,11 +1,11 @@
 {
-    "changelog":  "Motor de Voz Limpo (Gravacao Unica + Groq Whisper Turbo ~0.6s / Gemini Audio), correcoes TMO/AMS e assinatura, John Deere 30s + Destravar Login, Conferir Folha de Comissao (Dia 15), Resumo do Dia, Card OSs sem relatorio, Microfones Service Center e Desativar alerta 07:25 so hoje.",
+    "changelog":  "Estabilidade 4 GB RAM (libera WebView Deere ociosa e executors), destrava Vol+ em ditados \u003e2 min, timeout longo Groq para relatorios 3-5 min, checklist Bruno (Digite SIM todas as perguntas / viatura ok), OSS/assistente Edson e filtro [Musica].",
     "apkUrl":  "https://assistenteos.com.br/assistente-os.apk",
-    "publishedAt":  "2026-12-31T07:55:19-03:00",
-    "sha256":  "7a258d7751471d5e264bc553269d1e9b8e531831c2fe3d5c67fdfb9a6c4b72e2",
+    "publishedAt":  "2026-12-31T10:43:43-03:00",
+    "sha256":  "a551c71d6410bf2409f0cf2a55a5bcde62d477c90a76b3a37c3f9bbe2521b5a3",
     "channel":  "prod",
-    "bytes":  27087531,
-    "versionName":  "3.6.6",
-    "versionCode":  51,
+    "bytes":  27088377,
+    "versionName":  "3.6.7",
+    "versionCode":  52,
     "minVersionCode":  0
 }
