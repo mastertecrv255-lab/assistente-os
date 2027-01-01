@@ -1,11 +1,11 @@
 {
-    "changelog":  "PIN com olhinho no topo de Ajustes, Parts Advisor Offline automatico em segundo plano por chassi da OS ativa (com limpeza automatica e layout mobile), Motor Offline HD (Whisper Small opcional no Wi-Fi), transicoes suaves e correcao de log SQLite.",
+    "changelog":  "Religamento automatico da voz e botao flutuante logo apos atualizacao OTA (MY_PACKAGE_REPLACED + Acessibilidade), sem precisar abrir o app manualmente + tudo da v3.6.8 (PIN no topo, Parts Advisor Offline automatico e Motor Offline HD).",
     "apkUrl":  "https://assistenteos.com.br/assistente-os.apk",
-    "publishedAt":  "2027-01-01T16:39:36-03:00",
-    "sha256":  "4855301d839577e557e05f152ec6f1d378da29e3fcca10a398109f1cf9b64f0e",
+    "publishedAt":  "2027-01-01T16:57:27-03:00",
+    "sha256":  "b000072b07f3a293362b518d0499ee1cf82ef7e837a9ebf3e5e408d12021539e",
     "channel":  "prod",
-    "bytes":  28863588,
-    "versionName":  "3.6.8",
-    "versionCode":  53,
+    "bytes":  28864062,
+    "versionName":  "3.6.9",
+    "versionCode":  54,
     "minVersionCode":  0
 }
