@@ -1,11 +1,11 @@
 {
-    "changelog":  "Estabilidade 4 GB RAM (libera WebView Deere ociosa e executors), destrava Vol+ em ditados \u003e2 min, timeout longo Groq para relatorios 3-5 min, checklist Bruno (Digite SIM todas as perguntas / viatura ok), OSS/assistente Edson e filtro [Musica].",
+    "changelog":  "PIN com olhinho no topo de Ajustes, Parts Advisor Offline automatico em segundo plano por chassi da OS ativa (com limpeza automatica e layout mobile), Motor Offline HD (Whisper Small opcional no Wi-Fi), transicoes suaves e correcao de log SQLite.",
     "apkUrl":  "https://assistenteos.com.br/assistente-os.apk",
-    "publishedAt":  "2026-12-31T10:43:43-03:00",
-    "sha256":  "a551c71d6410bf2409f0cf2a55a5bcde62d477c90a76b3a37c3f9bbe2521b5a3",
+    "publishedAt":  "2027-01-01T16:39:36-03:00",
+    "sha256":  "4855301d839577e557e05f152ec6f1d378da29e3fcca10a398109f1cf9b64f0e",
     "channel":  "prod",
-    "bytes":  27088377,
-    "versionName":  "3.6.7",
-    "versionCode":  52,
+    "bytes":  28863588,
+    "versionName":  "3.6.8",
+    "versionCode":  53,
     "minVersionCode":  0
 }
